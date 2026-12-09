@@ -275,7 +275,15 @@
       v.currentTime = 0;
       v.play().catch(() => {});
       const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 6;
-      panel.until = performance.now() + Math.max(0, dur - FILM_LEAD) * 1000;
+      const start = performance.now();
+      panel.until = start + Math.max(0, dur - FILM_LEAD) * 1000;
+      // 2026-12-09: on a phone the van film's length is often not known yet when it comes in, and the 6 s guess
+      // cut the 14.7 s film at 7 s (Manuel: „plays almost full - on the phone the same"). Correct it once known.
+      if (!(v.duration > 0)) {
+        v.addEventListener('loadedmetadata', () => {
+          if (panel.slides[nextIdx].img === v && panel.film) panel.until = start + Math.max(0, v.duration - FILM_LEAD) * 1000;
+        }, { once: true });
+      }
     }
 
     const tl = gsap.timeline({
@@ -688,6 +696,17 @@
       if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
       if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
     });
+  }
+
+  // 2026-12-09: two of the tall photos are films now (Manuel: „i think here would some videos also look great").
+  // Same rule as the gallery films: they load and play only while on screen; reduced motion keeps the poster.
+  const stripFilms = $$('.hl-film');
+  if (stripFilms.length && !reduced && 'IntersectionObserver' in window) {
+    const fio = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
+      else v.pause();
+    }), { rootMargin: '0px 200px', threshold: 0.05 });
+    stripFilms.forEach((v) => fio.observe(v));
   }
 
   const frames = $$('.hl-panel', track).map((el) => ({
