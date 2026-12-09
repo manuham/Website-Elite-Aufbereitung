@@ -221,14 +221,14 @@
       slides: $$('.hx-slide', el).map((s) => ({
         el: s,
         inner: $('.hx-slide-in', s),
-        img: $('img', s),
+        img: $('img, video', s), // 2026-12-09: a slide may hold a short silent film instead of a photo
         shade: $('.hx-slide-shade', s),
       })),
     };
   });
 
   // > 1, not > 0: a phone's stand-in for middle-1 / right-1 is a 1-pixel image (2026-10-18, apply.cjs)
-  const ready = (img) => img.complete && img.naturalWidth > 1;
+  const ready = (img) => (img.tagName === 'VIDEO' ? img.readyState >= 3 : img.complete && img.naturalWidth > 1);
 
   // ⭐ 2026-10-18 — speed fix 2 (Manuel: „Make all the Elité speed fixes"; plan: Agency-web/design/
   // elite-speed-2026-10-17/SPEED-PLAN.md). Only the first photo of each column comes with the page; the others
@@ -237,6 +237,8 @@
   // (4.26 s) to arrive, and loop() still never swaps to a photo that is not there.
   function prime(img) {
     if (!img) return;
+    // 2026-12-09: a film loads one beat ahead, like a photo, and waits paused until its slide comes in
+    if (img.tagName === 'VIDEO') { if (img.preload !== 'auto') { img.preload = 'auto'; img.load(); } return; }
     let held = false;
     const pic = img.parentElement;
     if (pic && pic.tagName === 'PICTURE') pic.querySelectorAll('source[data-hold]').forEach((el) => { el.remove(); held = true; });
@@ -263,6 +265,18 @@
     gsap.set(next.inner, { yPercent: -76, scale: 1.16 });
     gsap.set(next.shade, { opacity: 0 });
     if (cur) gsap.set(cur.el, { zIndex: 1 });
+    // 2026-12-09: a film plays once, from the start, and holds its column until it is nearly over (see loop())
+    // a photo, too, holds its column for its usual three beats, so the other columns never speed up while a film runs
+    panel.film = false;
+    panel.until = performance.now() + (STEP * 3 - 0.05) * 1000 + delay * 1000;
+    if (next.img.tagName === 'VIDEO') {
+      panel.film = true;
+      const v = next.img;
+      v.currentTime = 0;
+      v.play().catch(() => {});
+      const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 6;
+      panel.until = performance.now() + Math.max(0, dur - FILM_LEAD) * 1000;
+    }
 
     const tl = gsap.timeline({
       delay,
@@ -273,6 +287,7 @@
           gsap.set(cur.el, { visibility: 'hidden', zIndex: 0, yPercent: 0 });
           gsap.set(cur.inner, { yPercent: 0, scale: 1 });
           gsap.set(cur.shade, { opacity: 0 });
+          if (cur.img.tagName === 'VIDEO') cur.img.pause();
         }
         panel.idx = nextIdx;
         panel.busy = false;
@@ -291,16 +306,39 @@
   let turn = 0;
   let triCovered = false;
 
+  // 2026-12-09, Manuel: „find a solution with how long the videos last so the animations that change still look
+  // clean and random enough but the videos can stay longer than the images". A column showing a film is HELD
+  // until the film is FILM_LEAD seconds from its end (the wipe then carries it out while it finishes). The beat
+  // never stops: on a held column's turn the next free column swaps instead, so the rhythm stays even and the
+  // order of columns shifts every time a film runs — it reads as random, not as a pattern. When every column
+  // is held (or on a phone, the one), the loop looks again every 0.25 s and swaps the moment one frees up.
+  const FILM_LEAD = WIPE * 0.45; // the film ends while the next slide covers it (the old one dims as it goes)
+  const held = (panel) => panel.until && performance.now() < panel.until;
+
   function loop() {
-    const panel = panels[ORDER[turn % ORDER.length]];
-    const next = panel.slides[(panel.idx + 1) % panel.slides.length];
-    // Nothing to see while the van covers the columns; and never swap to a photo that has not
-    // arrived — retry the same column next beat instead of skipping it.
-    if (!triCovered && !panel.busy && ready(next.img)) {
-      swap(panel);
-      turn += 1;
-    } else prime(next.img);
-    gsap.delayedCall(BEAT, loop);
+    const now = performance.now();
+    const list = ORDER.map((name) => panels[name]);
+    // a film that has reached its end goes first, so it is never left standing on its last frame
+    let pick = list.find((p) => p.film && !held(p));
+    let k = pick ? -1 : 0;
+    if (!pick) for (; k < list.length; k += 1) { const p = list[(turn + k) % list.length]; if (!held(p)) { pick = p; break; } }
+    let swapped = false;
+    if (pick) {
+      const next = pick.slides[(pick.idx + 1) % pick.slides.length];
+      // Nothing to see while the van covers the columns; and never swap to a photo that has not
+      // arrived — retry the same column next beat instead of skipping it.
+      if (!triCovered && !pick.busy && ready(next.img)) {
+        swap(pick);
+        swapped = true;
+        if (k >= 0) turn += k + 1;
+      } else prime(next.img);
+    }
+    // next look: a full beat after a swap — but sooner if a film is due to leave, or as soon as any column frees
+    const due = list.filter((p) => p.until > now).map((p) => (p.until - now) / 1000);
+    const films = list.filter((p) => p.film && p.until > now).map((p) => (p.until - now) / 1000);
+    let wait = swapped ? BEAT : (due.length ? Math.min(...due) : BEAT);
+    if (films.length) wait = Math.min(wait, Math.min(...films));
+    gsap.delayedCall(Math.max(0.05, wait + 0.02), loop);
   }
 
   /* ============================================================ 3. van reveal on scroll */
@@ -1117,6 +1155,15 @@
 
   function setupWork() {
     if (!work) return;
+    // 2026-12-09: three silent film loops. They load and play only while visible; reduced motion keeps the poster.
+    const films = $$('.hw-film-video', work);
+    if (films.length && !reduced && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+        if (isIntersecting) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
+        else v.pause();
+      }), { rootMargin: '120px 0px', threshold: .2 });
+      films.forEach((v) => io.observe(v));
+    }
     fitWork();
     ScrollTrigger.addEventListener('refreshInit', fitWork);
     if (reduced) {
@@ -1133,6 +1180,9 @@
     gsap.timeline({ scrollTrigger: { trigger: '.hw-head', start: 'top 85%', toggleActions: 'play none none reverse' } })
       .fromTo('.hw-head .hw-reveal', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power2.out' }, 0)
       .add(hxWrite('.hw-title .hw-line-in'), .1);
+    // 2026-12-09: the three films fade up one after another, then each plays only while it is on screen.
+    gsap.fromTo($$('.hw-film', work), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', stagger: .12,
+      scrollTrigger: { trigger: '.hw-films', start: 'top 85%', toggleActions: 'play none none reverse' } });
     $$('.hw-more .hw-reveal', work).forEach(el => {
       gsap.fromTo(el, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power2.out',
         scrollTrigger: { trigger: el, start: 'top 92%', toggleActions: 'play none none reverse' } });

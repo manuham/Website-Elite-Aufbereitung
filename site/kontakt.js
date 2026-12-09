@@ -46,7 +46,8 @@
   gsap.set($('.ko-title', head), { opacity: 1 });
 
   /* 2 — the two addresses, then every other band as it arrives */
-  ['.ko-where', '.ko-when', '.ko-ways', '.ko-area'].forEach((sel) => {
+  // 2026-12-09: '.ko-hall' (the Nüziders hall band) fades in like the others
+  ['.ko-where', '.ko-hall', '.ko-when', '.ko-ways', '.ko-area'].forEach((sel) => {
     const sec = $(sel);
     if (!sec) return;
     const els = fades(sec);
