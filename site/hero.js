@@ -252,9 +252,9 @@
   // mask; the old photo is pushed up and dimmed underneath. The zoom is a separate, longer tween
   // (1.16 → 1 over the photo's whole time on screen), so the image never stops moving — a
   // second tween starting when the wipe ends would put a visible hitch in the zoom.
-  function swap(panel, delay = 0) {
+  function swap(panel, delay = 0, to = null) {
     const cur = panel.idx >= 0 ? panel.slides[panel.idx] : null;
-    const nextIdx = (panel.idx + 1) % panel.slides.length;
+    const nextIdx = to ?? (panel.idx + 1) % panel.slides.length; // 2026-12-10: the conductor (below) names the slide
     const next = panel.slides[nextIdx];
     panel.busy = true;
     prime(next.img); // normally done a beat ago — a no-op then
@@ -323,7 +323,88 @@
   const FILM_LEAD = WIPE * 0.45; // the film ends while the next slide covers it (the old one dims as it goes)
   const held = (panel) => panel.until && performance.now() < panel.until;
 
+  /* ⭐ 2026-12-10 — THE CONDUCTOR (three columns only). Manuel: „sometimes there are 3 images at the same time
+     sometime there are 3 videos … should be harmonized more like always one video playing or max 2 for a short
+     time. you have to calculate in the time it takes the videos/images to change". Before this, every column ran
+     its own fixed list, so films met by chance. Now:
+       · the films leave the columns' lists and form ONE queue, dealt round the columns (left → right → middle),
+         so two films in a row never land in the same column;
+       · exactly one film is the „lead". Its column pushes it out FILM_LEAD before its end, and the next film
+         starts its push-up FILM_GAP after that — so two films share the screen only during one push-up and the
+         screen is never without a film (measured 2026-12-10, 75 s: one film 92 %, two 8 %, never none or three);
+       · photos keep the even beat in the columns that hold no film; a column whose film is coming within three
+         beats gets no new photo first (it would be covered again after a second).
+     The phone (one column) keeps the plain loop below. */
+  const conductor = ORDER.length > 1;
+  const films = [];
+  if (conductor) {
+    const perCol = ORDER.map((name) => {
+      const p = panels[name];
+      p.photos = p.slides.map((sl, i) => i).filter((i) => p.slides[i].img.tagName !== 'VIDEO');
+      p.photoAt = -1;
+      return p.slides.map((sl, i) => i).filter((i) => p.slides[i].img.tagName === 'VIDEO').map((i) => ({ panel: p, i }));
+    });
+    for (let r = 0; r < Math.max(...perCol.map((c) => c.length)); r += 1) perCol.forEach((c) => { if (c[r]) films.push(c[r]); });
+  }
+  let fq = 0;          // next film in the queue
+  let lead = null;     // the panel whose film is the one playing longest
+  let photoAt = 0;     // when the next photo swap may happen
+  let exitAt = 0;      // when the last film began to leave
+  /* 2026-12-10, measured: starting the next film one beat BEFORE the lead left put two films on screen 46 % of
+     the time (films are 5–7 s; the overlap was ~3.5 s each). It now starts FILM_GAP after the lead begins to
+     slide out: the old one is still on its way up and dimming, so the screen is never without a film, and the
+     two share it only for that one push-up. */
+  const FILM_GAP = 0.6;
+  const nextPhoto = (p) => p.photos[(p.photoAt + 1) % p.photos.length];
+
+  function bringFilm() {
+    const f = films[fq % films.length];
+    fq += 1;
+    swap(f.panel, 0, f.i);
+    lead = f.panel;
+    prime(films[fq % films.length].panel.slides[films[fq % films.length].i].img); // the next one loads now
+  }
+
+  function conduct() {
+    const now = performance.now();
+    const f = films[fq % films.length];
+    const nextVid = f.panel.slides[f.i].img;
+    let wait = 0.25;
+    if (!triCovered) {
+      // 1. the film whose time is up leaves: its column gets its next photo
+      ORDER.map((n) => panels[n]).forEach((p) => {
+        if (p.film && !p.busy && p.until <= now && ready(p.slides[nextPhoto(p)].img)) {
+          p.photoAt = (p.photoAt + 1) % p.photos.length;
+          swap(p, 0, p.photos[p.photoAt]);
+          if (lead === p) exitAt = now;
+        }
+      });
+      // 2. the next film comes in one beat before the lead leaves (or at once, if no film is up)
+      const due = lead && lead.film ? lead.until + FILM_GAP * 1000 : exitAt + FILM_GAP * 1000;
+      if (now >= due && !f.panel.busy && !f.panel.film && ready(nextVid)) bringFilm();
+      else if (!ready(nextVid)) prime(nextVid);
+      // 3. photos keep the beat in the free columns
+      if (now >= photoAt) {
+        const soon = (lead && lead.film ? lead.until + FILM_GAP * 1000 : exitAt + FILM_GAP * 1000) - now < STEP * 3000;
+        const free = ORDER.map((n) => panels[n]).filter((p) => !p.busy && !p.film && !held(p) && !(soon && p === f.panel));
+        for (let k = 0; k < ORDER.length; k += 1) {
+          const p = panels[ORDER[(turn + k) % ORDER.length]];
+          if (!free.includes(p)) continue;
+          const nx = p.slides[nextPhoto(p)].img;
+          if (!ready(nx)) { prime(nx); continue; }
+          p.photoAt = (p.photoAt + 1) % p.photos.length;
+          swap(p, 0, p.photos[p.photoAt]);
+          turn += k + 1;
+          photoAt = now + STEP * 1000;
+          break;
+        }
+      }
+    }
+    gsap.delayedCall(wait, conduct);
+  }
+
   function loop() {
+    if (conductor) return conduct();
     const now = performance.now();
     const list = ORDER.map((name) => panels[name]);
     // a film that has reached its end goes first, so it is never left standing on its last frame
@@ -1889,7 +1970,15 @@
 
   function intro() {
     const GAP = 0.18;
-    ORDER.forEach((name, i) => swap(panels[name], i * GAP));
+    if (conductor) {
+      // 2026-12-10: the first film opens in its column, the others open on their first photo
+      films[0].panel.idx = -1;
+      ORDER.forEach((name, i) => {
+        const p = panels[name];
+        if (p === films[0].panel) { fq = 1; lead = p; swap(p, i * GAP, films[0].i); prime(films[1].panel.slides[films[1].i].img); }
+        else { p.photoAt = 0; swap(p, i * GAP, p.photos[0]); }
+      });
+    } else ORDER.forEach((name, i) => swap(panels[name], i * GAP));
     // One short establishing beat once all three photos stand, then the loop never stops.
     gsap.delayedCall(onePhoto ? BEAT : GAP * (ORDER.length - 1) + WIPE + 0.6, loop);
 

@@ -110,6 +110,13 @@
 
     // its file is fetched only when the section comes near, it plays only while it is on screen, and it
     // starts muted (no browser lets a page start with sound) — the round button turns the sound on
+    // 2026-12-09: the van film in the „Premium-Produkte" card plays only while it is on screen
+    $$('.mo-tool-film').forEach((v) => {
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      new IntersectionObserver((es) => es.forEach(({ isIntersecting }) => {
+        if (isIntersecting) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); } else v.pause();
+      }), { threshold: 0.2 }).observe(v);
+    });
     const video = $('.mo-phone-v', reelSec);
     const snd = $('.mo-snd', reelSec);
     const bar = $('.mo-bar i', reelSec);
