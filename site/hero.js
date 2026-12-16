@@ -1321,6 +1321,17 @@
         p.w = p.el.offsetWidth;
       }
       row.tags = [row.tagAfter.offsetWidth, row.tagBefore.offsetWidth];
+      // 2026-12-16, Matthias by voice note: „da ist vorher und vorher, da kommt gar kein Nachher". On a
+      // phone the grid is two columns, and one line crossing the whole row reached the right column only
+      // when the row was already leaving the screen — so while it was looked at, the right photos were
+      // still „Vorher". Below 700 px (the grid's two-column breakpoint) every pair now sweeps by itself,
+      // all at once, while the row's middle travels from 80 % to 40 % of the screen height. The computer
+      // keeps the one long line Manuel chose (2026-09-17/23), unchanged.
+      row.each = row.W < 700 && row.pairs.length > 1;
+      row.el.classList.toggle('hb-row--each', row.each);
+      const V = window.innerHeight, H = row.el.offsetHeight, pass = V + H;
+      row.s0 = (V + H / 2 - 0.8 * V) / pass;
+      row.s1 = (V + H / 2 - 0.4 * V) / pass;
       row.q = -1;
     }
   }
@@ -1336,6 +1347,18 @@
   function renderBa(row, q) {
     if (!row.W || Math.abs(q - row.q) < 0.0004) return;
     row.q = q;
+    if (row.each) {
+      // phone: each pair is its own small sweep; its edge is the after-layer's ::after line
+      const w = reduced ? 0.5 : inOut(clamp01((q - row.s0) / (row.s1 - row.s0)));
+      for (const p of row.pairs) {
+        const off = p.w * (1 - w); // how much of this frame is still „Vorher"
+        const moving = off > 0.5 && off < p.w - 0.5;
+        p.after.style.transform = off > 0.5 ? `translate3d(${(-off).toFixed(1)}px, 0, 0)` : '';
+        p.img.style.transform = off > 0.5 ? `translate3d(${off.toFixed(1)}px, 0, 0)` : '';
+        p.after.style.setProperty('--hb-edge', moving ? '1' : '0');
+      }
+      return;
+    }
     // reduced motion: both halves, still
     const w = reduced ? 0.5 : inOut(clamp01((q - (SWEEP_MID - SWEEP_LEN / 2)) / SWEEP_LEN));
     const L = w * row.W;
