@@ -122,10 +122,12 @@
   <!-- hero.css for the shared tokens only (Inter, --hx-ink/--hx-paper/--hx-gutter, .hx-label) -->
   <link rel="stylesheet" href="hero.css" />
   <link rel="stylesheet" href="angebot.css" />
+  <link rel="stylesheet" href="ppf.css" />
+  <link rel="stylesheet" href="pflege.css" />
   <link rel="stylesheet" href="solid.css" />
   <link rel="stylesheet" href="design.css" />
 </head>
-<body class="elite-design bg-obsidian text-ivory antialiased selection:bg-champagne selection:text-obsidian overflow-x-hidden ag-page">
+<body class="elite-design bg-obsidian text-ivory antialiased selection:bg-champagne selection:text-obsidian overflow-x-hidden ag-page pp-page">
 
   <nav id="site-nav" class="fixed top-0 left-0 z-50 transition-all duration-500 w-full px-[clamp(20px,3.4vw,64px)] py-2 flex items-center gap-5 lg:gap-7 xl:gap-10 bg-obsidian/30 backdrop-blur-md border-b border-ivory/10">
     <a href="/" class="flex items-center shrink-0 cursor-pointer" data-nav-home aria-label="Elité — Startseite">
@@ -190,47 +192,132 @@
     <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
   </div>
 
-  <main class="ag">
-    <section class="ag-hero">
-      <p class="hx-label ag-kick">Regelmäßige Pflege · Pflegeplan</p>
-      <h1 class="ag-h1">Damit es so bleibt.</h1>
-      <p class="ag-lead">Ihr Auto ist frisch aufbereitet. Mit regelmäßiger Pflege bleibt es so, und jeder Termin geht schneller und kostet weniger, als wenn wir wieder bei null anfangen. Sie wählen Leistung und Rhythmus, wir melden uns vor jedem Termin.</p>
-    </section>
-
-    <section class="ag-start" aria-labelledby="ag-start-h">
-      <h2 id="ag-start-h" class="ag-h2">Der Start: einmal komplett sauber.</h2>
-      <p>Vor dem ersten Pflegetermin reinigen wir das Auto einmal gründlich, in der gewählten Leistung (innen, außen oder beides), nach Preisliste. Erst auf dieser sauberen Grundlage funktioniert die regelmäßige Pflege.</p>
-      <ol class="ag-steps"><li><span>1</span>Grundreinigung</li><li><span>2</span>Rhythmus wählen</li><li><span>3</span>Wir melden uns vor jedem Termin.</li></ol>
-    </section>
-
-    <section class="ag-sec" aria-labelledby="ag-leist-h">
-      <h2 id="ag-leist-h" class="ag-h2">Leistungen</h2>
-      <div class="ag-cards">
-        <article class="ag-card">
-          
-          <h3>Innenreinigung</h3>
-          <p>Innenraum und Matten gesaugt, Armaturen und Konsole gereinigt, Scheiben innen streifenfrei</p>
-        </article>
-        <article class="ag-card">
-          
-          <h3>Handwäsche</h3>
-          <p>Kratzfreie Handwäsche, Felgen, Reifen, Radkästen, Türfalze, von Hand getrocknet</p>
-        </article>
-        <article class="ag-card is-top">
-          <span class="ag-flag">am beliebtesten</span>
-          <h3>Innen + Außen</h3>
-          <p>Beides komplett</p>
-        </article>
-        <article class="ag-card is-dark">
-          
-          <h3>Rundum-sorglos</h3>
-          <p>Jeden Monat Innen + Außen, wir planen, Sie fahren nur vorbei, 1× im Jahr Politur gratis</p>
-        </article>
+  <main class="pp">
+    <!-- 1 · the car that gets dirty (pflege.js). The photo is real; the dirt is painted live and wiped off. -->
+    <section class="pp-hero" aria-labelledby="pp-h1">
+      <img class="pp-photo" src="assets/img/winter/gloss-w1536.webp" srcset="assets/img/winter/gloss-720.webp 720w, assets/img/winter/gloss-w1024.webp 1024w, assets/img/winter/gloss-w1536.webp 1536w" sizes="100vw" alt="" fetchpriority="high" />
+      <canvas class="pp-dirt" aria-hidden="true"></canvas>
+      <div class="pp-hud" aria-hidden="true">
+        <p class="pp-hud-k">Glanz <span class="pp-hud-wk"></span></p>
+        <svg class="pp-spark" viewBox="0 0 200 54" preserveAspectRatio="none"><path class="pp-spark-a" d=""/><path class="pp-spark-l" d=""/></svg>
+        <p class="pp-hud-s"><i></i><span class="pp-hud-t">Frisch aufbereitet</span></p>
       </div>
+      <div class="pp-hero-txt">
+        <p class="hx-label pp-kick">Regelmäßige Pflege · Pflegeplan</p>
+        <h1 id="pp-h1" class="pp-h1"><span class="pp-h1-l">Damit es so bleibt.</span></h1>
+        <p class="pp-lead">Ihr Auto ist frisch aufbereitet. Mit regelmäßiger Pflege bleibt es so, und jeder Termin geht schneller und kostet weniger, als wenn wir wieder bei null anfangen. Sie wählen Leistung und Rhythmus, wir melden uns vor jedem Termin.</p>
+        <div class="pl-btns">
+          <a class="ag-btn" href="#planer">Plan zusammenstellen</a>
+          <a class="ag-btn ag-btn--ghost" href="#start">So startet der Plan</a>
+        </div>
+      </div>
+      <p class="pp-hint" aria-hidden="true"><span class="pl-hint-dot"></span>Wischen Sie selbst über den Lack.</p>
     </section>
 
-    <section class="ag-sec" aria-labelledby="ag-pp-h">
-      <h2 id="ag-pp-h" class="ag-h2">Preise je Termin</h2>
+    <!-- 2 · the start, prominent (his file: „Ganz wichtig, gut sichtbar oben auf die Seite") -->
+    <section class="pp-start" id="start" aria-labelledby="pp-start-h">
+      <div class="pp-start-head">
+        <p class="hx-label pp-kick">Der Start</p>
+        <h2 id="pp-start-h" class="pl-h2">einmal komplett sauber<em>.</em></h2>
+        <p class="pp-start-t"><b>Der Start: einmal komplett sauber.</b> Vor dem ersten Pflegetermin reinigen wir das Auto einmal gründlich, in der gewählten Leistung (innen, außen oder beides), nach Preisliste. Erst auf dieser sauberen Grundlage funktioniert die regelmäßige Pflege.</p>
+      </div>
+      <ol class="pp-steps">
+        <li class="pp-st">
+          <div class="pp-st-media pp-st-video"><video src="assets/video/hero-dry.mp4" poster="assets/img/hero-dry-poster.webp" muted loop playsinline preload="none" aria-hidden="true"></video></div>
+          <p class="pp-st-n">1</p><h3>Grundreinigung</h3>
+        </li>
+        <li class="pp-st">
+          <div class="pp-st-media pp-dial" aria-hidden="true">
+            <svg viewBox="0 0 200 200"><circle class="pp-dial-r" cx="100" cy="100" r="78"/><circle class="pp-dial-p" cx="100" cy="100" r="78"/>
+              <g class="pp-dial-hand"><line x1="100" y1="100" x2="100" y2="38"/><circle cx="100" cy="100" r="7"/></g></svg>
+            <ul><li>alle 2 Wochen</li><li>jeden Monat</li><li>alle 2 Monate</li></ul>
+          </div>
+          <p class="pp-st-n">2</p><h3>Rhythmus wählen</h3>
+        </li>
+        <li class="pp-st">
+          <div class="pp-st-media pp-phone" aria-hidden="true">
+            <div class="pp-phone-top"><i></i><b>Élite Autoaufbereitung</b></div>
+            <div class="pp-chat">
+              <p class="pp-bub pp-bub--in">Hallo! Ihr nächster Pflegetermin steht an. Wann passt es Ihnen?</p>
+              <p class="pp-bub pp-bub--out">Donnerstag Vormittag passt 👍</p>
+              <p class="pp-bub pp-bub--in pp-bub--ok">Perfekt, bis Donnerstag!</p>
+              <p class="pp-typing"><i></i><i></i><i></i></p>
+            </div>
+          </div>
+          <p class="pp-st-n">3</p><h3>Wir melden uns vor jedem Termin.</h3>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 3 · the planner: his four services, his rhythms, his prices -->
+    <section class="pp-plan" id="planer" aria-labelledby="pp-plan-h">
+      <div class="pp-plan-head">
+        <p class="hx-label pp-kick">Ihr Pflegeplan</p>
+        <h2 id="pp-plan-h" class="pl-h2">Leistung und Rhythmus <em>wählen.</em></h2>
+      </div>
+      <div class="pp-plan-app">
+        <div class="pp-plan-ui">
+          <h3 class="ag-step">1 · Leistung</h3>
+          <div class="pp-cards" role="group" aria-label="Leistung">
+            <button type="button" class="pp-card" data-i="0" aria-pressed="false">
+              
+              <b>Innenreinigung</b><span>Innenraum und Matten gesaugt, Armaturen und Konsole gereinigt, Scheiben innen streifenfrei</span>
+            </button>
+            <button type="button" class="pp-card" data-i="1" aria-pressed="false">
+              
+              <b>Handwäsche</b><span>Kratzfreie Handwäsche, Felgen, Reifen, Radkästen, Türfalze, von Hand getrocknet</span>
+            </button>
+            <button type="button" class="pp-card is-top" data-i="2" aria-pressed="true">
+              <span class="ag-flag">am beliebtesten</span>
+              <b>Innen + Außen</b><span>Beides komplett</span>
+            </button>
+            <button type="button" class="pp-card is-dark" data-i="3" aria-pressed="false">
+              
+              <b>Rundum-sorglos</b><span>Jeden Monat Innen + Außen, wir planen, Sie fahren nur vorbei, 1× im Jahr Politur gratis</span>
+            </button>
+          </div>
+          <h3 class="ag-step">2 · Rhythmus</h3>
+          <div class="pp-seg" id="pp-rhythm" role="group" aria-label="Rhythmus"></div>
+          <h3 class="ag-step">3 · Fahrzeug</h3>
+          <div class="pp-seg" id="pp-size" role="group" aria-label="Fahrzeug"><button type="button" data-i="0" aria-pressed="false">Kleinwagen</button><button type="button" data-i="1" aria-pressed="true">Mittelklasse</button><button type="button" data-i="2" aria-pressed="false">SUV</button></div>
+          <p class="pp-van">Van, Transporter, Wohnmobil: auf Anfrage.</p>
+        </div>
+        <div class="pp-plan-out">
+          <div class="pp-ring">
+            <svg viewBox="0 0 300 300" aria-hidden="true"><circle class="pp-ring-bg" cx="150" cy="150" r="120"/><g class="pp-ring-m"></g><g class="pp-ring-d"></g></svg>
+            <div class="pp-ring-c"><b class="pp-ring-n">12</b><span class="pp-ring-u">Termine im Jahr</span></div>
+          </div>
+          <p class="pp-out-k">Ihr Preis, inkl. 20 % USt.</p>
+          <p class="pp-out-p" aria-live="polite"><span id="pp-preis" class="pl-roll"></span><small id="pp-unit"></small></p>
+          <a class="ag-btn" id="pp-cta" target="_blank" rel="noreferrer" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Pflegeplan.">Pflegeplan anfragen</a>
+        </div>
+      </div>
+      <script type="application/json" id="pp-data">{"plan":[{"name":"Innenreinigung","flag":null,"text":"Innenraum und Matten gesaugt, Armaturen und Konsole gereinigt, Scheiben innen streifenfrei","rows":[{"label":"alle 2 Wochen","rhythm":"alle 2 Wochen","prices":[80,80,115],"times":26},{"label":"jeden Monat","rhythm":"jeden Monat","prices":[85,85,125],"times":12},{"label":"alle 2 Monate","rhythm":"alle 2 Monate","prices":[95,95,140],"times":6}]},{"name":"Handwäsche","flag":null,"text":"Kratzfreie Handwäsche, Felgen, Reifen, Radkästen, Türfalze, von Hand getrocknet","rows":[{"label":"alle 2 Wochen","rhythm":"alle 2 Wochen","prices":[80,80,115],"times":26},{"label":"jeden Monat","rhythm":"jeden Monat","prices":[85,85,125],"times":12},{"label":"alle 2 Monate","rhythm":"alle 2 Monate","prices":[95,95,140],"times":6}]},{"name":"Innen + Außen","flag":"am beliebtesten","text":"Beides komplett","rows":[{"label":"alle 2 Wochen","rhythm":"alle 2 Wochen","prices":[185,225,225],"times":26},{"label":"jeden Monat","rhythm":"jeden Monat","prices":[205,245,250],"times":12},{"label":"alle 2 Monate","rhythm":"alle 2 Monate","prices":[230,270,275],"times":6}]},{"name":"Rundum-sorglos","flag":null,"text":"Jeden Monat Innen + Außen, wir planen, Sie fahren nur vorbei, 1× im Jahr Politur gratis","rows":[{"label":"pro Monat (12 Termine + Politur)","rhythm":"pro Monat (12 Termine + Politur)","prices":[240,295,300],"times":12},{"label":"Jahreszahler · 1 Monat geschenkt","rhythm":"1 Monat geschenkt","prices":[2640,3245,3300],"times":12}]}],"cols":["Kleinwagen","Mittelklasse","SUV"],"wa":"436642546078","waText":"Hallo, ich interessiere mich für den Pflegeplan."}</script>
+    </section>
+
+    <!-- 4 · why: the shine, with and without the plan — a picture of the idea, no measurement -->
+    <section class="pp-why" aria-labelledby="pp-why-h">
+      <div class="pp-why-head">
+        <p class="hx-label pp-kick">Warum regelmäßig</p>
+        <h2 id="pp-why-h" class="pl-h2">Nicht wieder <em>bei null anfangen.</em></h2>
+      </div>
+      <figure class="pp-chart">
+        <svg viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="pp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DB292" stop-opacity=".35"/><stop offset="1" stop-color="#4DB292" stop-opacity="0"/></linearGradient></defs>
+          <path class="pp-chart-grid" d="M0 60H1000M0 180H1000M0 300H1000"/>
+          <path class="pp-chart-off" d=""/>
+          <path class="pp-chart-area" d="" fill="url(#pp-g)"/>
+          <path class="pp-chart-on" d=""/>
+          <g class="pp-chart-dots"></g>
+        </svg>
+        <figcaption><span class="pp-key pp-key--on">Mit Pflegeplan</span><span class="pp-key pp-key--off">Ohne regelmäßige Pflege</span><span class="pp-key-note">Glanz über ein Jahr · Prinzip</span></figcaption>
+      </figure>
+      <ul class="pp-vorteile"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg><b>Kein Aufwand</b><span>wir planen und erinnern per WhatsApp</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><b>Bezahlt pro Termin</b><span>keine Vorauszahlung, Rhythmus jederzeit änderbar</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><b>Werterhalt</b><span>gepflegte Autos verkaufen sich besser</span></li></ul>
+    </section>
+
+    <!-- 5 · the full table as text, the small print, the way out -->
+    <section class="ag-sec pp-preise" id="preise" aria-labelledby="ag-pp-h">
+      <h2 id="ag-pp-h" class="pl-h2">Preise je Termin</h2>
       <p class="ag-sub">Inkl. 20 % USt. Van, Transporter, Wohnmobil: auf Anfrage.</p>
       <div class="ag-scroll"><table class="ag-table ag-table--pp">
         <thead><tr><th scope="col">Leistung</th><th scope="col">Rhythmus</th><th scope="col">Kleinwagen</th><th scope="col">Mittelklasse</th><th scope="col">SUV</th></tr></thead>
@@ -292,12 +379,18 @@
             </tr>
         </tbody>
       </table></div>
-      <ul class="ag-vorteile"><li><b>Kein Aufwand</b><span>wir planen und erinnern per WhatsApp</span></li><li><b>Bezahlt pro Termin</b><span>keine Vorauszahlung, Rhythmus jederzeit änderbar</span></li><li><b>Werterhalt</b><span>gepflegte Autos verkaufen sich besser</span></li></ul>
       <p class="ag-small">Der Pflegeplan startet immer mit einer Grundreinigung der gewählten Leistung bei uns (nach Preisliste; entfällt, wenn wir das Auto in den letzten 4 Wochen aufbereitet haben). Liegt der letzte Termin länger als 3 Monate zurück, starten wir mit einer Grundreinigung. Rundum-sorglos: Laufzeit 12 Monate, danach monatlich kündbar; bei Jahreszahlung keine Rückerstattung einzelner Monate. In unseren Hallen in Nüziders oder Feldkirch; mobil zuzüglich Anfahrt 70 € je Termin. Tierhaare und starke Verschmutzung nach Absprache.</p>
-      <div class="ag-btns">
-        <a class="ag-btn" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Pflegeplan." target="_blank" rel="noreferrer">Pflegeplan anfragen</a>
-        <a class="ag-btn ag-btn--ghost" href="assets/pdf/elite-pflegeplan.pdf" target="_blank" rel="noreferrer">Pflegeplan als PDF</a>
-        <a class="ag-btn ag-btn--ghost" href="tel:+436642546078">+43 664 254 60 78</a>
+    </section>
+
+    <section class="pl-end" aria-labelledby="pp-end-h">
+      <div class="pl-end-in">
+        <h2 id="pp-end-h" class="pl-h2">Damit es so bleibt<em>.</em></h2>
+        <p class="pl-sub">Wir melden uns vor jedem Termin.</p>
+        <div class="ag-btns">
+          <a class="ag-btn" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Pflegeplan." target="_blank" rel="noreferrer">Pflegeplan anfragen</a>
+          <a class="ag-btn ag-btn--ghost" href="assets/pdf/elite-pflegeplan.pdf" target="_blank" rel="noreferrer">Pflegeplan als PDF</a>
+          <a class="ag-btn ag-btn--ghost" href="tel:+436642546078">+43 664 254 60 78</a>
+        </div>
       </div>
     </section>
   </main>
@@ -362,7 +455,9 @@
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="write.js"></script>
   <script src="nav.js"></script>
+  <script src="pflege.js"></script>
   <script src="foot.js"></script>
   <script src="press.js"></script>
 </body>
