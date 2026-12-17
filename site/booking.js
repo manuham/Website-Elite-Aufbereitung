@@ -220,7 +220,8 @@ function sourceOf(id) {
   if (!m) return null;
   const cat = serviceCategories.find((c) => c.id === m[1]);
   const pkg = cat && cat.packages[+m[2]];
-  return pkg ? { cat, pkg, i: +m[2] } : null;
+  // 2027 (Matthias § 4): a retired service is gone — an old link or a saved cart never brings it back
+  return pkg && !pkg.retired ? { cat, pkg, i: +m[2] } : null;
 }
 
 function itemById(id) {
@@ -514,7 +515,7 @@ function viewServices() {
       // 2026-11-04: the 17 add-ons in the live price list's own four folders (FACTS.zusatzGroups, read out of Pricing.jsx),
       // as short rows — seventeen cards were four screens on a phone. An add-on without a folder still shows, last.
       const rows = (list) => `<div class="bk-tiles bk-tiles--list">${list.map(([pkg, i]) => card(pkg, i)).join('')}</div>`;
-      const all = cat.packages.map((pkg, i) => [pkg, i]);
+      const all = cat.packages.map((pkg, i) => [pkg, i]).filter(([pkg]) => !pkg.retired);
       tiles = groups.map((g) => {
         const list = all.filter(([pkg]) => pkg.group === g.id);
         return list.length ? `<h2 class="bk-kind">${esc(g.title)}</h2>${rows(list)}` : '';
@@ -522,7 +523,7 @@ function viewServices() {
       const loose = all.filter(([pkg]) => !groups.some((g) => g.id === pkg.group));
       if (loose.length) tiles += rows(loose);
     } else {
-      tiles = `<div class="bk-tiles">` + cat.packages.map(card).join('') + '</div>';
+      tiles = `<div class="bk-tiles">` + cat.packages.map((pkg, i) => (pkg.retired ? '' : card(pkg, i))).join('') + '</div>';
     }
   }
 

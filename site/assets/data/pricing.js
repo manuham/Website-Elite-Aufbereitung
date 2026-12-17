@@ -1,6 +1,6 @@
 /* COPIED, DO NOT EDIT — run `node _build/booking-data.mjs`.
-   Source: src/lib/pricing.js (live site, 2026-11-04).
-   NEW DESIGN ONLY (_build/deviations.mjs): Anfahrtspauschale 65 → 70 */
+   Source: src/lib/pricing.js (live site, 2026-12-17).
+   NEW DESIGN ONLY (_build/deviations.mjs): Anfahrtspauschale 65 → 70 · fixed prices without „ab" */
 /* ─── Pricing · the single source of truth for money ─────────────────────────
    Base prices live as plain NUMBERS in src/data/services.js. Everything that
    turns a number into a euro string, or applies the vehicle-size factor, goes
@@ -154,4 +154,4 @@ export function sizeFactorForRecord(size, anySized) {
 
 /** A price as published on a card, including any per-unit note ("ab €50,- pro Sitz"). */
 export const formatServicePrice = (pkg) =>
-    (pkg.priceSuffix ? `${formatFrom(pkg.price)} ${pkg.priceSuffix}` : formatFrom(pkg.price));
+    ((pkg.fixedPrice ? formatEuro : formatFrom)(pkg.price) + (pkg.priceSuffix ? ` ${pkg.priceSuffix}` : ''));

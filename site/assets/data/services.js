@@ -1,6 +1,6 @@
 /* COPIED, DO NOT EDIT — run `node _build/booking-data.mjs`.
-   Source: src/data/services.js (live site, 2026-11-04).
-   NEW DESIGN ONLY (_build/deviations.mjs): Wash & Clean 350 → 380 · Basic Handwäsche 95 → 100 · Basic Innenreinigung 95 → 100 · Winterpaket first among the packages (Matthias, 31.10.; on the booking page and in Preise from 04.11.) */
+   Source: src/data/services.js (live site, 2026-12-17).
+   NEW DESIGN ONLY (_build/deviations.mjs): Wash & Clean 350 → 380 · Basic Handwäsche 95 → 100 · Basic Innenreinigung 95 → 100 · Winterpaket first among the packages (Matthias, 31.10.; on the booking page and in Preise from 04.11.) · Deep Clean 620 → 650 · Deep Polish 980 → 1050 · Premium Handwäsche 155 → 160 · Leichte Politur 420 → 450 · Schwere Politur 680 → 750 · Neuwagen Beschichtung 860 → 920 · Beschichtungspaket 1250 → 1290 · Matt Beschichtung 900 → 960 · Türverkleidung & Armaturen 40 → 45 · Cabrio-Verdeck imprägnieren 150 → 165 · Premium + Basic Interieur: retired: true, · PPF Einstiege: retired: true, · PPF Türgriffmulden: retired: true, · Spot-Politur: no size factor · Lenkrad: no size factor · Spot-Politur: fixedPrice: true, · Scheinwerfer-Aufbereitung mit UV-Schutz: fixedPrice: true, · Textilimprägnierung (pro Sitz): fixedPrice: true, · Türverkleidung & Armaturen: fixedPrice: true, · Dachhimmel Intensivreinigung: fixedPrice: true, · Lenkradfärbung & Keramikversiegelung: fixedPrice: true, · no per-service Mobil-Aufpreis any more */
 /* ─── Services & prices · Stand August 2026 ──────────────────────────────────
    `price` is a plain NUMBER (euros). Never format it here — `src/lib/pricing.js`
    owns every euro string and the vehicle-size factor. Optional `priceSuffix`
@@ -65,11 +65,10 @@ export const tierPackages = [
         dots: 2,
         name: 'Deep Clean',
         subtitle: 'Essential + Politur & Versiegelung',
-        price: 620,
+        price: 650,
         sizeSurcharge: true,
         durationDays: 1,
         mobilExtraMin: 60,
-        mobilSurcharge: 45,
         headerStyle: { background: 'linear-gradient(135deg, #5C5C5C, #8A8A8A, #B8B8B8)' },
         features: [
             { text: 'Kratzfreie Handwäsche inkl. Felgen, Reifen und Radkästen' },
@@ -87,10 +86,9 @@ export const tierPackages = [
         name: 'Deep Polish',
         phoneOnly: true,
         subtitle: 'Restore + 2-stufige Politur & Beschichtungen',
-        price: 980,
+        price: 1050,
         sizeSurcharge: true,
         durationDays: 2,
-        mobilSurcharge: 65,
         headerStyle: { background: 'linear-gradient(135deg, #996515, #B8860B, #DAA520)' },
         features: [
             { text: 'Kratzfreie Handwäsche inkl. Felgen, Reifen und Radkästen' },
@@ -165,7 +163,7 @@ export const serviceCategories = [
             },
             {
                 name: "Premium Handwäsche",
-                price: 155,
+                price: 160,
                 popular: true,
                 sizeSurcharge: true,
                 durationMin: 90,
@@ -183,7 +181,7 @@ export const serviceCategories = [
             },
             {
                 name: "Premium + Basic Interieur",
-                price: 175,
+                price: 175, retired: true,
                 popular: false,
                 sizeSurcharge: true,
                 durationMin: 150,
@@ -256,12 +254,11 @@ export const serviceCategories = [
         packages: [
             {
                 name: "Leichte Politur",
-                price: 420,
+                price: 450,
                 popular: false,
                 sizeSurcharge: true,
                 durationMin: 360,
                 mobilExtraMin: 30,
-                mobilSurcharge: 45,
                 features: [
                     "Dekontaminierende Handwäsche inkludiert",
                     "1-stufiges Polieren",
@@ -274,12 +271,11 @@ export const serviceCategories = [
             },
             {
                 name: "Schwere Politur",
-                price: 680,
+                price: 750,
                 popular: true,
                 sizeSurcharge: true,
                 phoneOnly: true,
                 durationDays: 1.5,
-                mobilSurcharge: 65,
                 features: [
                     "Dekontaminierende Handwäsche inkludiert",
                     "Mehrstufiges Polieren (für besten Glanz)",
@@ -293,9 +289,9 @@ export const serviceCategories = [
             },
             {
                 name: "Spot-Politur",
-                price: 65,
+                price: 65, fixedPrice: true,
                 popular: false,
-                sizeSurcharge: true,
+                sizeSurcharge: false,
                 durationMin: 60,
                 features: [
                     "Gezielte Entfernung kleiner Kratzer",
@@ -310,7 +306,7 @@ export const serviceCategories = [
                 // again within months. This replaces it — never re-add a version without the
                 // UV seal. Exempt from the size factor: a headlight is the same work on an SUV.
                 name: "Scheinwerfer-Aufbereitung mit UV-Schutz",
-                price: 150,
+                price: 150, fixedPrice: true,
                 popular: false,
                 badge: 'Idealer Einstieg',
                 durationMin: 180,
@@ -334,7 +330,7 @@ export const serviceCategories = [
         packages: [
             {
                 name: "Neuwagen Beschichtung",
-                price: 860,
+                price: 920,
                 popular: false,
                 sizeSurcharge: true,
                 phoneOnly: true,
@@ -353,12 +349,11 @@ export const serviceCategories = [
             },
             {
                 name: "Beschichtungspaket",
-                price: 1250,
+                price: 1290,
                 popular: true,
                 sizeSurcharge: true,
                 phoneOnly: true,
                 durationDays: 3,
-                mobilSurcharge: 65,
                 features: [
                     "Lebensdauer 2 bis 3 Jahre",
                     "Dauer: 1-2 Werktage",
@@ -373,12 +368,11 @@ export const serviceCategories = [
             },
             {
                 name: "Matt Beschichtung",
-                price: 900,
+                price: 960,
                 popular: false,
                 sizeSurcharge: true,
                 phoneOnly: true,
                 durationDays: 2,
-                mobilSurcharge: 85,
                 features: [
                     "Speziell für matte Lacke",
                     "Basic-Innen und Aussenreinigung",
@@ -499,7 +493,7 @@ export const serviceCategories = [
             // 5 — interior referent ("zusatz-5" Textil). No size factor: per seat, not per car.
             {
                 name: "Textilimprägnierung (pro Sitz)",
-                price: 50,
+                price: 50, fixedPrice: true,
                 priceSuffix: "pro Sitz",
                 group: "innenraum",
                 popular: false,
@@ -513,7 +507,7 @@ export const serviceCategories = [
             // 6 — no size factor: the same dashboard either way.
             {
                 name: "Türverkleidung & Armaturen",
-                price: 40,
+                price: 45, fixedPrice: true,
                 group: "innenraum",
                 popular: false,
                 durationMin: 30,
@@ -526,7 +520,7 @@ export const serviceCategories = [
             // 7 — no size factor.
             {
                 name: "Dachhimmel Intensivreinigung",
-                price: 60,
+                price: 60, fixedPrice: true,
                 group: "innenraum",
                 popular: false,
                 durationMin: 60,
@@ -579,7 +573,7 @@ export const serviceCategories = [
             // 11
             {
                 name: "Cabrio-Verdeck imprägnieren",
-                price: 150,
+                price: 165,
                 group: "aussen",
                 popular: false,
                 sizeSurcharge: true,
@@ -621,7 +615,7 @@ export const serviceCategories = [
             // 14 — PPF
             {
                 name: "PPF Einstiege",
-                price: 90,
+                price: 90, retired: true,
                 group: "aussen",
                 popular: false,
                 sizeSurcharge: true,
@@ -634,7 +628,7 @@ export const serviceCategories = [
             // 15 — PPF
             {
                 name: "PPF Türgriffmulden",
-                price: 80,
+                price: 80, retired: true,
                 group: "aussen",
                 popular: false,
                 sizeSurcharge: true,
@@ -670,9 +664,9 @@ export const serviceCategories = [
         packages: [
             {
                 name: "Lenkradfärbung & Keramikversiegelung",
-                price: 220,
+                price: 220, fixedPrice: true,
                 popular: false,
-                sizeSurcharge: true,
+                sizeSurcharge: false,
                 durationDays: 1,
                 features: [
                     "Fachgerechte Auffrischung und Reparatur des Lederlenkrads",
