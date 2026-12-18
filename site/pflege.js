@@ -3,8 +3,11 @@
    · the four photo radios, the Rhythmus and Fahrzeug strips (radiogroups, arrow keys);
    · hard cuts of the price, the unit, the summary, the year line's dots and the WhatsApp links;
    · the slide of the strips' .hk-ind marker (the only CSSOM writes: width/height/transform);
-   · URL state through history.replaceState.
-   Nothing runs on scroll, nothing loops, no observer. CSP: no inline styles, no innerHTML with markup. */
+   · URL state through history.replaceState;
+   · the phone bar: one IntersectionObserver toggles .is-shown (a 150 ms CSS fade) while the planner is on screen
+     and the card is not — a class switch, never a scroll-driven transform;
+   · the size switch above the price table (phones): it sets the same Fahrzeug as the planner.
+   Nothing runs on scroll, nothing loops. CSP: no inline styles, no innerHTML with markup. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -15,7 +18,7 @@
   const s = { l: def.l, r: def.r, g: def.g };
   const eur = (n) => `${n.toLocaleString('de-DE')} €`;
   const lower = (t) => t[0].toLowerCase() + t.slice(1);
-  const out = (k) => $$(`[data-out="${k}"]`);
+  const out = (k) => (k.startsWith('tile-') ? $$(`[data-tile="${k.slice(5)}"]`) : $$(`[data-out="${k}"]`));
   const setText = (k, t) => out(k).forEach((el) => { if (el.textContent !== t) el.textContent = t; });
 
   const stripR = $('.pp-tabs[data-k="r"]');
@@ -62,7 +65,12 @@
         b.setAttribute('role', 'radio');
         b.dataset.k = 'r';
         b.dataset.v = r.slug;
-        b.textContent = r.label;
+        const n = document.createElement('span');
+        n.className = 'pp-opt-n';
+        n.textContent = r.label;
+        const pr = document.createElement('span');
+        pr.className = 'pp-opt-p';
+        b.append(n, pr);
         stripR.appendChild(b);
       });
       selectTab(stripR, $$('.hk-tab', stripR)[s.r]);
@@ -70,6 +78,17 @@
       return;
     }
     selectTab(stripR, $$('.hk-tab', stripR)[s.r]);
+  }
+
+  /* the row a service shows for a rhythm: keep it, else the page default (jeden Monat), else its first row */
+  function rowFor(q, slug) {
+    const k = q.rows.findIndex((r) => r.slug === slug);
+    const d = q.rows.findIndex((r) => r.slug === plan[def.l].rows[def.r].slug);
+    return q.rows[k >= 0 ? k : Math.max(d, 0)];
+  }
+  /** the total changes with a 150 ms fade (CSS), never a counter */
+  function fade(els) {
+    els.forEach((el) => { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); });
   }
 
   /* ---------------------------------------------------------------- render: text swaps only */
@@ -82,10 +101,29 @@
     $$('input[name="pp-l"]').forEach((el) => { el.checked = el.value === p.slug; });
     buildRhythm();
     selectTab(stripG, $$('.hk-tab', stripG)[s.g]);
+    // the price table on phones shows the planner's size only (all three stay in the DOM)
+    $$('.pp-table').forEach((t) => t.setAttribute('data-g', String(s.g)));
+    $$('.pp-tsz-b').forEach((b) => {
+      const on = Number(b.dataset.g) === s.g;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
 
-    setText('text', p.text);
+    // the chosen service's text (all four are in the DOM, the others [hidden])
+    $$('[data-desc]').forEach((el) => { el.hidden = el.dataset.desc !== p.slug; });
     setText('sum', `${p.name} · ${g.name}`);
+    setText('name', p.name);
+    setText('size', g.name);
+    // each rhythm option shows its own price for this size; each photo the price it would show if chosen
+    $$('.hk-tab', stripR).forEach((b, i) => { const pr = $('.pp-opt-p', b); if (pr && p.rows[i]) pr.textContent = eur(p.rows[i].prices[s.g]); });
+    plan.forEach((q) => {
+      const r = rowFor(q, row.slug);
+      setText(`tile-${q.slug}`, `${eur(r.prices[s.g])} ${lower(r.unit)}`);
+    });
+    const before = out('price')[0] && out('price')[0].textContent;
     setText('price', eur(n));
+    if (before && before !== eur(n)) fade(out('price'));
     setText('unit', row.unit);
     setText('unit-l', lower(row.unit));
     setText('count', row.count);
@@ -147,7 +185,7 @@
     const keep = plan[s.l].rows.findIndex((r) => r.slug === before);
     // a rhythm the new service lacks: the page default (jeden Monat) where it exists, else its first row (Rundum: pro Monat)
     const dflt = plan[s.l].rows.findIndex((r) => r.slug === plan[def.l].rows[def.r].slug);
-    s.r = keep >= 0 ? keep : Math.max(dflt, 0);
+    s.r = keep >= 0 ? keep : Math.max(dflt, 0);   // = rowFor(), as index
     render(); writeHash();
   }));
 
@@ -181,19 +219,81 @@
     });
   });
 
+  /* the size switch over the price table: a radiogroup, arrow keys, same state as the planner's Fahrzeug */
+  const tsz = $('.pp-tsz');
+  if (tsz) {
+    tsz.addEventListener('click', (e) => {
+      const b = e.target.closest('.pp-tsz-b');
+      if (!b) return;
+      s.g = Number(b.dataset.g);
+      render(); writeHash();
+    });
+    tsz.addEventListener('keydown', (e) => {
+      const bs = $$('.pp-tsz-b', tsz);
+      const i = bs.indexOf(e.target.closest('.pp-tsz-b'));
+      if (i < 0) return;
+      let j = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % bs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + bs.length) % bs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = bs.length - 1;
+      if (j < 0) return;
+      e.preventDefault();
+      s.g = j;
+      render(); writeHash();
+      bs[j].focus();
+    });
+  }
+
+  /* the phone bar: shown only while the planner section is on screen and the white card is not.
+     Never two totals at once, never parked mid-page; the CSS only fades it (150 ms). */
+  const bar = $('.pp-bar');
+  const tool = $('.pp-tool');
+  const card = $('.pp-card');
+  if (bar && tool && card && 'IntersectionObserver' in window) {
+    let toolIn = false;
+    let cardIn = false;
+    const sync = () => bar.classList.toggle('is-shown', toolIn && !cardIn);
+    new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (e.target === tool) toolIn = e.isIntersecting;
+        else cardIn = e.isIntersecting;
+      });
+      sync();
+    }, { rootMargin: '0px 0px -68px 0px' }).observe(tool);
+    new IntersectionObserver((es) => {
+      es.forEach((e) => { cardIn = e.isIntersecting; });
+      sync();
+    }, { rootMargin: '0px 0px -68px 0px' }).observe(card);
+  }
+
+  /* ---------------------------------------------------------------- „Mehr anzeigen": the rest is in the DOM, CSS hides it under .hx-js */
+  function setOpen(btn, on) {
+    const rest = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!rest) return;
+    rest.classList.toggle('is-open', on);
+    btn.setAttribute('aria-expanded', String(on));
+    btn.textContent = on ? 'Weniger anzeigen' : 'Mehr anzeigen';
+  }
+  $$('.pp-mb').forEach((b) => b.addEventListener('click', () => setOpen(b, b.getAttribute('aria-expanded') !== 'true')));
+  /** a footnote link or its way back may point into a closed „Mehr anzeigen" or the closed Kleingedrucktes: open it first */
+  function reveal(id) {
+    const t = id && document.getElementById(id);
+    if (!t) return;
+    const d = t.closest('details');
+    if (d) d.open = true;
+    const rest = t.closest('.pp-rest');
+    if (rest) { const b = $(`.pp-mb[aria-controls="${rest.id}"]`); if (b) setOpen(b, true); }
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#pp-fn"]');
+    if (a) reveal(a.getAttribute('href').slice(1));
+  });
+  if (/^#pp-fn/.test(location.hash)) reveal(location.hash.slice(1));
+
   /* ---------------------------------------------------------------- first paint */
   const restored = readHash();
   render();
-  // phones: the photo row is a sideways strip — bring the chosen photo in (a jump, never a smooth scroll).
-  // Scrolling the strip never selects anything; only a tap does.
-  const row = $('.pp-row');
-  const chosen = $('input[name="pp-l"]:checked');
-  if (row && chosen && row.scrollWidth > row.clientWidth) {
-    // centre the chosen tile (as on /lackschutzfolie), so its neighbours on both sides show a sliver
-    const pick = chosen.closest('.pp-pick');
-    const want = row.scrollLeft + pick.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - pick.offsetWidth) / 2;
-    row.scrollLeft = Math.max(0, Math.min(want, row.scrollWidth - row.clientWidth));
-  }
   [stripR, stripG].forEach(jump);
   requestAnimationFrame(() => {
     [stripR, stripG].forEach((strip) => { jump(strip); strip.classList.add('is-live'); });

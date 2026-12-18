@@ -2,7 +2,7 @@
    The total is his configurator's rule only (02-ppf-konfigurator.html, preis()): package price at the chosen size,
    plus the Alltagspaket for the chosen doors minus his Kombi-Rabatt — except Full Body, which has it inside.
    Every number comes from the JSON block the generator wrote out of his data; nothing is typed here.
-   No scroll handlers, no observers, no animation loops: the page changes only when the visitor does something. */
+   No scroll handlers, no animation loops. One IntersectionObserver (below) only switches the phone bar on and off. */
 (() => {
   const dataEl = document.getElementById('pf-data');
   const tool = document.getElementById('konfigurator');
@@ -21,7 +21,13 @@
   const withAlltag = () => s.a && !isFull();
   const total = () => pk().preise[s.g] + (withAlltag() ? D.alltag[s.t] - D.rabatt : 0);
   const outs = (k) => document.querySelectorAll(`[data-out="${k}"]`);
-  const put = (k, v) => outs(k).forEach((el) => { if (el.textContent !== v) el.textContent = v; });
+  /* the total changes with a short fade (150 ms), never a counter; off under reduced motion */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const put = (k, v) => outs(k).forEach((el) => {
+    if (el.textContent === v) return;
+    el.textContent = v;
+    if (k === 'total' && started && !calm.matches && el.animate) el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+  });
 
   /* ── the tab strips (homepage .hk-tabs as a radiogroup); the marker is the only thing that slides */
   const strips = {};
@@ -123,10 +129,12 @@
     });
     const name = `${p.name} · ${D.groessen[s.g][0]}`;
     put('name', name);
+    put('what', p.text);
+    put('dauer', p.dauer);
     put('bar-name', `${p.name}${withA ? ' + Alltag' : ''} · ${D.groessen[s.g][0]}`);
     put('pk', fmt(p.preise[s.g]));
     // Full Body: his „Alltagspaket inklusive", no toggle, no Kombi-Rabatt, no Einführungspreis (his „nicht Full Body")
-    add.hidden = full;
+    tool.querySelector('[data-addw]').hidden = full;
     add.setAttribute('aria-pressed', String(withA));
     add.setAttribute('aria-expanded', String(withA));
     put('a-price', fmt(D.alltag[s.t]));
@@ -178,6 +186,16 @@
     land(add);
   }));
 
+  /* the footnotes sit in a closed <details>: a click on ¹ / ² (or a #pf-fn-n address) opens it first */
+  const openFn = (id) => {
+    const t = id && document.getElementById(id);
+    const d = t && t.closest('details');
+    if (d) d.open = true;
+  };
+  document.querySelectorAll('a[href^="#pf-fn-"]').forEach((a) => a.addEventListener('click', () => openFn(a.hash.slice(1))));
+  addEventListener('hashchange', () => { if (/^#pf-fn-/.test(location.hash)) openFn(location.hash.slice(1)); });
+  if (/^#pf-fn-/.test(location.hash)) openFn(location.hash.slice(1));
+
   const fromUrl = read(location.hash);
   render();
   started = true;
@@ -186,11 +204,26 @@
   centre();
   if (fromUrl === 'alltag') {
     history.replaceState(null, '', '#alltagspaket');
+    const more = document.querySelector('#alltagspaket .pf-more--at');   // its „Nur das Alltagspaket" links
+    if (more) more.open = true;
     const at = document.getElementById('alltagspaket');
     const go = () => { if (at) at.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     go();
     if (document.readyState !== 'complete') addEventListener('load', go, { once: true });   // after the browser's own fragment / restore jump
   }
+  /* the phone bar (review 2026-12-18): it repeats the card's total and button, so it shows only while the card's total
+     and button (.pf-card-b) are still BELOW the screen — i.e. while the visitor looks at the photos. Once they are on
+     screen, or passed, the bar goes, so it never doubles the open card or parks as a loose strip after the section.
+     One observer, no scroll handler, no animation: the bar simply appears or goes. Same rule for pflege.js. */
+  const bar = tool.querySelector('[data-bar]');
+  const card = tool.querySelector('.pf-card-b');
+  if (bar && card && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      const below = !e.isIntersecting && e.boundingClientRect.top > 0;
+      bar.classList.toggle('is-on', below);
+    }).observe(card);
+  }
+
   let rz = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(rz);

@@ -191,11 +191,16 @@
   </div>
 
   <main class="pf">
-    <!-- S1 · the tool, first thing under the nav (BUILD-SPEC-TOOL.md §2 S1). No hero, no headline at display size:
-         a label line, his one PDF sentence, the size strip, three real photos you tap, the ivory card. -->
+    <!-- S1 · the tool, first thing under the nav (BUILD-SPEC-TOOL.md §2 S1, re-cut to NO-AI-LOOK §3.1 on 2026-12-18):
+         the heading alone and centred, one short line of his PDF (the rest behind „Mehr anzeigen"), the size control,
+         three real photos you tap, and the white card that floats in front of the stone ground. No line above the
+         heading, no index numbers, no flags, no label lines in the card. -->
     <section class="pf-tool" id="konfigurator" aria-labelledby="pf-h1">
-      <nav class="pf-crumb" aria-label="Pfad"><a href="/#preise">Preise</a> / <span aria-current="page">Lackschutzfolie</span> · Neu 2027</nav>
-      <h1 id="pf-h1" class="pf-h1">Steinschläge, Kratzer und Insektenreste treffen die Folie – nicht Ihren Lack.</h1>
+      <header class="pf-head">
+        <h1 id="pf-h1" class="pf-h1">Lackschutzfolie.</h1>
+        <p class="pf-lead">Eine unsichtbare Schutzfolie (PPF) auf dem Lack.</p>
+        <details class="pf-more pf-more--c"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Steinschläge, Kratzer und Insektenreste treffen die Folie – nicht Ihren Lack. Das Auto sieht aus wie vorher, nur besser geschützt.</p></div></details>
+      </header>
       <div class="pf-grid">
         <div class="pf-sizes">
             <div class="hk-tabs pf-tabs" role="radiogroup" aria-label="Fahrzeuggröße" data-tabs="g">
@@ -212,49 +217,40 @@
               <label class="pf-pick" data-p="front-basic">
                 <input class="sr-only" type="radio" name="pf-p" value="front-basic" />
                 <span class="pf-pick-img"><img class="pf-img pf-img--basic" src="assets/img/arbeit/n-studio-schwarz-1400.webp" srcset="assets/img/arbeit/n-studio-schwarz-800.webp 800w, assets/img/arbeit/n-studio-schwarz-1400.webp 1400w" sizes="(min-width: 1100px) 22vw, (min-width: 700px) 33vw, 82vw" width="1400" height="1867" alt="Schwarzes Auto von vorn im Studio" loading="eager" decoding="async" /></span>
-                <span class="pf-cap">
-                  <span class="pf-cap-h"><span class="pf-i">01</span><span class="pf-cap-n">Front Basic</span></span>
-                  <span class="pf-cap-d">Die zwei Teile, die die meisten Steinschläge abbekommen.</span>
-                  <span class="pf-cap-m">ca. 1 Tag · <b data-price="front-basic">1.090 €</b></span>
-                </span>
+                <span class="pf-cap"><span class="pf-cap-n">Front Basic</span><b class="pf-cap-p" data-price="front-basic">1.090 €</b></span>
               </label>
               <label class="pf-pick" data-p="frontpaket">
                 <input class="sr-only" type="radio" name="pf-p" value="frontpaket" checked />
                 <span class="pf-pick-img"><img class="pf-img pf-img--front" src="assets/img/arbeit/i-hof-schwarz.webp" srcset="assets/img/arbeit/i-hof-schwarz-800.webp 800w, assets/img/arbeit/i-hof-schwarz.webp 1080w" sizes="(min-width: 1100px) 22vw, (min-width: 700px) 33vw, 82vw" width="1080" height="1920" alt="Schwarze Limousine von vorn vor dem Studio" loading="eager" decoding="async" fetchpriority="high" /></span>
-                <span class="pf-cap">
-                  <span class="pf-cap-h"><span class="pf-i">02</span><span class="pf-cap-n">Frontpaket</span><span class="pf-flag">Unsere Empfehlung</span></span>
-                  <span class="pf-cap-d">Die ganze Front – alles, was Steine abbekommt.</span>
-                  <span class="pf-cap-m">1,5 – 2 Tage · <b data-price="frontpaket">1.990 €</b></span>
-                </span>
+                <span class="pf-cap"><span class="pf-cap-n">Frontpaket</span><b class="pf-cap-p" data-price="frontpaket">1.990 €</b></span>
               </label>
               <label class="pf-pick" data-p="full-body">
                 <input class="sr-only" type="radio" name="pf-p" value="full-body" />
                 <span class="pf-pick-img"><img class="pf-img pf-img--full" src="assets/img/arbeit/n-hof-suv-1400.webp" srcset="assets/img/arbeit/n-hof-suv-800.webp 800w, assets/img/arbeit/n-hof-suv-1400.webp 1400w" sizes="(min-width: 1100px) 22vw, (min-width: 700px) 33vw, 82vw" width="1400" height="1867" alt="Weißer SUV im Studio unter dem Wabenlicht" loading="eager" decoding="async" /></span>
-                <span class="pf-cap">
-                  <span class="pf-cap-h"><span class="pf-i">03</span><span class="pf-cap-n">Full Body</span></span>
-                  <span class="pf-cap-d">Das ganze Auto – jedes lackierte Außenteil.</span>
-                  <span class="pf-cap-m">4 – 5 Tage · <b data-price="full-body">4.990 €</b></span>
-                </span>
+                <span class="pf-cap"><span class="pf-cap-n">Full Body</span><b class="pf-cap-p" data-price="full-body">4.990 €</b></span>
               </label>
           </div>
-          <p class="pf-note">Eigene Fotos, im und vor dem Studio.</p>
         </fieldset>
-        <aside class="pf-card" aria-labelledby="pf-card-k">
+        <aside class="pf-card" aria-labelledby="pf-card-n">
           <div class="pf-card-a">
-            <p class="pf-card-k" id="pf-card-k">Ihre Auswahl</p>
-            <p class="pf-card-name" data-out="name">Frontpaket · Mittel</p>
+            <p class="pf-card-name" id="pf-card-n" data-out="name">Frontpaket · Mittel</p>
+            <p class="pf-card-d" data-out="what">Die ganze Front – alles, was Steine abbekommt.</p>
             <dl class="pf-rows">
+              <div class="pf-row" data-row="du"><dt>Dauer</dt><dd><span data-out="dauer">1,5 – 2 Tage</span></dd></div>
               <div class="pf-row" data-row="pk"><dt>Paket</dt><dd><span data-out="pk">1.990 €</span></dd></div>
             </dl>
-            <button class="pf-add" type="button" aria-pressed="false" aria-expanded="false" aria-controls="pf-doors" data-add>
-              <span class="pf-add-l"><span class="pf-add-n">Alltagspaket<span class="sr-only"> hinzufügen, danach Türen wählen</span></span><span class="pf-add-d">Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm)</span></span>
-              <span class="pf-add-p">+ <span data-out="a-price">540 €</span></span>
-            </button>
+            <div class="pf-addw" data-addw>
+              <button class="pf-add" type="button" aria-pressed="false" aria-expanded="false" aria-controls="pf-doors" data-add>
+                <span class="pf-add-n">Alltagspaket<span class="sr-only"> hinzufügen, danach Türen wählen</span></span>
+                <span class="pf-add-p">+ <span data-out="a-price">540 €</span></span>
+              </button>
+              <details class="pf-more pf-more--s"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm)</p></div></details>
+            </div>
             <dl class="pf-rows pf-incl" data-incl hidden>
               <div class="pf-row" data-row="incl"><dt>Alltagspaket</dt><dd>inklusive</dd></div>
             </dl>
             <div class="pf-doors" id="pf-doors" data-doors hidden>
-            <div class="hk-tabs pf-tabs pf-tabs--l" role="radiogroup" aria-label="Türen" data-tabs="t">
+            <div class="hk-tabs pf-tabs" role="radiogroup" aria-label="Türen" data-tabs="t">
               <span class="hk-ind" aria-hidden="true"></span>
               <button class="hk-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-v="2">2-Türer</button>
               <button class="hk-tab is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-v="4">4-Türer</button>
@@ -266,50 +262,53 @@
             </dl>
           </div>
           <div class="pf-card-b">
-            <p class="pf-total-k">Gesamtpreis</p>
-            <p class="pf-total" data-out="total" aria-live="polite">1.990 €</p>
-            <p class="pf-card-s" data-intro>Einführungspreis: Die ersten 10 Autos 2027 folieren wir 15 % günstiger (Front &amp; Alltag, nicht Full Body).</p>
+            <p class="pf-total" aria-live="polite"><span class="sr-only">Gesamtpreis: </span><span data-out="total">1.990 €</span></p>
             <p class="pf-card-s">Inkl. 20 % USt.<sup class="pf-fnr"><a href="#pf-fn-1" id="pf-fnr-1" aria-label="Fußnote 1">1</a></sup></p>
+            <div class="pf-intro" data-intro>
+              <p class="pf-card-s pf-card-s--o">Die ersten 10 Autos 2027 folieren wir 15 % günstiger.<sup class="pf-fnr"><a href="#pf-fn-3" id="pf-fnr-3" aria-label="Fußnote 3">3</a></sup></p>
+            </div>
             <a class="hk-cta pf-go" data-wa href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Frontpaket%2C%20Mittel%20(z.%20B.%203er%2C%20Tiguan%2C%20Model%203)%2C%201.990%20%E2%82%AC." target="_blank" rel="noreferrer">Per WhatsApp anfragen</a>
             <a class="pf-tl" href="/buchen">Besichtigung vereinbaren<span class="pf-chev" aria-hidden="true">›</span></a>
           </div>
         </aside>
       </div>
-      <!-- the phone bar (< 700 px): a copy of the card's summary, sticky only while this section is on screen -->
-      <div class="pf-bar" aria-hidden="true">
+      <!-- the phone bar (< 700 px): a copy of the card's summary, fixed to the bottom. ppf.js shows it only while the
+           photos are on screen and the card is not (the card already has the total and the button); without JS it
+           never shows. -->
+      <div class="pf-bar" aria-hidden="true" data-bar>
         <div class="pf-bar-t"><p class="pf-bar-l" data-out="bar-name">Frontpaket · Mittel</p><p class="pf-bar-p" data-out="total">1.990 €</p></div>
         <a class="hk-cta pf-go pf-bar-b" data-wa href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Frontpaket%2C%20Mittel%20(z.%20B.%203er%2C%20Tiguan%2C%20Model%203)%2C%201.990%20%E2%82%AC." target="_blank" rel="noreferrer" tabindex="-1">Anfragen</a>
       </div>
     </section>
-    <script type="application/json" id="pf-data">{"d":{"groessen":[["Klein","z. B. Polo, Golf, A3"],["Mittel","z. B. 3er, Tiguan, Model 3"],["Groß","z. B. X5, Q7, Cayenne"]],"tueren":[["2-Türer","z. B. Coupé, 911"],["4-Türer","Limousine, Kombi, SUV"]],"alltag":[440,540],"rabatt":100,"pakete":[{"name":"Front Basic","preise":[990,1090,1190]},{"name":"Frontpaket","preise":[1790,1990,2190]},{"name":"Full Body","preise":[4490,4990,5490]}]},"slug":{"Front Basic":"front-basic","Frontpaket":"frontpaket","Full Body":"full-body"},"g":["klein","mittel","gross"],"full":"Full Body","wa":"Hallo, ich interessiere mich für Lackschutzfolie","tel":"436642546078"}</script>
+    <script type="application/json" id="pf-data">{"d":{"groessen":[["Klein","z. B. Polo, Golf, A3"],["Mittel","z. B. 3er, Tiguan, Model 3"],["Groß","z. B. X5, Q7, Cayenne"]],"tueren":[["2-Türer","z. B. Coupé, 911"],["4-Türer","Limousine, Kombi, SUV"]],"alltag":[440,540],"rabatt":100,"pakete":[{"name":"Front Basic","preise":[990,1090,1190],"text":"Die zwei Teile, die die meisten Steinschläge abbekommen.","dauer":"ca. 1 Tag"},{"name":"Frontpaket","preise":[1790,1990,2190],"text":"Die ganze Front – alles, was Steine abbekommt.","dauer":"1,5 – 2 Tage"},{"name":"Full Body","preise":[4490,4990,5490],"text":"Das ganze Auto – jedes lackierte Außenteil.","dauer":"4 – 5 Tage"}]},"slug":{"Front Basic":"front-basic","Frontpaket":"frontpaket","Full Body":"full-body"},"g":["klein","mittel","gross"],"full":"Full Body","wa":"Hallo, ich interessiere mich für Lackschutzfolie","tel":"436642546078"}</script>
 
-    <!-- S2 · Alltagspaket and Kombis & Einzelnes (paper) -->
+    <!-- S2 · Alltagspaket | Kombis und Einzelnes (paper): two price lists side by side, each with its own heading.
+         Visible: the heading, the prices, one action. His sentence, the list, the duration and the
+         „Nur das Alltagspaket" links sit behind „Mehr anzeigen" (opened by ppf.js for the old ?p=alltag links). -->
     <section class="pf-sec pf-sec--paper" id="alltagspaket" aria-labelledby="pf-at-h">
       <div class="pf-cols">
         <div class="pf-col">
-          <p class="pf-lbl"><span class="pf-i">04</span>Alltagspaket</p>
           <h2 id="pf-at-h" class="pf-h2">Alltagspaket.</h2>
-          <p class="pf-body">Das Alltagspaket richtet sich nach der Zahl der Türen, nicht nach der Größe.</p>
-          <ul class="pf-hl"><li>Alle Türeinstiege</li><li>Ladekante an der Heckklappe</li><li>Vorderer Kofferraum (z. B. Porsche)</li><li>Türgriffmulden</li><li>Türkanten, ca. 1 cm breit</li></ul>
-          <p class="pf-meta">Dauer ca. ½ Tag</p>
-          <!-- slot: shot B, Türeinstieg mit Folie -->
-        </div>
-        <div class="pf-col">
-          <p class="pf-lbl" id="pf-at-p">Preise Alltagspaket</p>
-          <dl class="pf-print pf-print--top" aria-labelledby="pf-at-p">
+          <dl class="pf-print" aria-label="Preise Alltagspaket">
             <div class="pf-row" data-row="t0"><dt>2-Türer <span>· z. B. Coupé, 911</span></dt><dd>440 €</dd></div>
             <div class="pf-row" data-row="t1"><dt>4-Türer <span>· Limousine, Kombi, SUV</span></dt><dd>540 €</dd></div>
           </dl>
           <p class="pf-acts">
             <a class="pf-tl" href="#konfigurator" data-add-alltag>Zur Auswahl oben hinzufügen<span class="pf-chev" aria-hidden="true">›</span></a>
           </p>
-          <p class="pf-acts pf-only"><span>Nur das Alltagspaket:</span>
-            <a class="pf-tl" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Alltagspaket%20(2-T%C3%BCrer)%2C%20440%20%E2%82%AC." target="_blank" rel="noreferrer">2-Türer anfragen<span class="pf-chev" aria-hidden="true">›</span></a>
-            <a class="pf-tl" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Alltagspaket%20(4-T%C3%BCrer)%2C%20540%20%E2%82%AC." target="_blank" rel="noreferrer">4-Türer anfragen<span class="pf-chev" aria-hidden="true">›</span></a>
-          </p>
-          <p class="pf-lbl pf-lbl--gap">Kombis &amp; Einzelnes</p>
+          <details class="pf-more pf-more--at"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b">
+            <p class="pf-body">Das Alltagspaket richtet sich nach der Zahl der Türen, nicht nach der Größe.</p>
+            <ul class="pf-hl"><li>Alle Türeinstiege</li><li>Ladekante an der Heckklappe</li><li>Vorderer Kofferraum (z. B. Porsche)</li><li>Türgriffmulden</li><li>Türkanten, ca. 1 cm breit</li></ul>
+            <p class="pf-meta">Dauer ca. ½ Tag</p>
+            <p class="pf-acts pf-only"><span>Nur das Alltagspaket:</span>
+              <a class="pf-tl" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Alltagspaket%20(2-T%C3%BCrer)%2C%20440%20%E2%82%AC." target="_blank" rel="noreferrer">2-Türer anfragen<span class="pf-chev" aria-hidden="true">›</span></a>
+              <a class="pf-tl" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Alltagspaket%20(4-T%C3%BCrer)%2C%20540%20%E2%82%AC." target="_blank" rel="noreferrer">4-Türer anfragen<span class="pf-chev" aria-hidden="true">›</span></a>
+            </p></div></details>
+          <!-- slot: shot B, Türeinstieg mit Folie -->
+        </div>
+        <div class="pf-col">
           <h2 class="pf-h2" id="pf-kb-h">Kombis und Einzelnes.</h2>
-          <dl class="pf-print">
+          <dl class="pf-print" aria-labelledby="pf-kb-h">
             <div class="pf-row" data-row="k0"><dt>Front Basic oder Frontpaket + Alltagspaket<sup class="pf-fnr"><a href="#pf-fn-2" id="pf-fnr-2" aria-label="Fußnote 2">2</a></sup></dt><dd>– 100 €</dd></div>
             <div class="pf-row" data-row="k1"><dt>Scheinwerfer (Paar)</dt><dd>149 €</dd></div>
             <div class="pf-row" data-row="k2"><dt>Klavierlack innen (Konsole, Leisten)</dt><dd>149 €</dd></div>
@@ -324,58 +323,65 @@
     <figure class="pf-bleed">
       <img class="pf-bleed-img pf-bleed-img--d" src="assets/img/arbeit/politur-kotfluegel-2200.webp" srcset="assets/img/arbeit/politur-kotfluegel-1400.webp 1400w, assets/img/arbeit/politur-kotfluegel-2200.webp 2200w" sizes="100vw" width="2200" height="1467" alt="Kotflügel wird von Hand poliert" loading="lazy" decoding="async" />
       <img class="pf-bleed-img pf-bleed-img--m" src="assets/img/arbeit/n-politur-tuer-1400.webp" srcset="assets/img/arbeit/n-politur-tuer-800.webp 800w, assets/img/arbeit/n-politur-tuer-1400.webp 1400w" sizes="100vw" width="1400" height="1750" alt="Tür wird mit der Maschine poliert" loading="lazy" decoding="async" />
-      <figcaption class="pf-bleed-cap"><span class="pf-cap-n">Gebrauchte Autos</span><span class="pf-cap-d">Kratzer bleiben unter der Folie sichtbar. Wo nötig, polieren wir vorher, Preis nach Besichtigung.</span></figcaption>
+      <figcaption class="pf-bleed-cap"><b>Gebrauchte Autos.</b> Wo nötig, polieren wir vorher.</figcaption>
     </figure>
 
-    <!-- S4 · Gut zu wissen (ink): the homepage FAQ register; answers are his words -->
+    <!-- S4 · Gut zu wissen (ink): a closed accordion under a real, centred heading; answers are his words -->
     <section class="pf-sec pf-sec--ink" id="faq" aria-labelledby="pf-faq-h">
-      <h2 id="pf-faq-h" class="pf-lbl">Gut zu wissen</h2>
-      <ol class="pf-reg">
-        <li><details><summary><span class="pf-i">01</span><span class="pf-q">Sieht man die Folie?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Eine unsichtbare Schutzfolie (PPF) auf dem Lack. Das Auto sieht aus wie vorher, nur besser geschützt.</p></details></li>
-        <li><details><summary><span class="pf-i">02</span><span class="pf-q">Was ist mit Kratzern bei Gebrauchtwagen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Gebrauchte Autos: Kratzer bleiben unter der Folie sichtbar. Wo nötig, polieren wir vorher, Preis nach Besichtigung.</p></details></li>
-        <li><details><summary><span class="pf-i">03</span><span class="pf-q">Wann darf ich waschen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Pflege: normal waschen, nach 7 Tagen auch in die Waschstraße.</p></details></li>
-        <li><details><summary><span class="pf-i">04</span><span class="pf-q">Wie lange ist das Auto bei Ihnen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Front Basic: ca. 1 Tag. Frontpaket: 1,5 – 2 Tage. Full Body: 4 – 5 Tage. Alltagspaket: ca. ½ Tag.</p></details></li>
-        <li><details><summary><span class="pf-i">05</span><span class="pf-q">Was ist im Alltagspaket?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm). Das Alltagspaket richtet sich nach der Zahl der Türen, nicht nach der Größe.</p></details></li>
-        <li><details><summary><span class="pf-i">06</span><span class="pf-q">Gibt es Preise für Firmen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Firmen: Preise netto auf Anfrage.</p></details></li>
-      </ol>
+      <h2 id="pf-faq-h" class="pf-h2 pf-h2--c">Gut zu wissen.</h2>
+      <ul class="pf-reg">
+        <li><details><summary><span class="pf-q">Sieht man die Folie?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Eine unsichtbare Schutzfolie (PPF) auf dem Lack. Das Auto sieht aus wie vorher, nur besser geschützt.</p></details></li>
+        <li><details><summary><span class="pf-q">Was ist mit Kratzern bei Gebrauchtwagen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Gebrauchte Autos: Kratzer bleiben unter der Folie sichtbar. Wo nötig, polieren wir vorher, Preis nach Besichtigung.</p></details></li>
+        <li><details><summary><span class="pf-q">Wann darf ich waschen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Pflege: normal waschen, nach 7 Tagen auch in die Waschstraße.</p></details></li>
+        <li><details><summary><span class="pf-q">Wie lange ist das Auto bei Ihnen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Front Basic: ca. 1 Tag. Frontpaket: 1,5 – 2 Tage. Full Body: 4 – 5 Tage. Alltagspaket: ca. ½ Tag.</p></details></li>
+        <li><details><summary><span class="pf-q">Was ist im Alltagspaket?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm). Das Alltagspaket richtet sich nach der Zahl der Türen, nicht nach der Größe.</p></details></li>
+        <li><details><summary><span class="pf-q">Gibt es Preise für Firmen?</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><p>Firmen: Preise netto auf Anfrage.</p></details></li>
+      </ul>
       <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Sieht man die Folie?","acceptedAnswer":{"@type":"Answer","text":"Eine unsichtbare Schutzfolie (PPF) auf dem Lack. Das Auto sieht aus wie vorher, nur besser geschützt."}},{"@type":"Question","name":"Was ist mit Kratzern bei Gebrauchtwagen?","acceptedAnswer":{"@type":"Answer","text":"Gebrauchte Autos: Kratzer bleiben unter der Folie sichtbar. Wo nötig, polieren wir vorher, Preis nach Besichtigung."}},{"@type":"Question","name":"Wann darf ich waschen?","acceptedAnswer":{"@type":"Answer","text":"Pflege: normal waschen, nach 7 Tagen auch in die Waschstraße."}},{"@type":"Question","name":"Wie lange ist das Auto bei Ihnen?","acceptedAnswer":{"@type":"Answer","text":"Front Basic: ca. 1 Tag. Frontpaket: 1,5 – 2 Tage. Full Body: 4 – 5 Tage. Alltagspaket: ca. ½ Tag."}},{"@type":"Question","name":"Was ist im Alltagspaket?","acceptedAnswer":{"@type":"Answer","text":"Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm). Das Alltagspaket richtet sich nach der Zahl der Türen, nicht nach der Größe."}},{"@type":"Question","name":"Gibt es Preise für Firmen?","acceptedAnswer":{"@type":"Answer","text":"Firmen: Preise netto auf Anfrage."}}]}</script>
     </section>
 
-    <!-- S5 · Pakete und Preise, set like print (paper): his tables as text, always -->
+    <!-- S5 · Pakete und Preise, set like print (paper): his tables as text, always. Each package shows its name and
+         prices; a tap on the row opens his description and duration. -->
     <section class="pf-sec pf-sec--paper" id="preise" aria-labelledby="pf-preise-h">
       <h2 id="pf-preise-h" class="pf-h2">Pakete und Preise.</h2>
-      <p class="pf-body">Feste Preise pro Auto, inkl. 20 % USt.<sup class="pf-fnr"><a href="#pf-fn-1" aria-label="Fußnote 1">1</a></sup> Der Preis richtet sich nach der Fahrzeuggröße.</p>
-      <p class="pf-body pf-intro-p">Einführungspreis: Die ersten 10 Autos 2027 folieren wir 15 % günstiger (Front &amp; Alltag, nicht Full Body).</p>
-      <!-- the table stacks into one block per package under 700 px (ppf.css): no sideways scrolling, every size visible -->
-      <div class="pf-tbl"><table class="pf-pt" aria-label="Preise der Pakete">
-        <thead><tr><th scope="col">Paket</th><th scope="col">Klein<small>z. B. Polo, Golf, A3</small></th><th scope="col">Mittel<small>z. B. 3er, Tiguan, Model 3</small></th><th scope="col">Groß<small>z. B. X5, Q7, Cayenne</small></th></tr></thead>
-        <tbody>
-          <tr><th scope="row"><span class="pf-pt-h"><a class="pf-pt-a" href="#paket=front-basic" data-pick="front-basic">Front Basic</a></span><small>Ganze Motorhaube, ganze Frontstoßstange</small><small>ca. 1 Tag</small></th><td data-k="Klein">990 €</td><td data-k="Mittel">1.090 €</td><td data-k="Groß">1.190 €</td></tr>
-          <tr><th scope="row"><span class="pf-pt-h"><a class="pf-pt-a" href="#paket=frontpaket" data-pick="frontpaket">Frontpaket</a><span class="pf-flag">Unsere Empfehlung</span></span><small>Motorhaube und Stoßstange, Kotflügel vorne, Außenspiegel, Scheinwerfer, A-Säulen bis aufs Dach (ca. 15 cm), Dachkante vorne (ca. 15 cm)</small><small>1,5–2 Tage</small></th><td data-k="Klein">1.790 €</td><td data-k="Mittel">1.990 €</td><td data-k="Groß">2.190 €</td></tr>
-          <tr><th scope="row"><span class="pf-pt-h"><a class="pf-pt-a" href="#paket=full-body" data-pick="full-body">Full Body</a></span><small>Alle lackierten Außenteile, Kanten umgelegt wo möglich, Alltagspaket inklusive</small><small>4–5 Tage</small></th><td data-k="Klein">4.490 €</td><td data-k="Mittel">4.990 €</td><td data-k="Groß">5.490 €</td></tr>
-        </tbody>
-      </table></div>
+      <p class="pf-body">Feste Preise pro Auto, inkl. 20 % USt.<sup class="pf-fnr"><a href="#pf-fn-1" aria-label="Fußnote 1">1</a></sup></p>
+      <!-- review 2026-12-18: one disclosure per block. Each package row IS the <summary> (name and its three prices,
+           a chevron on the right, like the FAQ); his description, the duration and „Oben auswählen" open under it.
+           The size header row is for the eye only: every price carries its size for screen readers. Under 700 px
+           the three prices stack as Klein · Mittel · Groß rows (ppf.css), no sideways scrolling. -->
+      <div class="pf-pl" role="group" aria-label="Preise der Pakete">
+        <div class="pf-pl-hd" aria-hidden="true"><span>Paket</span><span>Klein<small>z. B. Polo, Golf, A3</small></span><span>Mittel<small>z. B. 3er, Tiguan, Model 3</small></span><span>Groß<small>z. B. X5, Q7, Cayenne</small></span><i></i></div>
+        <details class="pf-pl-r"><summary><span class="pf-pl-n"><span class="pf-pl-nm">Front Basic</span></span><span class="pf-pl-c" data-k="Klein"><span class="sr-only">Klein: </span>990 €</span><span class="pf-pl-c" data-k="Mittel"><span class="sr-only">Mittel: </span>1.090 €</span><span class="pf-pl-c" data-k="Groß"><span class="sr-only">Groß: </span>1.190 €</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary>
+          <div class="pf-pl-b"><p>Ganze Motorhaube, ganze Frontstoßstange</p><p>ca. 1 Tag</p><p class="pf-pl-go"><a class="pf-tl" href="#paket=front-basic" data-pick="front-basic">Oben auswählen<span class="pf-chev" aria-hidden="true">›</span></a></p></div>
+        </details>
+        <details class="pf-pl-r"><summary><span class="pf-pl-n"><span class="pf-pl-rec">Unsere Empfehlung</span><span class="pf-pl-nm">Frontpaket</span></span><span class="pf-pl-c" data-k="Klein"><span class="sr-only">Klein: </span>1.790 €</span><span class="pf-pl-c" data-k="Mittel"><span class="sr-only">Mittel: </span>1.990 €</span><span class="pf-pl-c" data-k="Groß"><span class="sr-only">Groß: </span>2.190 €</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary>
+          <div class="pf-pl-b"><p>Motorhaube und Stoßstange, Kotflügel vorne, Außenspiegel, Scheinwerfer, A-Säulen bis aufs Dach (ca. 15 cm), Dachkante vorne (ca. 15 cm)</p><p>1,5–2 Tage</p><p class="pf-pl-go"><a class="pf-tl" href="#paket=frontpaket" data-pick="frontpaket">Oben auswählen<span class="pf-chev" aria-hidden="true">›</span></a></p></div>
+        </details>
+        <details class="pf-pl-r"><summary><span class="pf-pl-n"><span class="pf-pl-nm">Full Body</span></span><span class="pf-pl-c" data-k="Klein"><span class="sr-only">Klein: </span>4.490 €</span><span class="pf-pl-c" data-k="Mittel"><span class="sr-only">Mittel: </span>4.990 €</span><span class="pf-pl-c" data-k="Groß"><span class="sr-only">Groß: </span>5.490 €</span><svg class="pf-faq-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary>
+          <div class="pf-pl-b"><p>Alle lackierten Außenteile, Kanten umgelegt wo möglich, Alltagspaket inklusive</p><p>4–5 Tage</p><p class="pf-pl-go"><a class="pf-tl" href="#paket=full-body" data-pick="full-body">Oben auswählen<span class="pf-chev" aria-hidden="true">›</span></a></p></div>
+        </details>
+      </div>
+      <p class="pf-body pf-intro-p">Die ersten 10 Autos 2027 folieren wir 15 % günstiger.<sup class="pf-fnr"><a href="#pf-fn-3" aria-label="Fußnote 3">3</a></sup></p>
       <p class="pf-pdf"><a class="pf-tl" href="#alltagspaket">Preise für das Alltagspaket<span class="pf-chev" aria-hidden="true">›</span></a></p>
       <p class="pf-pdf pf-pdf--2"><a class="pf-tl" href="assets/pdf/elite-ppf-preisliste-2027.pdf" target="_blank" rel="noreferrer">Preisliste als PDF<span class="pf-chev" aria-hidden="true">›</span></a></p>
-      <div class="pf-fn" id="pf-small">
-        <p class="pf-lbl">Kleingedrucktes</p>
-        <ol><li id="pf-fn-1"><span class="pf-fn-n">1</span><span>Preise inkl. 20 % USt., für Autos mit Originallack in gutem Zustand. Firmen: Preise netto auf Anfrage. Sonderfahrzeuge (Sportwagen, Transporter, Oldtimer) nach Besichtigung. <a class="pf-fn-back" href="#pf-fnr-1" aria-label="Zurück zur Stelle im Text">↩</a></span></li><li id="pf-fn-2"><span class="pf-fn-n">2</span><span>Front Basic oder Frontpaket + Alltagspaket: – 100 € <a class="pf-fn-back" href="#pf-fnr-2" aria-label="Zurück zur Stelle im Text">↩</a></span></li></ol>
-      </div>
+      <!-- the footnotes: closed until asked for; a click on ¹, ² or ³ opens them (ppf.js), the browser does the same on a
+           #pf-fn-n link without JS. The numbers stay: they are what the superscript marks point at. -->
+      <details class="pf-fn" id="pf-small">
+        <summary>Kleingedrucktes<span class="pf-more-i" aria-hidden="true"></span></summary>
+        <ol><li id="pf-fn-1"><span class="pf-fn-n">1</span><span>Preise inkl. 20 % USt., für Autos mit Originallack in gutem Zustand. Firmen: Preise netto auf Anfrage. Sonderfahrzeuge (Sportwagen, Transporter, Oldtimer) nach Besichtigung. <a class="pf-fn-back" href="#pf-fnr-1" aria-label="Zurück zur Stelle im Text">↩</a></span></li><li id="pf-fn-2"><span class="pf-fn-n">2</span><span>Front Basic oder Frontpaket + Alltagspaket: – 100 € <a class="pf-fn-back" href="#pf-fnr-2" aria-label="Zurück zur Stelle im Text">↩</a></span></li><li id="pf-fn-3"><span class="pf-fn-n">3</span><span>Einführungspreis: Front &amp; Alltag, nicht Full Body. <a class="pf-fn-back" href="#pf-fnr-3" aria-label="Zurück zur Stelle im Text">↩</a></span></li></ol>
+      </details>
     </section>
 
-    <!-- S6 · the ending (ink-deep): his PDF headline, the button, one real studio photo -->
+    <!-- S6 · the ending (ink-deep), centred: his PDF headline, the button, the phone line, then one real studio photo -->
     <section class="pf-end" aria-labelledby="pf-end-h">
-      <figure class="pf-end-fig">
-        <!-- review 2026-12-18: i-studio-kombi had a blurred door post and water specks in frame; this studio shot is clean.
-             Replace with shot F (finished filmed car from the hall door) once it exists. -->
-        <span class="pf-end-crop"><img class="pf-end-img" src="assets/img/arbeit/n-studio-cabrio-1400.webp" srcset="assets/img/arbeit/n-studio-cabrio-800.webp 800w, assets/img/arbeit/n-studio-cabrio-1400.webp 1400w" sizes="(min-width: 1100px) 40vw, 100vw" width="1400" height="1867" alt="Weißes Cabrio unter dem Wabenlicht im Studio" loading="lazy" decoding="async" /></span>
-        <figcaption>Im Studio</figcaption>
-      </figure>
       <div class="pf-end-t">
         <h2 id="pf-end-h" class="pf-end-h">Lackschutzfolie gegen <span class="pf-gw">Steinschläge.</span></h2>
         <a class="hk-cta pf-go" data-wa href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Frontpaket%2C%20Mittel%20(z.%20B.%203er%2C%20Tiguan%2C%20Model%203)%2C%201.990%20%E2%82%AC." target="_blank" rel="noreferrer">Per WhatsApp anfragen</a>
         <p class="pf-end-tel">Oder rufen Sie uns an — <a href="tel:+436642546078">+43 664 254 60 78</a></p>
       </div>
+      <!-- review 2026-12-18: i-studio-kombi had a blurred door post and water specks in frame; this studio shot is clean.
+           Replace with shot F (finished filmed car from the hall door) once it exists. -->
+      <div class="pf-end-crop"><img class="pf-end-img" src="assets/img/arbeit/n-studio-cabrio-1400.webp" srcset="assets/img/arbeit/n-studio-cabrio-800.webp 800w, assets/img/arbeit/n-studio-cabrio-1400.webp 1400w" sizes="(min-width: 1100px) 520px, 100vw" width="1400" height="1867" alt="Weißes Cabrio unter dem Wabenlicht im Studio" loading="lazy" decoding="async" /></div>
     </section>
   </main>
 

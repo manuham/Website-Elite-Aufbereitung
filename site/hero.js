@@ -1566,7 +1566,6 @@
     const head = $('.hk-head', packs);
     const lines = $$('.hb-line-in', head);
     gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%', toggleActions: 'play none none reverse' } })
-      .fromTo($('.hk-label', head), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.94, ease: 'power1.inOut' }, 0)
       .add(hxWrite(lines), 0.1);
 
     // the tabs and the first panel arrive together, the moment the block comes up
