@@ -1,254 +1,213 @@
-/* /pflegeplan — RUHIG variant (RESEARCH-OEM-2027.md §8). Markup and every price come from _build/angebote-2027.mjs.
-   This file only: the planner (D17) with its year ring, the (i) panel (D20), URL state, the phone summary bar (D13),
-   the step-1 video played once (D18) and one entry reveal per section (D4). No GSAP, no loops, no idle motion.
-   CSP: no inline styles through innerHTML — SVG is built with createElementNS, styles go through element.style. */
+/* /pflegeplan — TOOL variant (BUILD-SPEC-TOOL.md §3). Markup and every price come from _build/angebote-2027.mjs
+   (the #pp-data block holds his table, already read). This file only reacts to input:
+   · the four photo radios, the Rhythmus and Fahrzeug strips (radiogroups, arrow keys);
+   · hard cuts of the price, the unit, the summary, the year line's dots and the WhatsApp links;
+   · the slide of the strips' .hk-ind marker (the only CSSOM writes: width/height/transform);
+   · URL state through history.replaceState.
+   Nothing runs on scroll, nothing loops, no observer. CSP: no inline styles, no innerHTML with markup. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const mq = (q) => window.matchMedia(q).matches;
-  const reduced = mq('(prefers-reduced-motion: reduce)');
-  const page = $('.pp-page');
-  if (!page) return;
-  const ms = (name, fb) => {
-    if (reduced) return 0;
-    const v = getComputedStyle(page).getPropertyValue(name).trim();
-    const n = parseFloat(v);
-    return Number.isFinite(n) ? (/ms$/.test(v) ? n : n * 1000) : fb;
-  };
-  const DUR_OUT = ms('--dur-out', 150);
-  const eur = (n) => `${n.toLocaleString('de-DE')} €`;
-
-  /* ================================================================ entry reveal (fine pointer, ≥ 700 px only) */
-  if (!reduced && mq('(pointer: fine) and (min-width: 700px)') && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('reveal-on');
-    const io = new IntersectionObserver((list) => list.forEach((en) => {
-      if (!en.isIntersecting) return;
-      en.target.classList.add('is-in');
-      io.unobserve(en.target);
-    }), { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
-    $$('[data-reveal]', page).forEach((el) => io.observe(el));
-  }
-
-  /* ================================================================ step 1: the film plays once, never loops */
-  const vid = $('.pp-film video');
-  if (vid) {
-    if (!reduced && mq('(pointer: fine)') && 'IntersectionObserver' in window) {
-      const vo = new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting) return;
-        vo.disconnect();
-        vid.preload = 'auto';
-        vid.play().catch(() => { vid.controls = true; });
-      }, { threshold: 0.5 });
-      vo.observe(vid);
-      vid.addEventListener('ended', () => { vid.controls = true; }, { once: true });
-    } else {
-      vid.controls = true;
-    }
-  }
-
-  /* ================================================================ the planner */
   const dataEl = $('#pp-data');
   if (!dataEl) return;
-  const { plan, sizes, def, wa, waText } = JSON.parse(dataEl.textContent);
+  const { plan, sizes, def, wa, waText, grund } = JSON.parse(dataEl.textContent);
   const s = { l: def.l, r: def.r, g: def.g };
+  const eur = (n) => `${n.toLocaleString('de-DE')} €`;
+  const lower = (t) => t[0].toLowerCase() + t.slice(1);
+  const out = (k) => $$(`[data-out="${k}"]`);
+  const setText = (k, t) => out(k).forEach((el) => { if (el.textContent !== t) el.textContent = t; });
 
-  const ring = $('.pp-ring');
-  const ringD = $('.pp-ring-d', ring);
-  const SVG = 'http://www.w3.org/2000/svg';
-  const polar = (deg, r) => [150 + r * Math.cos((deg - 90) * Math.PI / 180), 150 + r * Math.sin((deg - 90) * Math.PI / 180)];
-  const STAR = 'M0-9l2.6 5.4 5.9.8-4.3 4.1 1 5.9L0 13.4l-5.3 2.8 1-5.9-4.3-4.1 5.9-.8z';
-  let drawn = `${plan[s.l].rows[s.r].times}|${plan[s.l].rundum}`;   // what the build printed
+  const stripR = $('.pp-tabs[data-k="r"]');
+  const stripG = $('.pp-tabs[data-k="g"]');
 
-  function drawRing(n, star, animate) {
-    const key = `${n}|${star}`;
-    if (key === drawn) return;
-    drawn = key;
-    const old = $$('circle, path', ringD);
-    if (animate) {
-      old.forEach((el) => el.classList.add('is-out'));
-      window.setTimeout(() => old.forEach((el) => el.remove()), DUR_OUT);
-    } else old.forEach((el) => el.remove());
-    const fresh = [];
-    for (let i = 0; i < n; i++) {
-      const [x, y] = polar((i / n) * 360 + 180 / n, 118);
-      const c = document.createElementNS(SVG, 'circle');
-      c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', n > 20 ? '4.5' : '6');
-      fresh.push(c);
-    }
-    if (star) {
-      const [x, y] = polar(345, 88);
-      const p = document.createElementNS(SVG, 'path');
-      p.setAttribute('class', 'pp-star'); p.setAttribute('d', STAR);
-      p.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      fresh.push(p);
-    }
-    if (animate) {
-      // clockwise from January; the whole sequence ends within 400 ms
-      const step = 200 / fresh.length;
-      fresh.forEach((el, i) => { el.classList.add('is-pre'); el.style.transitionDelay = `${Math.round(i * step)}ms`; });
-    }
-    fresh.forEach((el) => ringD.appendChild(el));
-    if (animate) requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach((el) => el.classList.remove('is-pre'))));
+  /* ---------------------------------------------------------------- the tab marker */
+  function place(strip) {
+    const on = $('.hk-tab.is-on', strip);
+    const ind = $('.hk-ind', strip);
+    if (!on || !ind) return;
+    ind.style.width = `${on.offsetWidth}px`;
+    ind.style.height = `${on.offsetHeight}px`;
+    ind.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+  }
+  /** jump without a transition (first paint, option set rebuilt, resize) */
+  function jump(strip) {
+    strip.classList.add('is-jump');
+    place(strip);
+    void strip.offsetWidth;                       // commit the jump before the transition comes back
+    strip.classList.remove('is-jump');
   }
 
-  const price = $('#pp-preis');
-  const live = $('#pp-live');
-  const info = $('.pp-info');
-  const infoP = $('#pp-info-p');
-  const bar = $('#pp-bar');
-  let liveT = 0;
-  let hashT = 0;
-
-  function waHref(p, row) {
-    return `https://wa.me/${wa}?text=${encodeURIComponent(`${waText} ${p.name}, ${row.label}, ${sizes[s.g].name}.`)}`;
+  function selectTab(strip, btn) {
+    $$('.hk-tab', strip).forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    place(strip);
   }
 
-  function render(animate) {
+  /* the rhythm options belong to the service: rebuilt (hard cut) when the service changes */
+  function buildRhythm() {
+    const p = plan[s.l];
+    const have = $$('.hk-tab', stripR).map((b) => b.dataset.v).join('|');
+    const want = p.rows.map((r) => r.slug).join('|');
+    if (have !== want) {
+      $$('.hk-tab', stripR).forEach((b) => b.remove());
+      p.rows.forEach((r) => {
+        const b = document.createElement('button');
+        b.className = 'hk-tab';
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.dataset.k = 'r';
+        b.dataset.v = r.slug;
+        b.textContent = r.label;
+        stripR.appendChild(b);
+      });
+      selectTab(stripR, $$('.hk-tab', stripR)[s.r]);
+      jump(stripR);
+      return;
+    }
+    selectTab(stripR, $$('.hk-tab', stripR)[s.r]);
+  }
+
+  /* ---------------------------------------------------------------- render: text swaps only */
+  function render() {
     const p = plan[s.l];
     const row = p.rows[s.r];
+    const g = sizes[s.g];
     const n = row.prices[s.g];
 
-    // the radios (also after a restore from the URL)
-    $$('input[name="l"]').forEach((el) => { el.checked = el.value === p.slug; });
-    $$('.pp-rgroup').forEach((g) => { g.hidden = g.dataset.l !== p.slug; });
-    $$(`input[name="r-${p.slug}"]`).forEach((el) => { el.checked = el.value === row.slug; });
-    $$('input[name="g"]').forEach((el) => { el.checked = el.value === sizes[s.g].slug; });
+    $$('input[name="pp-l"]').forEach((el) => { el.checked = el.value === p.slug; });
+    buildRhythm();
+    selectTab(stripG, $$('.hk-tab', stripG)[s.g]);
 
-    // prices in the rows: rhythm rows for the chosen size, size rows for the chosen rhythm
-    $$('.pp-rgroup .pp-opt-p').forEach((el) => { el.firstChild.nodeValue = eur(Number(el.dataset.prices.split(',')[s.g])); });
-    $$('#pp-fs-g .pp-opt-p').forEach((el) => { el.textContent = eur(row.prices[Number(el.dataset.g)]); });
+    setText('text', p.text);
+    setText('sum', `${p.name} · ${g.name}`);
+    setText('price', eur(n));
+    setText('unit', row.unit);
+    setText('unit-l', lower(row.unit));
+    setText('count', row.count);
+    out('tag').forEach((el) => { el.hidden = !p.rundum; });
+    setText('year-sr', `${grund}, danach ${row.count}.`);
 
-    // the summary
-    const text = eur(n);
-    if (price.textContent !== text) {
-      price.textContent = text;
-      if (animate && !reduced) {
-        price.classList.add('is-swap');
-        requestAnimationFrame(() => requestAnimationFrame(() => price.classList.remove('is-swap')));
+    // the visit dots (exactly row.times; the green Grundreinigung dot sits before the line, in the markup): rebuilt with createElement, all at once
+    out('dots').forEach((ol) => {
+      if (ol.children.length === row.times) return;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < row.times; i++) {
+        const li = document.createElement('li');
+        li.className = 'pp-dot';
+        frag.appendChild(li);
       }
-      window.clearTimeout(liveT);
-      liveT = window.setTimeout(() => { live.textContent = `${row.unit} ${text}`; }, 300);
-    }
-    $('#pp-unit').textContent = row.unit;
-    $('#pp-sum-l').textContent = `${p.name} · ${sizes[s.g].name}`;
-    $('#pp-sum-d').textContent = row.label.includes(row.count) ? row.label : `${row.count} · ${row.label}`;
-    $('.pp-ring-n', ring).textContent = String(row.times);
-    $('.pp-ring-u', ring).textContent = p.rundum ? 'Termine + Politur' : 'Termine im Jahr';
-    $$('[data-when="rundum"]', infoP).forEach((li) => { li.hidden = !p.rundum; });
-    drawRing(row.times, p.rundum, animate && !reduced);
+      ol.replaceChildren(frag);
+    });
 
-    const href = waHref(p, row);
-    $('#pp-cta').href = href;
-    if (bar) {
-      $('#pp-bar-l').textContent = `${p.name} · ${sizes[s.g].name}`;
-      $('#pp-bar-p').textContent = text;
-      $('#pp-bar-cta').href = href;
-    }
+    const href = `https://wa.me/${wa}?text=${encodeURIComponent(`${waText} ${p.name}, ${row.label}, ${g.name}.`)}`;
+    out('wa').forEach((a) => { a.href = href; });
   }
 
+  /* ---------------------------------------------------------------- URL state */
   function writeHash() {
-    window.clearTimeout(hashT);
-    hashT = window.setTimeout(() => {
-      const p = plan[s.l];
-      history.replaceState(null, '', `#planer?l=${p.slug}&r=${p.rows[s.r].slug}&g=${sizes[s.g].slug}`);
-    }, 150);
+    const p = plan[s.l];
+    history.replaceState(null, '', `#leistung=${p.slug}&rhythmus=${p.rows[s.r].slug}&fahrzeug=${sizes[s.g].slug}`);
   }
-
-  /** `#planer?l=…&r=…&g=…` — unknown values fall back silently. Returns true if the hash named the planner. */
+  /** `#leistung=…&rhythmus=…&fahrzeug=…`, and the old `#planer`, `#planer?r=…`, `#planer?l=…&r=…&g=…`. */
   function readHash() {
     const h = location.hash;
-    if (!/^#planer\?/.test(h)) return false;
-    const q = new URLSearchParams(h.slice(h.indexOf('?') + 1));
-    const li = plan.findIndex((p) => p.slug === q.get('l'));
+    let q;
+    if (/^#leistung=/.test(h)) q = new URLSearchParams(h.slice(1));
+    else if (/^#planer\?/.test(h)) {
+      const o = new URLSearchParams(h.slice(h.indexOf('?') + 1));
+      q = new URLSearchParams();
+      if (o.get('l')) q.set('leistung', o.get('l'));
+      if (o.get('r')) q.set('rhythmus', o.get('r'));
+      if (o.get('g')) q.set('fahrzeug', o.get('g'));
+    } else return /^#planer$/.test(h);
+    const li = plan.findIndex((p) => p.slug === q.get('leistung'));
     if (li >= 0) s.l = li;
-    const rs = q.get('r');
-    if (rs) {
-      let ri = plan[s.l].rows.findIndex((r) => r.slug === rs);
-      if (ri < 0 && li < 0) {           // a rhythm link alone: take the first service that has it
-        const at = [def.l, ...plan.keys()].find((k) => plan[k].rows.some((r) => r.slug === rs));
-        if (at != null) { s.l = at; ri = plan[at].rows.findIndex((r) => r.slug === rs); }
-      }
-      s.r = ri >= 0 ? ri : Math.min(s.r, plan[s.l].rows.length - 1);
-    } else s.r = Math.min(s.r, plan[s.l].rows.length - 1);
-    const gi = sizes.findIndex((x) => x.slug === q.get('g'));
+    const rs = q.get('rhythmus');
+    let ri = rs ? plan[s.l].rows.findIndex((r) => r.slug === rs) : -1;
+    if (ri < 0 && rs && li < 0) {           // a rhythm alone: the first service that has it, the default first
+      const at = [def.l, ...plan.keys()].find((k) => plan[k].rows.some((r) => r.slug === rs));
+      if (at != null) { s.l = at; ri = plan[at].rows.findIndex((r) => r.slug === rs); }
+    }
+    s.r = ri >= 0 ? ri : Math.min(s.r, plan[s.l].rows.length - 1);
+    const gi = sizes.findIndex((x) => x.slug === q.get('fahrzeug'));
     if (gi >= 0) s.g = gi;
     return true;
   }
 
-  const planer = $('#planer');
-  const toPlaner = (smooth) => planer.scrollIntoView({ behavior: smooth && !reduced ? 'smooth' : 'auto', block: 'start' });
-
-  // input
-  $$('input[name="l"]').forEach((el) => el.addEventListener('change', () => {
+  /* ---------------------------------------------------------------- input */
+  $$('input[name="pp-l"]').forEach((el) => el.addEventListener('change', () => {
+    if (!el.checked) return;
     const before = plan[s.l].rows[s.r].slug;
     s.l = plan.findIndex((p) => p.slug === el.value);
     const keep = plan[s.l].rows.findIndex((r) => r.slug === before);
-    s.r = keep >= 0 ? keep : 0;
-    render(true); writeHash();
-  }));
-  $$('.pp-rgroup input').forEach((el) => el.addEventListener('change', () => {
-    s.r = plan[s.l].rows.findIndex((r) => r.slug === el.value);
-    render(true); writeHash();
-  }));
-  $$('input[name="g"]').forEach((el) => el.addEventListener('change', () => {
-    s.g = sizes.findIndex((x) => x.slug === el.value);
-    render(true); writeHash();
+    // a rhythm the new service lacks: the page default (jeden Monat) where it exists, else its first row (Rundum: pro Monat)
+    const dflt = plan[s.l].rows.findIndex((r) => r.slug === plan[def.l].rows[def.r].slug);
+    s.r = keep >= 0 ? keep : Math.max(dflt, 0);
+    render(); writeHash();
   }));
 
-  // step 2's rhythm links: preselect that rhythm and go to the planner
-  $$('.pp-rlink').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    const rs = a.dataset.r;
-    let ri = plan[s.l].rows.findIndex((r) => r.slug === rs);
-    if (ri < 0) { s.l = def.l; ri = plan[s.l].rows.findIndex((r) => r.slug === rs); }
-    if (ri >= 0) s.r = ri;
-    render(false);
-    history.replaceState(null, '', `#planer?l=${plan[s.l].slug}&r=${plan[s.l].rows[s.r].slug}&g=${sizes[s.g].slug}`);
-    toPlaner(true);
-  }));
-  window.addEventListener('hashchange', () => { if (readHash()) { render(false); toPlaner(true); } });
-
-  // the (i) panel: click or tap, Esc and an outside click close it, focus returns
-  function closeInfo(focus) {
-    if (infoP.hidden) return;
-    infoP.hidden = true;
-    info.setAttribute('aria-expanded', 'false');
-    if (focus) info.focus();
+  function choose(strip, btn) {
+    const tabs = $$('.hk-tab', strip);
+    const i = tabs.indexOf(btn);
+    if (i < 0) return;
+    if (strip === stripR) s.r = i; else s.g = i;
+    render(); writeHash();
   }
-  info.addEventListener('click', () => {
-    const open = infoP.hidden;
-    infoP.hidden = !open;
-    info.setAttribute('aria-expanded', String(open));
+  [stripR, stripG].forEach((strip) => {
+    strip.addEventListener('click', (e) => {
+      const b = e.target.closest('.hk-tab');
+      if (b && strip.contains(b)) choose(strip, b);
+    });
+    strip.addEventListener('keydown', (e) => {
+      const b = e.target.closest('.hk-tab');
+      if (!b) return;
+      const tabs = $$('.hk-tab', strip);
+      const i = tabs.indexOf(b);
+      let j = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); choose(strip, b); return; }
+      if (j < 0) return;
+      e.preventDefault();
+      choose(strip, tabs[j]);
+      $$('.hk-tab', strip)[j].focus();
+    });
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfo(true); });
-  document.addEventListener('click', (e) => { if (!infoP.hidden && !infoP.contains(e.target) && e.target !== info) closeInfo(false); });
 
-  // first paint: a restored state is drawn instantly, never animated
-  if (readHash()) {
-    render(false);
-    // after load, so the browser's own scroll restoration cannot undo it
-    if (document.readyState === 'complete') requestAnimationFrame(() => toPlaner(false));
-    else window.addEventListener('load', () => window.setTimeout(() => toPlaner(false), 0), { once: true });
-  } else render(false);
-
-  /* ================================================================ phones: the summary bar (D13) */
-  if (bar && 'IntersectionObserver' in window) {
-    const small = window.matchMedia('(max-width: 899px)');
-    const seen = new Set();
-    const end = $('.pp-end');
-    const sum = $('.pp-plan-out');
-    const update = () => bar.classList.toggle('is-on', small.matches && (seen.has('planer') || seen.has('preise')) && !seen.has('end') && !seen.has('sum'));
-    const bo = new IntersectionObserver((list) => {
-      list.forEach((en) => {
-        const k = en.target === end ? 'end' : en.target === sum ? 'sum' : en.target.id;
-        if (en.isIntersecting) seen.add(k); else seen.delete(k);
-      });
-      update();
-    }, { rootMargin: '0px 0px -20% 0px' });
-    [planer, $('#preise'), end, sum].filter(Boolean).forEach((el) => bo.observe(el));
-    document.documentElement.classList.add('pp-bar-on');
-    small.addEventListener('change', update);
+  /* ---------------------------------------------------------------- first paint */
+  const restored = readHash();
+  render();
+  // phones: the photo row is a sideways strip — bring the chosen photo in (a jump, never a smooth scroll).
+  // Scrolling the strip never selects anything; only a tap does.
+  const row = $('.pp-row');
+  const chosen = $('input[name="pp-l"]:checked');
+  if (row && chosen && row.scrollWidth > row.clientWidth) {
+    // centre the chosen tile (as on /lackschutzfolie), so its neighbours on both sides show a sliver
+    const pick = chosen.closest('.pp-pick');
+    const want = row.scrollLeft + pick.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - pick.offsetWidth) / 2;
+    row.scrollLeft = Math.max(0, Math.min(want, row.scrollWidth - row.clientWidth));
   }
-
+  [stripR, stripG].forEach(jump);
+  requestAnimationFrame(() => {
+    [stripR, stripG].forEach((strip) => { jump(strip); strip.classList.add('is-live'); });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => [stripR, stripG].forEach(jump));
+  let rz = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(() => [stripR, stripG].forEach(jump));
+  });
+  if (restored) {
+    // an old link pointed lower on the page; the tool is at the top now — land there, no smooth scroll
+    const go = () => window.scrollTo(0, 0);
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', () => window.setTimeout(go, 0), { once: true });
+  }
 })();

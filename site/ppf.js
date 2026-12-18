@@ -1,285 +1,200 @@
-/* /lackschutzfolie — RUHIG variant (RESEARCH-OEM-2027.md §8): everything below the hero.
-   The configurator is Matthias' own logic (Care-Factory/care/matthias-kaufmann/inbox/02-ppf-konfigurator.html); his data
-   comes in as #ag-ppf-data, which _build/angebote-2027.mjs proves equal to his price tables. No number is computed here
-   that his file does not compute: package price by size, or package + Alltagspaket − Kombi-Rabatt, or the Alltagspaket alone.
-   Also here: URL state (D14), summary + recap (D12, D15), (i) conditions (D20), link copy (D25), drawing tooltips (D10),
-   sub-nav (D22), the phone summary bar (D13, the „sumbar" block), entry reveal (D4).
-   CSP: no inline styles through innerHTML — only textContent, classes, attributes and element.style. */
+/* ppf.html — the tool (BUILD-SPEC-TOOL.md §2). Size strip + three photo radios + the Alltagspaket toggle → one total.
+   The total is his configurator's rule only (02-ppf-konfigurator.html, preis()): package price at the chosen size,
+   plus the Alltagspaket for the chosen doors minus his Kombi-Rabatt — except Full Body, which has it inside.
+   Every number comes from the JSON block the generator wrote out of his data; nothing is typed here.
+   No scroll handlers, no observers, no animation loops: the page changes only when the visitor does something. */
 (() => {
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const dataEl = $('#ag-ppf-data');
-  if (!dataEl) return;
-  const D = JSON.parse(dataEl.textContent);
-  const X = JSON.parse($('#pf-extra').textContent);
-  const mq = (q) => matchMedia(q).matches;
-  const reduced = mq('(prefers-reduced-motion: reduce)');
-  const fine = mq('(pointer: fine)');
-  const eur = (n) => `${n.toLocaleString('de-DE')} €`;
-  const page = document.body;
-
-  /* ---------------------------------------------------------------- entry reveal (D4): mouse + room + motion only */
-  if (fine && mq('(min-width: 700px)') && !reduced && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('reveal-on');
-    const io = new IntersectionObserver((list) => list.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-    }), { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
-    $$('[data-reveal]').forEach((el) => io.observe(el));
-  }
-
-  /* ---------------------------------------------------------------- state */
-  const box = $('.pf-konf-carbox');
-  const tip = $('#pf-tip');
-  let tipTimer = 0;
-  let tipFor = null;
-  const G = ['klein', 'mittel', 'gross'];
+  const dataEl = document.getElementById('pf-data');
+  const tool = document.getElementById('konfigurator');
+  if (!dataEl || !tool) return;
+  const X = JSON.parse(dataEl.textContent);
+  const D = X.d;
+  const SLUG = X.slug;                       // name → slug
+  const NAME = Object.fromEntries(Object.entries(SLUG).map(([n, s]) => [s, n]));
+  const G = X.g;                             // ['klein', 'mittel', 'gross']
   const T = ['2', '4'];
-  const PK = Object.fromEntries(D.pakete.map((p) => [X.slug[p.name], p]));
+  const fmt = (n) => `${n.toLocaleString('de-DE')} €`;
   const s = { g: 1, p: 'frontpaket', a: false, t: 1 };
-  const form = $('#pf-form');
-  const car = $('.pf-konf-car');
-  const derived = () => {
-    const full = s.p === 'full-body';
-    const nur = s.p === 'alltag';
-    return { full, nur, mitA: nur || (s.a && !full), kombi: s.a && !full && !nur, pk: PK[s.p] };
-  };
-  function preis() {   // his three cases, nothing else
-    const { full, nur, pk } = derived();
-    const al = D.alltag[s.t];
-    if (nur) return al;
-    if (full || !s.a) return pk.preise[s.g];
-    return pk.preise[s.g] + al - D.rabatt;
+
+  const pk = () => D.pakete.find((p) => p.name === NAME[s.p]);
+  const isFull = () => NAME[s.p] === X.full;
+  const withAlltag = () => s.a && !isFull();
+  const total = () => pk().preise[s.g] + (withAlltag() ? D.alltag[s.t] - D.rabatt : 0);
+  const outs = (k) => document.querySelectorAll(`[data-out="${k}"]`);
+  const put = (k, v) => outs(k).forEach((el) => { if (el.textContent !== v) el.textContent = v; });
+
+  /* ── the tab strips (homepage .hk-tabs as a radiogroup); the marker is the only thing that slides */
+  const strips = {};
+  function place(strip, instant) {
+    const ind = strip.querySelector('.hk-ind');
+    const on = strip.querySelector('.hk-tab.is-on');
+    if (!ind || !on || !on.offsetWidth) return;
+    if (instant) strip.classList.remove('is-live');
+    ind.style.width = `${on.offsetWidth}px`;
+    ind.style.transform = `translateX(${on.offsetLeft}px)`;
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.add('is-live')));
   }
-  const query = () => {
-    const { full, nur, mitA } = derived();
-    let q = `g=${G[s.g]}&p=${s.p}`;
-    if (!full && !nur) q += `&a=${s.a ? 1 : 0}`;
-    if (mitA) q += `&t=${T[s.t]}`;
-    return q;
-  };
-  const shareUrl = () => `${location.href.split('#')[0]}#konfigurator?${query()}`;
-  function parse(hash) {
-    if (!/^#konfigurator(\?|$)/.test(hash)) return false;
-    const q = new URLSearchParams(hash.split('?')[1] || '');
-    const g = G.indexOf(q.get('g'));
-    if (g >= 0) s.g = g;
-    if (PK[q.get('p')] || q.get('p') === 'alltag') s.p = q.get('p');
-    if (q.get('a') === '1' || q.get('a') === '0') s.a = q.get('a') === '1';
-    const t = T.indexOf(q.get('t'));
-    if (t >= 0) s.t = t;
-    return true;
+  function mark(strip, v) {
+    strip.querySelectorAll('.hk-tab').forEach((b) => {
+      const on = b.dataset.v === v;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    place(strip, false);
   }
-  function toForm() {
-    form.elements['pf-g'].value = G[s.g];
-    form.elements['pf-p'].value = s.p;
-    form.elements['pf-t'].forEach((r) => { r.checked = r.value === T[s.t]; });
-  }
-  let hashTimer = 0;
-  const writeHash = () => {
-    clearTimeout(hashTimer);
-    hashTimer = setTimeout(() => history.replaceState(null, '', `#konfigurator?${query()}`), 150);
+  tool.querySelectorAll('[data-tabs]').forEach((strip) => {
+    const key = strip.dataset.tabs;
+    strips[key] = strip;
+    const tabs = [...strip.querySelectorAll('.hk-tab')];
+    const choose = (b, focus) => {
+      if (key === 'g') s.g = G.indexOf(b.dataset.v);
+      if (key === 't') s.t = T.indexOf(b.dataset.v);
+      if (focus) b.focus();
+      render();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => choose(b, false));
+      b.addEventListener('keydown', (e) => {
+        let j = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % tabs.length;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') j = 0;
+        if (e.key === 'End') j = tabs.length - 1;
+        if (j < 0) return;
+        e.preventDefault();
+        choose(tabs[j], true);
+      });
+    });
+  });
+
+  /* ── the photo radios */
+  const radios = [...tool.querySelectorAll('input[name="pf-p"]')];
+  radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) { s.p = r.value; render(); } }));
+
+  /* ── + Alltagspaket */
+  const add = tool.querySelector('[data-add]');
+  add.addEventListener('click', () => { s.a = !s.a; render(); });
+
+  /* ── the WhatsApp text: the selection as the visitor sees it */
+  const waHref = () => {
+    const p = pk();
+    const [gn, gex] = D.groessen[s.g];
+    let t = `${X.wa}: ${p.name}, ${gn} (${gex})`;
+    if (withAlltag()) t += `, mit Alltagspaket ${D.tueren[s.t][0]}`;
+    t += `, ${fmt(total())}.`;
+    return `https://wa.me/${X.tel}?text=${encodeURIComponent(t)}`;
   };
 
-  /* ---------------------------------------------------------------- render */
-  const out = (k) => $$(`[data-out="${k}"]`);
-  const setText = (k, v) => out(k).forEach((el) => { if (el.textContent !== v) el.textContent = v; });
-  const rowShow = (k, on) => $$(`[data-row="${k}"]`).forEach((el) => { el.hidden = !on; });
-  let liveTimer = 0;
-  let lastTotal = '';
-  function render(animate) {
-    const { full, nur, mitA, kombi, pk } = derived();
-    const al = D.alltag[s.t];
-    const door = D.tueren[s.t];
-
-    // option prices follow the chosen size / doors
-    D.pakete.forEach((p) => { const el = $(`[data-price="${X.slug[p.name]}"]`); if (el) el.textContent = eur(p.preise[s.g]); });
-    $('[data-price="alltag"]').textContent = eur(al);
-    const chk = form.elements['pf-a'];
-    chk.checked = full || nur || s.a;
-    chk.disabled = full || nur;
-    setText('a-note', full ? 'in Full Body enthalten' : nur ? 'als eigenes Paket gewählt' : X.alltagWhat);
-    setText('a-price', full || nur ? '' : `+ ${eur(al)}`);
-    $('[data-doors]').hidden = !mitA;
-
-    // summary + recap
-    const total = eur(preis());
-    const name = nur ? 'Alltagspaket' : pk.name;
-    const sizeLine = nur ? `${door[0]} · ${door[1]}` : `${D.groessen[s.g][0]} · ${D.groessen[s.g][1]}`;
-    setText('name', name);
-    setText('size', sizeLine);
-    setText('alltag', full ? 'inklusive' : kombi ? `Alltagspaket ${door[0]}, + ${eur(al)}` : '–');
-    rowShow('alltag', !nur);
-    rowShow('kombi', kombi);
-    setText('kombi', `– ${eur(D.rabatt)}`);
-    rowShow('intro', !full);
-    out('intro').forEach((el) => { el.hidden = full; });
-    const dur = nur ? X.alltagDur : `${pk.dauer}${kombi ? ` · Alltagspaket ${X.alltagDur}` : ''}`;
-    setText('dur', `Dauer: ${dur}`);
-    setText('dur-v', dur);
-    setText('bar-line', `${name} · ${nur ? door[0] : D.groessen[s.g][0]}`);
-    setText('total', total);
-    if (total !== lastTotal) {
-      if (animate && !reduced) out('total').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'linear' }));
-      clearTimeout(liveTimer);
-      if (lastTotal) liveTimer = setTimeout(() => { $('#pf-live').textContent = `Gesamtpreis ${total}`; }, 300);
-      lastTotal = total;
+  /* ── URL state: #paket=frontpaket&groesse=mittel&alltag=4 (alltag left out when off) */
+  const hashOf = () => `#paket=${s.p}&groesse=${G[s.g]}${withAlltag() ? `&alltag=${T[s.t]}` : ''}`;
+  function read(hash) {
+    let q;
+    if (/^#paket=/.test(hash)) {
+      q = new URLSearchParams(hash.slice(1));
+      if (SLUG[NAME[q.get('paket')]]) s.p = q.get('paket');
+      if (G.includes(q.get('groesse'))) s.g = G.indexOf(q.get('groesse'));
+      if (T.includes(q.get('alltag'))) { s.a = true; s.t = T.indexOf(q.get('alltag')); } else s.a = false;
+      return true;
     }
-    // the conditions behind the total (D20): only the ones that apply, his words
-    const cond = [X.fn[0].text];
-    if (kombi) cond.push(X.fn[1].text);
-    if (!full) cond.push(X.fn[2].text);
-    const ul = $('#pf-cond ul');
-    ul.replaceChildren(...cond.map((c) => { const li = document.createElement('li'); li.textContent = c; return li; }));
+    if (/^#konfigurator(\?|$)/.test(hash)) {      // the old form, still used by cards and bookmarks
+      q = new URLSearchParams(hash.split('?')[1] || '');
+      if (NAME[q.get('p')]) s.p = q.get('p');
+      if (q.get('p') === 'alltag') return 'alltag';  // „Nur Alltagspaket": its own prices and inquiry links live in S2
+      if (G.includes(q.get('g'))) s.g = G.indexOf(q.get('g'));
+      if (q.get('a') === '1') s.a = true;
+      if (T.includes(q.get('t'))) s.t = T.indexOf(q.get('t'));
+      return true;
+    }
+    return false;
+  }
+  let started = false;
 
-    // the drawing: one prepared state in, the other out (D10)
-    const key = nur ? `alltag+a${T[s.t]}` : full ? 'full-body' : s.a ? `${s.p}+a${T[s.t]}` : s.p;
-    $$('.cv-st', car).forEach((g) => g.classList.toggle('is-on', g.dataset.state === key));
-    car.classList.toggle('is-2t', mitA && s.t === 0);
-    const lines = X.states[key] || [];
-    const cov = $('#pf-cov');
-    cov.replaceChildren(...lines.map((l, i) => { const li = document.createElement('li'); li.id = `pf-cov-${i}`; li.dataset.zone = l; li.textContent = l; return li; }));
-    hideTip();
-
-    // the comparison column, WhatsApp, deep links
-    $$('.pf-mx thead th[data-col]').forEach((th) => th.classList.toggle('is-pick', th.dataset.col === s.p));
-    const wahl = nur ? `Alltagspaket (${door[0]})` : `${pk.name} (${D.groessen[s.g][0]})${kombi ? ` + Alltagspaket (${door[0]})` : ''}`;
-    const wa = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(`Hallo, ich interessiere mich für Lackschutzfolie: ${wahl}, ${total}. ${shareUrl()}`)}`;
-    $$('.pf-wa').forEach((a) => { a.href = wa; });
-    $$('[data-konf-link]').forEach((a) => { a.href = `#konfigurator?${query()}`; });
+  function render() {
+    const p = pk();
+    const full = isFull();
+    const withA = withAlltag();
+    mark(strips.g, G[s.g]);
+    put('g-ex', D.groessen[s.g][1]);
+    radios.forEach((r) => { r.checked = r.value === s.p; });
+    D.pakete.forEach((x) => {
+      const v = fmt(x.preise[s.g]);
+      document.querySelectorAll(`[data-price="${SLUG[x.name]}"]`).forEach((el) => { el.textContent = v; });
+    });
+    const name = `${p.name} · ${D.groessen[s.g][0]}`;
+    put('name', name);
+    put('bar-name', `${p.name}${withA ? ' + Alltag' : ''} · ${D.groessen[s.g][0]}`);
+    put('pk', fmt(p.preise[s.g]));
+    // Full Body: his „Alltagspaket inklusive", no toggle, no Kombi-Rabatt, no Einführungspreis (his „nicht Full Body")
+    add.hidden = full;
+    add.setAttribute('aria-pressed', String(withA));
+    add.setAttribute('aria-expanded', String(withA));
+    put('a-price', fmt(D.alltag[s.t]));
+    tool.querySelector('[data-incl]').hidden = !full;
+    const doors = tool.querySelector('[data-doors]');
+    const wasHidden = doors.hidden;
+    doors.hidden = !withA;
+    if (withA) {
+      mark(strips.t, T[s.t]);
+      if (wasHidden) place(strips.t, true);
+    }
+    put('t-ex', D.tueren[s.t][1]);
+    tool.querySelector('[data-kombi]').hidden = !withA;
+    tool.querySelector('[data-intro]').hidden = full;
+    put('total', fmt(total()));
+    const href = waHref();
+    document.querySelectorAll('[data-wa]').forEach((a) => { a.href = href; });
+    if (started) history.replaceState(null, '', hashOf());
   }
 
-  form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('change', (e) => {
-    const t = e.target;
-    if (t.name === 'pf-g') s.g = G.indexOf(t.value);
-    else if (t.name === 'pf-p') s.p = t.value;
-    else if (t.name === 'pf-a') s.a = t.checked;
-    else if (t.name === 'pf-t') s.t = T.indexOf(t.value);
-    render(true);
-    writeHash();
-  });
+  /* phones: the row jumps (no smooth scroll) so the chosen photo sits in the middle — on load and after a choice made
+     further down the page */
+  function centre() {
+    const row = tool.querySelector('.pf-picks');
+    const on = tool.querySelector(`.pf-pick[data-p="${s.p}"]`);
+    if (!row || !on || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }
+  /* back in the tool: the chosen photo centred, focus on its radio so keyboard and screen-reader users keep their place */
+  function land(focusEl) {
+    tool.scrollIntoView({ block: 'start', behavior: 'instant' });
+    centre();
+    const el = focusEl || tool.querySelector('.pf-pick input:checked');
+    if (el) el.focus({ preventScroll: true });
+  }
 
-  /* ---------------------------------------------------------------- deep links (D14) */
-  const konf = $('#konfigurator');
-  const toKonf = (smooth) => konf.scrollIntoView({ behavior: smooth && !reduced ? 'smooth' : 'auto', block: 'start' });
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#konfigurator"]');
-    if (!a) return;
+  /* links further down that choose: a package name in the price table, „Zur Auswahl oben hinzufügen" */
+  document.querySelectorAll('[data-pick]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    parse(a.getAttribute('href'));
-    toForm(); render(false);
-    history.replaceState(null, '', `#konfigurator?${query()}`);
-    toKonf(true);
+    s.p = a.dataset.pick;
+    render();
+    land();
+  }));
+  document.querySelectorAll('[data-add-alltag]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    s.a = true;
+    if (isFull()) s.p = 'frontpaket';
+    render();
+    land(add);
+  }));
+
+  const fromUrl = read(location.hash);
+  render();
+  started = true;
+  if (fromUrl === true) history.replaceState(null, '', hashOf());
+  Object.values(strips).forEach((st) => place(st, true));
+  centre();
+  if (fromUrl === 'alltag') {
+    history.replaceState(null, '', '#alltagspaket');
+    const at = document.getElementById('alltagspaket');
+    const go = () => { if (at) at.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    go();
+    if (document.readyState !== 'complete') addEventListener('load', go, { once: true });   // after the browser's own fragment / restore jump
+  }
+  let rz = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(() => Object.values(strips).forEach((st) => place(st, true)));
   });
-  addEventListener('hashchange', () => { if (parse(location.hash)) { toForm(); render(false); toKonf(true); } });
-  const fromUrl = parse(location.hash);
-  toForm();
-  render(false);
-  if (fromUrl) requestAnimationFrame(() => toKonf(false));
-
-  /* ---------------------------------------------------------------- (i): the conditions panel (D20) */
-  const iBtn = $('.pf-i');
-  const cond = $('#pf-cond');
-  const setCond = (open, focus) => {
-    iBtn.setAttribute('aria-expanded', String(open));
-    cond.hidden = !open;
-    cond.classList.toggle('is-in', open && !reduced);
-    if (!open && focus) iBtn.focus();
-  };
-  iBtn.addEventListener('click', () => setCond(cond.hidden, false));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !cond.hidden) setCond(false, true); });
-  document.addEventListener('click', (e) => { if (!cond.hidden && !e.target.closest('.pf-i, #pf-cond')) setCond(false, false); });
-
-  /* ---------------------------------------------------------------- Link kopieren (D25) */
-  if (navigator.clipboard && window.isSecureContext) {
-    $$('.pf-copy').forEach((b) => {
-      b.hidden = false;
-      b.addEventListener('click', () => navigator.clipboard.writeText(shareUrl()).then(() => {
-        b.textContent = 'Link kopiert';
-        $('#pf-live').textContent = 'Link kopiert';
-        setTimeout(() => { b.textContent = 'Link kopieren'; }, 2000);
-      }, () => {}));
-    });
-  }
-
-  /* ---------------------------------------------------------------- the drawing: inspectable zones (D10) */
-  function hot(zone, on) {
-    $$('.cv-st.is-on .cv-z', car).forEach((g) => g.classList.toggle('is-hot', on && g.dataset.zone === zone));
-    $$('#pf-cov li').forEach((li) => li.classList.toggle('is-hot', on && li.dataset.zone === zone));
-  }
-  function showTip(g) {
-    tipFor = g;
-    tip.textContent = g.dataset.zone;
-    tip.hidden = false;
-    const b = g.getBoundingClientRect();
-    const o = box.getBoundingClientRect();
-    const w = tip.offsetWidth;
-    const h = tip.offsetHeight;
-    tip.style.left = `${Math.max(-40, Math.min(b.left - o.left + b.width / 2 - w / 2, o.width - w + 40))}px`;
-    tip.style.top = `${Math.max(-h, b.top - o.top - h - 8)}px`;
-    requestAnimationFrame(() => tip.classList.add('is-on'));
-    hot(g.dataset.zone, true);
-  }
-  function hideTip() {
-    clearTimeout(tipTimer);
-    if (!tipFor && tip.hidden) return;
-    tipFor = null;
-    tip.classList.remove('is-on');
-    tip.hidden = true;
-    hot(null, false);
-  }
-  const zoneOf = (e) => e.target.closest && e.target.closest('.cv-st.is-on .cv-z');
-  if (fine) {
-    car.addEventListener('pointerover', (e) => {
-      const g = zoneOf(e);
-      if (!g || g === tipFor) return;
-      clearTimeout(tipTimer);
-      tipTimer = setTimeout(() => showTip(g), 120);
-    });
-    car.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.cv-z')) hideTip(); });
-    $('#pf-cov').addEventListener('pointerover', (e) => { const li = e.target.closest('li'); if (li) hot(li.dataset.zone, true); });
-    $('#pf-cov').addEventListener('pointerout', () => { if (!tipFor) hot(null, false); });
-  } else {
-    car.addEventListener('click', (e) => {
-      const g = zoneOf(e);
-      if (!g) return;
-      e.stopPropagation();
-      if (g === tipFor) hideTip(); else { hideTip(); showTip(g); }
-    });
-    document.addEventListener('click', () => hideTip());
-  }
-
-  /* ---------------------------------------------------------------- sub-nav (D22, ≥ 900 px) */
-  const hero = $('.pf-hero');
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => page.classList.toggle('has-sub', !en.isIntersecting && en.boundingClientRect.top < 0), { threshold: 0 }).observe(hero);
-    const links = $$('.pf-subnav a[data-sec]');
-    const secIO = new IntersectionObserver((list) => list.forEach((en) => {
-      if (en.isIntersecting) links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.sec === en.target.id)));
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    links.forEach((a) => { const sec = document.getElementById(a.dataset.sec); if (sec) secIO.observe(sec); });
-    const counter = $('.pf-subnav-c');
-    const sets = $$('.pf-fs');
-    let inKonf = false;
-    let step = 1;
-    const paint = () => { counter.textContent = inKonf ? `${step} / ${sets.length}` : ''; };
-    new IntersectionObserver(([en]) => { inKonf = en.isIntersecting; paint(); }, { rootMargin: '-45% 0px -50% 0px' }).observe(konf);
-    const stepIO = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { step = sets.indexOf(en.target) + 1; paint(); } }), { rootMargin: '-45% 0px -50% 0px' });
-    sets.forEach((f) => stepIO.observe(f));
-
-    /* ------------------------------------------------------------ sumbar (D13, < 900 px): one observer, no scroll listener */
-    const bar = $('#pf-sumbar');
-    const barLink = $('.sumbar-b', bar);
-    const seen = new Map();
-    const want = [konf, $('#preise')];
-    const block = [$('#pf-recap'), $('.pf-end')];
-    const barIO = new IntersectionObserver((list) => {
-      list.forEach((en) => seen.set(en.target, en.isIntersecting));
-      const on = want.some((el) => seen.get(el)) && !block.some((el) => seen.get(el));
-      bar.classList.toggle('is-on', on);
-      bar.setAttribute('aria-hidden', String(!on));
-      barLink.tabIndex = on ? 0 : -1;
-    }, { rootMargin: '0px 0px -20% 0px' });
-    want.concat(block).forEach((el) => el && barIO.observe(el));
-  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Object.values(strips).forEach((st) => place(st, true)));
 })();
