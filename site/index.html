@@ -164,13 +164,14 @@
          „Leistungen" is called „Preise" now (same target, #preise); „Home" is new (top of the home page —
          hero.js scrolls there, the sub-pages link to index.html). „Mobiler Service" keeps the green.
          The bar before: _archive/2026-10-02-navbar-before-six-links/. -->
-    <div class="hidden lg:flex items-center gap-5 xl:gap-7 2xl:gap-9">
-      <a href="#hero" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Home</a>
+    <div class="hidden lg:flex items-center gap-5 xl:gap-7 2xl:gap-8">
       <a href="#preise" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Preise</a>
+      <a href="/lackschutzfolie" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Lackschutzfolie</a>
+      <a href="/pflegeplan" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Pflegeplan</a>
+      <a href="/elite-endstufe" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Endstufe</a>
+      <a href="/mobiler-service" class="font-sans text-[15px] font-medium text-champagne hover:text-emerald-300 transition-colors link-lift whitespace-nowrap">Mobiler Service</a>
       <a href="/projekte" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Unsere Arbeit</a>
       <a href="/kontakt" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Kontakt</a>
-      <a href="/mobiler-service" class="font-sans text-[15px] font-medium text-champagne hover:text-emerald-300 transition-colors link-lift whitespace-nowrap">Mobiler Service</a>
-      <a href="/elite-endstufe" class="font-sans text-[15px] font-medium text-ivory/80 hover:text-champagne transition-colors link-lift whitespace-nowrap">Endstufe</a>
     </div>
 
     <div class="hidden lg:flex items-center gap-5 xl:gap-7 ml-auto">
@@ -192,13 +193,14 @@
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
-    <a href="#hero" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-7 lg:hidden" inert>
     <a href="#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
+    <a href="/lackschutzfolie" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Lackschutzfolie</a>
+    <a href="/pflegeplan" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Pflegeplan</a>
+    <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
+    <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
-    <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
-    <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
     <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
 
@@ -317,6 +319,17 @@
             <span class="hx-winter-b">Zum Winterpaket</span>
           </a>
         </div>
+        <!-- 2026-12-19, Manuel: „ich muss erstmal längere Zeit scrollen, bis ich die Lackschutzfolie und den Pflegeplan finde".
+             The same slot as the Winterpaket's card, for after its date: hidden while that card is still in the page
+             (design.css, .hx-neu-wrap), shown once hero.js has removed it after 20.12. It carries .hx-winter-wrap
+             so hero.js fades it with the van exactly like the winter card. Prices as on /lackschutzfolie and /pflegeplan. -->
+        <div class="hx-winter-wrap hx-neu-wrap">
+          <div class="hx-winter hx-neu hx-reveal">
+            <span class="hx-winter-t">Neu ab 2027.</span>
+            <a class="hx-neu-a" href="/lackschutzfolie"><span class="hx-neu-n">Lackschutzfolie</span><span class="hx-neu-p">ab 990 €</span><span class="hx-neu-go" aria-hidden="true">›</span></a>
+            <a class="hx-neu-a" href="/pflegeplan"><span class="hx-neu-n">Pflegeplan</span><span class="hx-neu-p">ab 80 € je Termin</span><span class="hx-neu-go" aria-hidden="true">›</span></a>
+          </div>
+        </div>
         <div class="hx-copy hx-copy--polestar">
           <div class="hx-copy-main">
             <h1 class="hx-title"><span class="hx-line"><span class="hx-line-in">Ein besonderes Auto verdient Zeit.</span></span></h1>
@@ -351,7 +364,8 @@
          It starts 200lvh up the page: while the hero's stage is still pinned (--hx-cover), the
          strip slides in from the right over the landed van.
          =================================================================================== -->
-    <section class="hl" id="philosophy" aria-labelledby="hl-title">
+
+  <section class="hl" id="philosophy" aria-labelledby="hl-title">
       <!-- 2026-09-24, Manuel, with a screenshot of the first panel: „remove the text completly - when you
            scroll the pics start". The claim panel — „Unsere Haltung" over „Waschstraßen waschen Autos.
            Wir kümmern uns um Ihres." — is gone, so the strip opens with the photos. Its markup is kept
