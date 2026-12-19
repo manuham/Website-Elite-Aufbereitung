@@ -176,20 +176,20 @@
       </a>
     </div>
 
-    <button type="button" data-nav-toggle aria-label="Menü öffnen" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
+    <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" style="clip-path: circle(0% at calc(100% - 2.5rem) 1.75rem); pointer-events: none;">
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
     <a href="/" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
     <a href="/#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
   <!-- navbar:end -->
 
@@ -260,7 +260,10 @@
             <div class="es-card-copy">
               <h3 class="es-card-t">Beratung</h3>
               <p class="es-card-d">Persönliche Analyse Ihres Fahrzeugs und individuelle Abstimmung aller Details.</p>
-              <ul class="es-card-notes"><li>Damit das Ergebnis und der Preis passen, besprechen wir diese Pakete vorab kurz persönlich.</li><li>Perfect &amp; Endstufe stimmen wir telefonisch ab.</li><li>Wir melden uns innerhalb von 24 Stunden zur Bestätigung.</li></ul>
+              <details class="es-more">
+                <summary>Mehr anzeigen</summary>
+                <ul class="es-card-notes"><li>Damit das Ergebnis und der Preis passen, besprechen wir diese Pakete vorab kurz persönlich.</li><li>Perfect &amp; Endstufe stimmen wir telefonisch ab.</li><li>Wir melden uns innerhalb von 24 Stunden zur Bestätigung.</li></ul>
+              </details>
             </div>
           </div>
           <div class="es-card-pic">
@@ -349,9 +352,7 @@
       <span class="es-spot-veil" aria-hidden="true"></span>
       <h2 class="es-ask" id="es-ask"><span class="es-ask-l">Was ist enthalten?</span></h2>
       <div class="es-spot-in">
-        <div class="es-spot-head">
-          <p class="es-spot-count" aria-hidden="true"><b>1</b><span>/ 8</span></p>
-        </div>
+        <div class="es-spot-head" aria-hidden="true"></div>
         <ol class="es-spot-list">
           <li class="es-spot-item is-on">
             <h3 class="es-spot-t"><em class="es-hl">Kratzfreie Handwäsche</em>, Tonbehandlung und Entfettung</h3>
@@ -392,7 +393,7 @@
           <span class="es-box-floor" aria-hidden="true"></span>
           <ul class="es-gift-l"><li><span>Shampoo</span></li><li><span>Quickdetailer</span></li><li><span>Mikrofasertücher</span></li><li><span>Pflegeanleitung</span></li></ul>
         </div>
-        <p class="es-gift-d">Als Dankeschön für Ihr Vertrauen erhalten Sie ein hochwertiges Pflegeset zur Heimanwendung — damit Ihr Fahrzeug auch zwischen den Aufbereitungen in Bestform bleibt.</p>
+        <p class="es-gift-d">Als Dankeschön für Ihr Vertrauen erhalten Sie ein <b class="es-key">hochwertiges Pflegeset zur Heimanwendung</b> — damit Ihr Fahrzeug auch zwischen den Aufbereitungen in Bestform bleibt.</p>
       </div>
     </section>
 
@@ -402,10 +403,12 @@
       <div class="es-end-in">
         <h2 class="es-end-t" id="es-end-t"><span class="es-h2-l">Bereit für die</span> <span class="es-h2-l es-end-acc">Endstufe?</span></h2>
         <p class="es-end-d">Vereinbaren Sie jetzt Ihren Termin und erleben Sie, was möglich ist, wenn kein Kompromiss gemacht wird.</p>
-        <p class="es-end-p"><b>ab €2.600,-</b><span>Endpreis inkl. 20 % USt. · Beinhaltet das komplette Perfect-Paket</span></p>
-        <div class="es-end-btns">
-          <a class="he-btn" href="/buchen?leistung=tier-elite">Termin vereinbaren</a>
-          <a class="he-btn he-btn--ghost" href="tel:+436642546078">+43 664 2546078</a>
+        <div class="es-end-card">
+          <p class="es-end-p"><b>ab €2.600,-</b><span>Endpreis inkl. 20 % USt. · Beinhaltet das komplette Perfect-Paket</span></p>
+          <div class="es-end-btns">
+            <a class="he-btn" href="/buchen?leistung=tier-elite">Termin vereinbaren</a>
+            <a class="he-btn he-btn--ghost" href="tel:+436642546078">+43 664 2546078</a>
+          </div>
         </div>
         <a class="es-home" href="/#preise">Alle Pakete ansehen</a>
       </div>
@@ -458,7 +461,6 @@
         <div class="hf-v">
           <a href="https://www.instagram.com/eliteaufbereitung/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.facebook.com/people/Elit%C3%A9-Autoaufbereitung/61555761685065/" target="_blank" rel="noreferrer">Facebook</a>
-          <span class="hf-live"><i aria-hidden="true"></i>Studio Betriebsbereit</span>
         </div>
       </div>
 

@@ -355,10 +355,13 @@ function cta() {
 
 /* The step title on one line, „Zurück" beside it (where Fresha keeps its back arrow). `quiet` leads are left out on a
    phone — Manuel's rule for this site's phone view: headline, picture, button, no running text (2026-10-02). */
+/* 2026-12-19 (NO-AI-LOOK § 3.1, „like Apple"): the title is Apple's buy-flow line — the step's name in ink, then its
+   question in grey, both one size („Standort. Wo soll es stattfinden?"). No number, no kicker above it. */
+const ASK = ['Welche Leistungen?', 'Wo soll es stattfinden?', 'Welche Größe?', 'Wann passt es Ihnen?', 'Wie erreichen wir Sie?'];
 const head = (title, lead, quiet = true) => `
   <div class="bk-step-head">
     <div class="bk-step-top">
-      <h1 class="bk-h" tabindex="-1">${title}</h1>
+      <h1 class="bk-h" tabindex="-1">${S.step < 5 ? `${STEPS[S.step]}. <span class="bk-h-q">${ASK[S.step]}</span>` : title}</h1>
       ${S.step > 0 && S.step < 5 ? '<button class="bk-back" type="button" data-act="back">Zurück</button>' : ''}
     </div>
     ${lead ? `<p class="bk-lead${quiet ? ' bk-lead--quiet' : ''}">${lead}</p>` : ''}
@@ -430,8 +433,7 @@ function viewPlace() {
       <button class="bk-opt bk-mode${S.mode === 'mobil' ? ' is-on' : ''}" type="button" data-act="mode" data-v="mobil">
         <img class="bk-mode-img" src="assets/img/arbeit/van-vorort-1400.webp" style="object-position:50% 35%" alt="" loading="lazy" decoding="async" />
         <span class="bk-mode-b">
-          <span class="bk-tagnew">Neu</span>
-          <span class="bk-mode-t">Mobiler Service</span>
+          <span class="bk-mode-t">Mobiler Service <span class="bk-tagnew">Neu</span></span>
           <span class="bk-mode-s">Wir kommen direkt zu Ihnen</span>
           <span class="bk-mode-f bk-surcharge">+${esc(formatEuro(MOBILE_SURCHARGE))} Anfahrtspauschale</span>
         </span>
@@ -450,27 +452,31 @@ function tile({ id, band, name, sub, price, feats, phoneOnly, tier, durMin, all,
   // a window up to 800 px tall (1366 × 768, 1280 × 720, an iPad on its side): two lines. A „Nur auf Termin" card cannot go into the cart, so it
   // shows none — its lines open on „+N weitere" — and it no longer makes the whole row of cards 60 px taller.
   // The wide Winterpaket tile keeps three on any window: they stand side by side in one row, so a third costs no height.
-  const cut = all ? feats.length : phoneOnly ? 0 : SHORT.matches && !wide ? 2 : 3;
+  /* 2026-12-19 (NO-AI-LOOK § 3.1): a card shows its name, one line, the price — every line of the package sits behind
+     „Mehr anzeigen" (Apple's option tiles: name, one fact, price). The tier is no coloured band in capitals any more but
+     its word in front of the line, as on #preise („Essential. Premium Handwäsche …"); its colour stays on the price. */
+  const cut = 0;
   const shown = opened ? feats : feats.slice(0, cut);
-  const rest = feats.length - cut;
   const list = shown.map((f) => `<li class="${f.bold ? 'is-bold' : ''}${f.muted ? ' is-muted' : ''}">${esc(f.text)}</li>`).join('');
-  const more = !feats.length ? '' : `<button class="bk-tile-more${rest > 0 || opened ? '' : ' bk-tile-more--phone'}" type="button" data-act="more" data-id="${esc(id)}" aria-expanded="${opened}">${
-    opened ? 'Weniger anzeigen' : `${rest > 0 ? `<span class="bk-more-w">+${rest} weitere</span>` : ''}<span class="bk-more-p">Details</span>`}</button>`;
+  // 2026-12-19: aria-controls names the list it opens (the list is always in the markup, empty while closed)
+  const listId = `bk-f-${String(id).replace(/[^\w-]/g, '_')}`;
+  const more = !feats.length ? '' : `<button class="bk-tile-more" type="button" data-act="more" data-id="${esc(id)}" aria-expanded="${opened}" aria-controls="${listId}">${
+    opened ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button>`;
   return `<div class="bk-opt bk-tile${on ? ' is-on' : ''}${opened ? ' is-open' : ''}" ${band ? `style="--bk-tier:${band}"` : ''} role="button" tabindex="0" aria-pressed="${on}"
             ${phoneOnly ? `data-act="phone" data-id="${esc(id)}"` : `data-act="pick" data-id="${esc(id)}"`}>
-    ${band ? `<span class="bk-tile-band">${tier}</span>` : ''}
     <span class="bk-tile-in">
       <span class="bk-tile-top">
         <span class="bk-tile-n">${esc(name)}</span>
-        ${phoneOnly ? '<span class="bk-phone">Nur auf Termin</span>' : `<span class="bk-mark">${on ? '✓' : '+'}</span>`}
+        ${phoneOnly ? '' : `<span class="bk-mark" aria-hidden="true">${on ? '✓' : '+'}</span>`}
       </span>
-      ${sub ? `<span class="bk-tile-s">${esc(sub)}</span>` : ''}
+      ${sub || tier ? `<span class="bk-tile-s">${tier ? `<b>${tier}.</b> ` : ''}${esc(sub || '')}</span>` : ''}
       ${phoneOnly ? '<span class="bk-phone-l">Vorab kurz telefonisch abstimmen — hier tippen.</span>' : ''}
       <span class="bk-tile-line">
         <span class="bk-tile-p">${esc(price)}</span>
         ${durMin ? `<span class="bk-tile-d">ca. ${esc(durLabel(durMin))}</span>` : ''}
+        ${phoneOnly ? '<span class="bk-phone">Nur auf Termin</span>' : ''}
       </span>
-      <ul class="bk-tile-f">${list}</ul>
+      <ul class="bk-tile-f" id="${listId}">${list}</ul>
       ${more}
     </span>
   </div>`;
@@ -478,7 +484,8 @@ function tile({ id, band, name, sub, price, feats, phoneOnly, tier, durMin, all,
 
 function viewServices() {
   /* All-in-One first and in the accent colour: it is the offer, the rest are its parts. */
-  const tabs = [{ id: 'aio', label: '✦ All-in-One' }, ...serviceCategories.map((c) => ({ id: c.id, label: c.title }))];
+  // 2026-12-19: „Pakete", the word the price section on „/" uses for the same tab (was „✦ All-in-One", a chip in green)
+  const tabs = [{ id: 'aio', label: 'Pakete' }, ...serviceCategories.map((c) => ({ id: c.id, label: c.title }))];
   // 2026-11-04: a tab says how many of its services are in the cart, so a pick made on another tab is not „lost"
   const picked = (t) => S.items.filter((i) => (t.id === 'aio' ? i.type === 'aio' : i.type === 'service' && i.id.startsWith(`${t.id}-`))).length;
   const bar = tabs.map((t) => {
@@ -490,9 +497,10 @@ function viewServices() {
   if (S.tab === 'aio') {
     const pkgTile = (p, wide = false) => {
       const stops = String(p.headerStyle?.background || '').match(/#[0-9a-f]{3,8}/gi) || ['#555'];
-      const dots = p.dots > 0 ? '<i></i>'.repeat(p.dots) : '';
+      // 2026-12-19: the darkest stop of the tier's colour (it colours the price on a white card, as on #preise);
+      // the dots before the tier name are gone with the band
       return tile({
-        id: p.id, band: stops[Math.floor((stops.length - 1) / 2)], tier: `${dots}${esc(p.tier)}`,
+        id: p.id, band: stops[0], tier: esc(p.tier),
         name: p.name, sub: p.subtitle, price: formatFrom(p.price), durMin: p.durationMin,
         feats: p.features.filter((f) => !f.section), phoneOnly: !!p.phoneOnly, wide,
       });
@@ -530,7 +538,7 @@ function viewServices() {
   const { recs, best } = advice();
   const recBlock = S.items.length && (recs.length || best) ? `
     <div class="bk-block bk-bleed">
-      <p class="bk-block-h"><span>Passt dazu</span><span class="bk-block-s">Ein Klick nimmt es dazu</span></p>
+      <h2 class="bk-block-h">Passt dazu. <span class="bk-block-s">Ein Klick nimmt es dazu.</span></h2>
       ${best ? `<div class="bk-save">
         <span class="bk-save-t">${esc(best.pkg.name)} enthält Ihre Auswahl und kostet <b>${esc(formatEuro(best.savings))}</b> weniger.</span>
         <button class="bk-btn" type="button" data-act="swap">Paket nehmen</button>
@@ -580,7 +588,7 @@ function viewVehicle() {
     </button>`;
   }).join('');
 
-  return head('Ihr Fahrzeug', t.anySized
+  return head('Fahrzeug', t.anySized
     ? 'Der Preis wird mit dem Größenfaktor Ihrer Klasse multipliziert.'
     : 'Hilft uns bei der Planung — ein Größenfaktor fällt nur bei manchen Leistungen an.') + `
     <div class="bk-vehs bk-bleed">${cards}</div>
@@ -773,6 +781,10 @@ function dayCalendar(open, d, n) {
   </div>`;
 }
 
+/* 2026-12-19: scheduling.js (the live module, copied verbatim) writes the start day's word in capitals („START",
+   „ABGABE"); shown in sentence case here (§ 3.1 — no capitals on the page). The module itself is not touched. */
+const sentence = (w) => String(w).charAt(0) + String(w).slice(1).toLowerCase();
+
 function multiDayGrid(week, d, n) {
   const span = S.dt.date ? workingSpan(S.dt.date, d.spanDays) : [];
   const terms = multiDayTerms(S.mode);
@@ -786,7 +798,7 @@ function multiDayGrid(week, d, n) {
       ${open ? `data-act="day" data-d="${isoKey(day)}"` : 'disabled'}>
       <span class="bk-day-d">${DAYS_SHORT[day.getDay()]}</span>
       <span class="bk-day-n">${day.getDate()}.</span>
-      <span class="bk-day-s">${on ? terms.bandStart : inSpan ? terms.bandMid : open ? 'frei' : ''}</span>
+      <span class="bk-day-s">${on ? sentence(terms.bandStart) : inSpan ? terms.bandMid : open ? 'frei' : ''}</span>
     </button>`;
   }).join('');
 
@@ -980,10 +992,12 @@ const devEl = $('.bk-dev');
 const barEl = $('#bk-bar') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'bk-bar', className: 'bk-bar' }));
 
 function render() {
+  /* 2026-12-19: the rail is the five step names in sentence case — no numbers, no ticks (§ 3.1). The order is the row;
+     the one you are on is ink with a green rule under it, a done one is a link back, a later one is grey. */
   railEl.innerHTML = STEPS.map((label, i) => {
     const state = S.step === i ? ' is-now' : S.step > i ? ' is-done' : '';
     return `<li${S.step === i ? ' class="is-now"' : ''}><button class="bk-step${state}" type="button"${S.step > i ? ` data-act="goto" data-v="${i}"` : ' disabled'}${S.step === i ? ' aria-current="step"' : ''}>
-      <span class="bk-step-n">${S.step > i ? '✓' : i + 1}</span><span class="bk-step-t">${label}</span>
+      <span class="bk-step-t">${label}</span>
     </button></li>`;
   }).join('');
 
@@ -1237,7 +1251,39 @@ function showFirstError() {
   target?.focus({ preventScroll: true });
 }
 
+/** 2026-12-19: every action re-renders the step, so the control that was pressed is a new element and the focus fell to
+    <body> — a keyboard user pressed „Mehr anzeigen", a tab or a card and was back at the top of the page. The pressed
+    control is remembered by what it is (class + data-act + its data-*), and after the render the focus goes back to its
+    new copy. A step change focuses the step title itself (go()); an open dialog keeps its own focus; closing the price
+    notice returns to the card that opened it. */
+function focusKey(el) {
+  const act = el.dataset.act;
+  if (act === 'okdisclaimer') return S.pending ? `.bk-opt[data-act="pick"][data-id="${CSS.escape(S.pending)}"]` : null;
+  if (act === 'closeplace' || act === 'place') return '.bk-opt[data-act="mode"][data-v="studio"]';
+  if (act === 'closephone') return S.phoneFor ? `.bk-opt[data-act="phone"][data-id="${CSS.escape(S.phoneFor)}"]` : null;
+  if (el.closest('#bk-modal')) return null;
+  const attrs = ['id', 'v', 'd', 't', 'i'].filter((k) => el.dataset[k] != null)
+    .map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('');
+  return `.${CSS.escape(el.classList[0] || '')}[data-act="${CSS.escape(act)}"]${attrs}`;
+}
+function restoreFocus(sel) {
+  const dlg = $('.bk-dialog', modalEl);
+  const active = document.activeElement;
+  // a dialog that just opened (price notice, Standort, phone-only) takes the focus on its own main button
+  if (dlg) { if (!dlg.contains(active)) ($('.bk-next', dlg) || $('button', dlg))?.focus({ preventScroll: true }); return; }
+  if (!sel) return;
+  if (active && active !== document.body && document.contains(active)) return;
+  document.querySelector(sel)?.focus({ preventScroll: true });
+}
+
 document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  const sel = el && el.dataset.act !== 'submit' ? focusKey(el) : null;
+  onAct(e);
+  restoreFocus(sel);
+});
+
+function onAct(e) {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   // the veil closes on the backdrop, but a click inside the dialog must not
@@ -1329,7 +1375,7 @@ document.addEventListener('click', (e) => {
     S.hint = null;
     submit();
   }
-});
+}
 
 /** "2026-09-17" → a local Date at midnight (never `new Date(iso)`, which is UTC). */
 function dateOf(iso) {
@@ -1383,6 +1429,9 @@ function wirePhotos() {
     open = want;
     document.body.style.overflow = want ? 'hidden' : '';
     menu.style.pointerEvents = want ? 'auto' : 'none';
+    menu.inert = !want;
+    toggle.setAttribute('aria-expanded', String(want));
+    toggle.setAttribute('aria-label', want ? 'Menü schließen' : 'Menü öffnen');
     $('[data-icon="menu"]', toggle).toggleAttribute('hidden', want); // an <svg> has no .hidden property — the attribute is what hides it
     $('[data-icon="x"]', toggle).toggleAttribute('hidden', !want);
     const gsap = window.gsap;
@@ -1397,6 +1446,11 @@ function wirePhotos() {
     } else if (tl) tl.timeScale(1.5).reverse();
   }
 
+  /* 2026-12-19 (review): the toggle says what it does and whether the menu is open, the closed menu is inert (out of the tab order), Escape closes it. */
+  menu.inert = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'mobile-menu');
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { set(false); toggle.focus(); } });
   toggle.addEventListener('click', () => set(!open));
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
   $('[data-nav-home]')?.addEventListener('click', () => { location.href = '/'; });

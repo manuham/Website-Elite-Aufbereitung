@@ -8,6 +8,10 @@
         first, then the rails, then each section as it comes up.
      2. The left rail marks the section you are actually looking at.
 
+   2026-12-19 (NO-AI-LOOK § 3.1 and the owner's iPhone rule): on a phone the section index
+   sits behind the „Inhalt" button (aria-expanded), and nothing on a phone is driven by
+   scrolling any more — no section reveal, no rail marker. Both run on a fine pointer only.
+
    The safety net is the same one arbeit.js, endstufe.js and mobil.js carry — measured
    once in a preview pane that pauses requestAnimationFrame, where `gsap.ticker.frame`
    stayed at 0 and the page read as blank. On a legal page that failure is the worst of
@@ -22,12 +26,29 @@
   const main = $('.rc');
   if (!main) return;
 
+  /* a desk, not a phone: the only place scroll-driven things may run */
+  const desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------------------------------------------------------------- the phone's „Inhalt" button */
+
+  const toggle = $('.rc-rail-t');
+  const list = $('#rc-rail-l');
+  if (toggle && list) {
+    const set = (open) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      list.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    // picking a section closes the list again, so the text it jumps to is not pushed down
+    list.addEventListener('click', (e) => { if (e.target.closest('a') && getComputedStyle(toggle).display !== 'none') set(false); });
+  }
+
   /* ---------------------------------------------------------------- the rail marker */
 
   const links = new Map($$('.rc-rail-l a[data-rail]').map((a) => [a.dataset.rail, a]));
   const sections = $$('.rc-s');
 
-  if (links.size && sections.length && 'IntersectionObserver' in window) {
+  if (desk && links.size && sections.length && 'IntersectionObserver' in window) {
     let here = null;
     const mark = (id) => {
       if (id === here) return;
@@ -77,6 +98,13 @@
      measured at 1440x900 it is about 90 px tall, so at the very end of the page its top sits
      at 810 px — below the 792 px that `88%` means. It never fired, and the strip with the way
      back to the home page stayed invisible on every desktop screen. */
+  if (!desk) {
+    // a phone: the sections and the closing strip are simply there
+    gsap.set($$('.rc-s, .rc-end'), { opacity: 1, y: 0 });
+    setTimeout(() => { if (gsap.ticker.frame === 0) showAll(); }, 2000);
+    return;
+  }
+
   $$('.rc-s').forEach((el) => {
     gsap.fromTo(el, { y: 26, opacity: 0 }, {
       y: 0,

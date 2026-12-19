@@ -177,20 +177,20 @@
       </a>
     </div>
 
-    <button type="button" data-nav-toggle aria-label="Menü öffnen" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
+    <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" style="clip-path: circle(0% at calc(100% - 2.5rem) 1.75rem); pointer-events: none;">
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
     <a href="/" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
     <a href="/#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
 
   <main class="wi">
@@ -242,7 +242,7 @@
     <section class="wi-held wi-salt">
       <div class="wi-held-view">
         <div class="wi-salt-a">
-          <h2 class="wi-k">Warum überhaupt</h2>
+          <h2 class="wi-k wi-why-h">Warum überhaupt</h2>
           <div class="wi-salt-box">
             <p class="wi-why-t wi-salt-t"><span class="wi-w">Ab</span> <span class="wi-w">November</span> <span class="wi-w">liegt</span> <span class="wi-w">Streusalz</span> <span class="wi-w">auf</span> <span class="wi-w">der</span> <span class="wi-w">Straße.</span> <span class="wi-w">Salz</span> <span class="wi-w">zieht</span> <span class="wi-w">Feuchtigkeit</span> <span class="wi-w">an</span> <span class="wi-w">und</span> <span class="wi-w">bleibt</span> <span class="wi-w">auf</span> <span class="wi-w">dem</span> <span class="wi-w">Lack</span> <span class="wi-w">liegen</span> <span class="wi-w">—</span> <span class="wi-w">zusammen</span> <span class="wi-w">mit</span> <span class="wi-w">Flugrost</span> <span class="wi-w">von</span> <span class="wi-w">Bremsen</span> <span class="wi-w">und</span> <span class="wi-w">Schienen</span> <span class="wi-w">frisst</span> <span class="wi-w">es</span> <span class="wi-w">sich</span> <span class="wi-w">in</span> <span class="wi-w">die</span> <span class="wi-w">Klarlackschicht.</span> <span class="wi-w">Sichtbar</span> <span class="wi-w">wird</span> <span class="wi-w">das</span> <span class="wi-w">erst</span> <span class="wi-w">im</span> <span class="wi-w">Frühjahr:</span> <span class="wi-w wi-w--acc">ein</span> <span class="wi-w wi-w--acc">grauer</span> <span class="wi-w wi-w--acc">Schleier,</span> <span class="wi-w">der</span> <span class="wi-w">sich</span> <span class="wi-w">nicht</span> <span class="wi-w">mehr</span> <span class="wi-w">abwaschen</span> <span class="wi-w">lässt,</span> <span class="wi-w">sondern</span> <span class="wi-w">auspoliert</span> <span class="wi-w">werden</span> <span class="wi-w">muss.</span></p>
             <p class="wi-why-t wi-crust" aria-hidden="true">Ab November liegt Streusalz auf der Straße. Salz zieht Feuchtigkeit an und bleibt auf dem Lack liegen — zusammen mit Flugrost von Bremsen und Schienen frisst es sich in die Klarlackschicht. Sichtbar wird das erst im Frühjahr: ein grauer Schleier, der sich nicht mehr abwaschen lässt, sondern auspoliert werden muss.</p>
@@ -264,9 +264,10 @@
     <section class="wi-held wi-pack">
       <div class="wi-held-view">
         <div class="wi-lay wi-lay--title"><div class="wi-lay-head">
-          <p class="wi-lay-k">Winterpaket für Lack, Scheibe und Türgummis</p>
           <h2 class="wi-h2 wi-write">Was im Paket steckt</h2>
-          <p class="wi-short">Ein Komplettpaket, das das Auto auf den Winter vorbereitet: Handwäsche, Lackversiegelung gegen Streusalz, versiegelte Windschutzscheibe, gepflegte Türgummis und eine Basis-Innenreinigung. <strong>Ab 340 €. Termine bis 20. Dezember 2026.</strong></p>
+          <p class="wi-lay-k">Winterpaket für Lack, Scheibe und Türgummis</p>
+          <p class="wi-short"><strong>Ab 340 €. Termine bis 20. Dezember 2026.</strong></p>
+          <details class="wi-more"><summary>Mehr anzeigen</summary><p class="wi-more-t">Ein Komplettpaket, das das Auto auf den Winter vorbereitet: Handwäsche, Lackversiegelung gegen Streusalz, versiegelte Windschutzscheibe, gepflegte Türgummis und eine Basis-Innenreinigung.</p></details>
         </div></div>
         <article class="wi-lay">
           <picture class="wi-lay-pic">
@@ -275,7 +276,7 @@
           </picture>
           <div class="wi-lay-t">
             <h3>Kratzfreie Premium-Handwäsche inkl. Felgen, Reifen und Radkästen</h3>
-            <p>Zwei-Eimer-Methode, keine Waschanlage, keine Bürsten. Felgen, Reifen und Radkästen werden einzeln gemacht.</p>
+            <details class="wi-more"><summary>Mehr anzeigen</summary><p>Zwei-Eimer-Methode, keine Waschanlage, keine Bürsten. Felgen, Reifen und Radkästen werden einzeln gemacht.</p></details>
           </div>
         </article>
         <article class="wi-lay">
@@ -285,7 +286,7 @@
           </picture>
           <div class="wi-lay-t">
             <h3>Lack dekontaminiert – Teer und Flugrost entfernt</h3>
-            <p>Teer und eingebrannte Metallpartikel werden chemisch und mit Reinigungsknete gelöst. Ohne diesen Schritt hält keine Versiegelung.</p>
+            <details class="wi-more"><summary>Mehr anzeigen</summary><p>Teer und eingebrannte Metallpartikel werden chemisch und mit Reinigungsknete gelöst. Ohne diesen Schritt hält keine Versiegelung.</p></details>
           </div>
         </article>
         <article class="wi-lay">
@@ -295,7 +296,7 @@
           </picture>
           <div class="wi-lay-t">
             <h3>Lackversiegelung als Winterschutz gegen Streusalz und Schmutz</h3>
-            <p>Die eigentliche Schutzschicht. Salz und Schmutz greifen den Lack nicht mehr direkt an.</p>
+            <details class="wi-more"><summary>Mehr anzeigen</summary><p>Die eigentliche Schutzschicht. Salz und Schmutz greifen den Lack nicht mehr direkt an.</p></details>
           </div>
         </article>
         <article class="wi-lay">
@@ -305,7 +306,7 @@
           </picture>
           <div class="wi-lay-t">
             <h3>Windschutzscheibe versiegelt – Regen perlt ab ca. 70 km/h ab</h3>
-            <p>Ab etwa 70 km/h läuft das Wasser von selbst ab. Weniger Wischen, bessere Sicht bei Dunkelheit und Regen.</p>
+            <details class="wi-more"><summary>Mehr anzeigen</summary><p>Ab etwa 70 km/h läuft das Wasser von selbst ab. Weniger Wischen, bessere Sicht bei Dunkelheit und Regen.</p></details>
           </div>
         </article>
         <article class="wi-lay">
@@ -315,7 +316,7 @@
           </picture>
           <div class="wi-lay-t">
             <h3>Türgummis gepflegt – frieren nicht fest</h3>
-            <p>Die Gummis werden gereinigt und mit Pflegestift behandelt, damit sie bei Frost nicht festkleben und einreißen.</p>
+            <details class="wi-more"><summary>Mehr anzeigen</summary><p>Die Gummis werden gereinigt und mit Pflegestift behandelt, damit sie bei Frost nicht festkleben und einreißen.</p></details>
           </div>
         </article>
         <article class="wi-lay">
@@ -325,10 +326,10 @@
           </picture>
           <div class="wi-lay-t">
             <h3>Innenraum und Fußmatten gesaugt, Armaturen gereinigt, Scheiben innen streifenfrei</h3>
-            <p>Basis-Innenreinigung: aussaugen, Armaturen abwischen, Scheiben innen streifenfrei.</p>
+            <details class="wi-more"><summary>Mehr anzeigen</summary><p>Basis-Innenreinigung: aussaugen, Armaturen abwischen, Scheiben innen streifenfrei.</p></details>
           </div>
         </article>
-        <div class="wi-lay wi-lay--time"><p class="wi-time"><span class="wi-time-k">Dauer</span> <strong>rund vier Stunden.</strong> <span class="wi-time-d">Das Auto bleibt den halben Tag da.</span></p></div>
+        <div class="wi-lay wi-lay--time"><p class="wi-time"><strong><span class="wi-time-k">Dauer</span> rund vier Stunden.</strong> <span class="wi-time-d">Das Auto bleibt den halben Tag da.</span></p></div>
         <div class="wi-arm" aria-hidden="true"></div>
         <div class="wi-arm" aria-hidden="true"></div>
         <div class="wi-cowl" aria-hidden="true"></div>
@@ -428,14 +429,12 @@
       </section>
 
       <section class="wi-faq">
-        <h2 class="wi-h2 wi-write">Fragen und Antworten</h2>
+        <h2 class="wi-h2 wi-faq-h">Häufige Fragen.</h2>
         <div class="hq-reg">
           <div class="hq-row">
             <h3 class="hq-qh"><button class="hq-btn" type="button" id="wi-q-0" aria-expanded="false" aria-controls="wi-a-0">
-              <span class="hq-n" aria-hidden="true">01</span>
               <span class="hq-q">Wie lange hält die Versiegelung?</span>
-              <span class="hq-dots" aria-hidden="true"></span>
-              <span class="hq-mark" aria-hidden="true"></span>
+              <svg class="hq-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button></h3>
             <div class="hq-a" id="wi-a-0" role="region" aria-labelledby="wi-q-0">
               <div class="hq-a-in"><p>Über den Winter. Eine Lackversiegelung ist kein Keramikschutz — wer länger als eine Saison Schutz will, fragt nach dem Beschichtungspaket.</p></div>
@@ -443,10 +442,8 @@
           </div>
           <div class="hq-row">
             <h3 class="hq-qh"><button class="hq-btn" type="button" id="wi-q-1" aria-expanded="false" aria-controls="wi-a-1">
-              <span class="hq-n" aria-hidden="true">02</span>
               <span class="hq-q">Ist das nicht dasselbe wie eine Waschanlage mit Heißwachs?</span>
-              <span class="hq-dots" aria-hidden="true"></span>
-              <span class="hq-mark" aria-hidden="true"></span>
+              <svg class="hq-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button></h3>
             <div class="hq-a" id="wi-a-1" role="region" aria-labelledby="wi-q-1">
               <div class="hq-a-in"><p>Nein. In der Waschanlage kommt das Wachs auf einen Lack, auf dem Teer und Flugrost noch draufsitzen, und hält ein paar Wäschen. Hier wird der Lack vorher dekontaminiert und von Hand gewaschen.</p></div>
@@ -454,10 +451,8 @@
           </div>
           <div class="hq-row">
             <h3 class="hq-qh"><button class="hq-btn" type="button" id="wi-q-2" aria-expanded="false" aria-controls="wi-a-2">
-              <span class="hq-n" aria-hidden="true">03</span>
               <span class="hq-q">Muss ich das Auto vorher waschen?</span>
-              <span class="hq-dots" aria-hidden="true"></span>
-              <span class="hq-mark" aria-hidden="true"></span>
+              <svg class="hq-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button></h3>
             <div class="hq-a" id="wi-a-2" role="region" aria-labelledby="wi-q-2">
               <div class="hq-a-in"><p>Nein, im Gegenteil. Bring es so, wie es ist.</p></div>
@@ -465,10 +460,8 @@
           </div>
           <div class="hq-row">
             <h3 class="hq-qh"><button class="hq-btn" type="button" id="wi-q-3" aria-expanded="false" aria-controls="wi-a-3">
-              <span class="hq-n" aria-hidden="true">04</span>
               <span class="hq-q">Was ist, wenn es am Termin schneit?</span>
-              <span class="hq-dots" aria-hidden="true"></span>
-              <span class="hq-mark" aria-hidden="true"></span>
+              <svg class="hq-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button></h3>
             <div class="hq-a" id="wi-a-3" role="region" aria-labelledby="wi-q-3">
               <div class="hq-a-in"><p>Gearbeitet wird in der Halle, das Wetter spielt keine Rolle.</p></div>
@@ -476,10 +469,8 @@
           </div>
           <div class="hq-row">
             <h3 class="hq-qh"><button class="hq-btn" type="button" id="wi-q-4" aria-expanded="false" aria-controls="wi-a-4">
-              <span class="hq-n" aria-hidden="true">05</span>
               <span class="hq-q">Kann ich das verschenken?</span>
-              <span class="hq-dots" aria-hidden="true"></span>
-              <span class="hq-mark" aria-hidden="true"></span>
+              <svg class="hq-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button></h3>
             <div class="hq-a" id="wi-a-4" role="region" aria-labelledby="wi-q-4">
               <div class="hq-a-in"><p>Ja, es gibt Gutscheine — auch über das Winterpaket. Unbegrenzt gültig, einlösbar an beiden Standorten.</p></div>
@@ -487,10 +478,8 @@
           </div>
           <div class="hq-row">
             <h3 class="hq-qh"><button class="hq-btn" type="button" id="wi-q-5" aria-expanded="false" aria-controls="wi-a-5">
-              <span class="hq-n" aria-hidden="true">06</span>
               <span class="hq-q">Gilt der Preis auch nach dem 20. Dezember?</span>
-              <span class="hq-dots" aria-hidden="true"></span>
-              <span class="hq-mark" aria-hidden="true"></span>
+              <svg class="hq-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button></h3>
             <div class="hq-a" id="wi-a-5" role="region" aria-labelledby="wi-q-5">
               <div class="hq-a-in"><p>Das Paket ist eine Herbstaktion. Was nach dem 20. Dezember gilt, bitte anfragen.</p></div>
@@ -570,8 +559,7 @@
         <div class="wi-reveal"><dt>Web</dt><dd><a href="/">www.eliteaufbereitung.at</a></dd></div>
         <div class="wi-reveal"><dt>UID</dt><dd>ATU81687006</dd></div>
       </dl>
-      <p class="wi-terms wi-reveal">Winterpaket für dein Auto in Vorarlberg: Handwäsche, Lackversiegelung, versiegelte Scheibe, gepflegte Türgummis. Ab 340 €, Termine bis 20. Dezember.</p>
-      <p class="wi-terms wi-terms--next wi-reveal">Lackversiegelung Vorarlberg, Autoaufbereitung Feldkirch, Autoaufbereitung Nüziders, Winterschutz Auto, Scheibenversiegelung, Autopflege Walgau, Fahrzeugaufbereitung Bludenz.</p>
+      <div class="wi-terms wi-reveal"><details class="wi-more"><summary>Mehr anzeigen</summary><p>Winterpaket für dein Auto in Vorarlberg: Handwäsche, Lackversiegelung, versiegelte Scheibe, gepflegte Türgummis. Ab 340 €, Termine bis 20. Dezember.</p><p class="wi-terms--next">Lackversiegelung Vorarlberg, Autoaufbereitung Feldkirch, Autoaufbereitung Nüziders, Winterschutz Auto, Scheibenversiegelung, Autopflege Walgau, Fahrzeugaufbereitung Bludenz.</p></details></div>
     </section>
 
     <!-- 8 ───────────────────────────── Friert wieder zu: the glass closes again around his date and the button -->
@@ -642,7 +630,6 @@
         <div class="hf-v">
           <a href="https://www.instagram.com/eliteaufbereitung/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.facebook.com/people/Elit%C3%A9-Autoaufbereitung/61555761685065/" target="_blank" rel="noreferrer">Facebook</a>
-          <span class="hf-live"><i aria-hidden="true"></i>Studio Betriebsbereit</span>
         </div>
       </div>
 

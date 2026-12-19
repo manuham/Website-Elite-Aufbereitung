@@ -8,12 +8,20 @@
                              the one arriving settles its photograph and writes its title
      4. spotlight         — pinned; „Was ist enthalten?" fills the screen, then the eight inclusions
                              one after the other, the photograph behind
-                             cross-fading, a counter and a rail; it snaps to each inclusion
+                             cross-fading, and a rail; it snaps to each inclusion
+                             (2026-12-19, NO-AI-LOOK §3.1: the big „5 / 8" counter is gone — the rail shows the way)
      5. unboxing          — pinned; the lid of a lit box lifts, the four items rise out of it
      6. lights on         — the light comes up with the scroll, the page turns light, the price lands
+                             (1, 2, 4, 5 and 6's scroll parts: wide screens with a fine pointer only — see below)
 
    Reduced motion, a missing GSAP, or an animation frame that never fires: `html.es-static`,
    and the page is a plain, fully readable document (endstufe.css, last block).
+
+   2026-12-19, the owner's iPhone rule (no scroll-driven effects on phones): every pin and every scrub
+   runs ONLY on a wide screen with a mouse or trackpad (BIG below). Everywhere else — phones, tablets,
+   a short or narrow window — `html.es-calm` lays the scenes out as one plain column, and each scene
+   plays once, on its own clock, when it comes into view (toggleActions 'play none none none').
+   Nothing there follows the finger.
    =================================================================================== */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -33,6 +41,16 @@
   }
   gsap.registerPlugin(ScrollTrigger);
   const BAR = 55;
+  // the held, scroll-driven scenes: a wide, tall window with a fine pointer — never a phone or a tablet
+  const BIG = '(pointer: fine) and (min-width: 900px) and (min-height: 600px)';
+  const CALM = 'not all and (pointer: fine), (max-width: 899px), (max-height: 599px)';
+  const ONCE = 'play none none none';
+  const mm = gsap.matchMedia();
+  // the plain column (endstufe.css, `html.es-calm`) — set first, so every trigger below measures it
+  mm.add(CALM, () => {
+    root.classList.add('es-calm');
+    return () => root.classList.remove('es-calm');
+  });
 
   /* ---------------------------------------------------------------- 1. the light sweep */
   const lit = $('.es-plate-lit', open);
@@ -64,19 +82,23 @@
     .fromTo($$('.es-fade', open), { y: 26, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.94, ease: 'power1.inOut', stagger: 0.1 }, 0.45);
 
-  // the second pass is yours: pinned, the scroll carries the lamp back across and the plate settles
-  gsap.timeline({ scrollTrigger: { trigger: open, start: 'top top', end: '+=75%', pin: true, scrub: 0.6 } })
-    .fromTo(scrolled, { s: PARK }, {
-      s: -40, ease: 'none',
-      onUpdate() {
-        byScroll = this.progress() > 0.01;   // not 0: at the very top the scrub settles a hair off zero (measured)
-        if (byScroll && introLamp.isActive()) introLamp.kill();
-        setLamp();
-      },
-    }, 0)
-    .fromTo(plate, { scale: 1.08 }, { scale: 1, ease: 'none' }, 0)
-    .to($('.es-open-in', open), { y: () => -innerHeight * 0.07, ease: 'none' }, 0)
-    .to(plate, { opacity: 0.45, ease: 'power1.in', duration: 0.4 }, 0.6);
+  // the second pass is yours (wide screens only): pinned, the scroll carries the lamp back across and
+  // the plate settles. On a phone the lamp simply stays where the arrival pass parked it.
+  mm.add(BIG, () => {
+    gsap.timeline({ scrollTrigger: { trigger: open, start: 'top top', end: '+=75%', pin: true, scrub: 0.6 } })
+      .fromTo(scrolled, { s: PARK }, {
+        s: -40, ease: 'none',
+        onUpdate() {
+          byScroll = this.progress() > 0.01;   // not 0: at the very top the scrub settles a hair off zero (measured)
+          if (byScroll && introLamp.isActive()) introLamp.kill();
+          setLamp();
+        },
+      }, 0)
+      .fromTo(plate, { scale: 1.08 }, { scale: 1, ease: 'none' }, 0)
+      .to($('.es-open-in', open), { y: () => -innerHeight * 0.07, ease: 'none' }, 0)
+      .to(plate, { opacity: 0.45, ease: 'power1.in', duration: 0.4 }, 0.6);
+    return () => { byScroll = false; if (!introLamp.isActive()) arrival.s = PARK; setLamp(); };
+  });
 
   /* ---------------------------------------------------------------- 2. word by word, beside the reel */
   // 2026-09-26: the client's own reel stands beside the words. On a wide screen the section is held while
@@ -86,17 +108,18 @@
   if (wordsSec) {
     const w = $$('.es-w', wordsSec);
     const reel = $('.es-reel', wordsSec);
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px) and (min-height: 600px)', () => {
+    mm.add(BIG, () => {
       gsap.timeline({ scrollTrigger: { trigger: wordsSec, start: 'top top', end: '+=120%', pin: true, scrub: 0.5 } })
         .fromTo(reel, { y: 70, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'power2.out' }, 0)
         .to(w, { opacity: 1, duration: 0.35, ease: 'none', stagger: 0.12 }, 0.1)
         .to({}, { duration: 0.6 });                 // a beat with every word lit before the pin lets go
     });
-    mm.add('(max-width: 899px), (max-height: 599px)', () => {
-      gsap.timeline({ scrollTrigger: { trigger: wordsSec, start: 'top 75%', end: 'bottom 70%', scrub: 0.5 } })
-        .to(w, { opacity: 1, duration: 0.35, ease: 'none', stagger: 0.12 }, 0)
-        .fromTo(reel, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.4);
+    // phones and tablets: not held, not scrubbed — the words light one after the other on their own
+    // clock once the section is in view, and the reel rises in beside them (played once)
+    mm.add(CALM, () => {
+      gsap.timeline({ scrollTrigger: { trigger: wordsSec, start: 'top 70%', toggleActions: ONCE } })
+        .to(w, { opacity: 1, duration: 0.3, ease: 'none', stagger: 0.05 }, 0)
+        .fromTo(reel, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.3);
     });
 
     // the reel: its file is fetched only when the section comes near, it plays only while it is on screen,
@@ -141,24 +164,26 @@
   cards.forEach((card, k) => {
     const mark = marks[k];
     const img = $('.es-card-img', card);
-    // the photograph settles as its sheet slides up into place
-    gsap.fromTo(img, { scale: 1.2 }, {
-      scale: 1, ease: 'none',
-      scrollTrigger: { trigger: mark, start: 'top bottom', end: () => `top top+=${stuckAt(card)}`, scrub: 0.6, invalidateOnRefresh: true },
+    const next = cards[k + 1];
+    // wide screens: the photograph settles as its sheet slides up into place, and the sheet goes back
+    // and quiet while the next one covers it. On a phone the sheets are a plain column (es-calm).
+    mm.add(BIG, () => {
+      gsap.fromTo(img, { scale: 1.2 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: mark, start: 'top bottom', end: () => `top top+=${stuckAt(card)}`, scrub: 0.6, invalidateOnRefresh: true },
+      });
+      if (!next) return;
+      gsap.fromTo(card, { scale: 1, '--dim': 0 }, {
+        scale: 0.93, '--dim': 0.62, ease: 'none',
+        scrollTrigger: { trigger: marks[k + 1], start: 'top bottom', end: () => `top top+=${stuckAt(next)}`, scrub: true, invalidateOnRefresh: true },
+      });
     });
     // its title is written, its words follow, once it is most of the way up
-    const copy = $$('.es-ticks, .es-card-d, .es-card-notes', card);
+    const copy = $$('.es-ticks, .es-card-d, .es-more', card);
     gsap.set(copy, { opacity: 0, y: 18 });
     gsap.timeline({ scrollTrigger: { trigger: mark, start: 'top 55%', once: true } })
       .add(hxWrite($('.es-card-t', card)))
       .to(copy, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.08 }, 0.2);
-    // …and it goes back and quiet while the next one covers it
-    const next = cards[k + 1];
-    if (!next) return;
-    gsap.fromTo(card, { scale: 1, '--dim': 0 }, {
-      scale: 0.93, '--dim': 0.62, ease: 'none',
-      scrollTrigger: { trigger: marks[k + 1], start: 'top bottom', end: () => `top top+=${stuckAt(next)}`, scrub: true, invalidateOnRefresh: true },
-    });
   });
 
   /* ---------------------------------------------------------------- 4. spotlight */
@@ -171,52 +196,60 @@
     const bgs = $$('.es-spot-bg', spot);
     const imgs = bgs.map((b) => $('img', b));
     const rail = $$('.es-spot-rail li', spot);
-    const count = $('.es-spot-count b', spot);
     const ask = $('.es-ask', spot);
     const veil = $('.es-spot-veil', spot);
     const chrome = $$('.es-spot-head, .es-spot-rail', spot);
     const n = items.length;
-    items.forEach((it) => it.classList.remove('is-on'));
-    bgs.forEach((b) => b.classList.remove('is-on'));
-    gsap.set(items, { autoAlpha: 0 });
-    gsap.set(bgs, { opacity: 0 });
-    gsap.set(bgs[0], { opacity: 1 });
+    // wide screens: held, one inclusion at a time. Phones: the eight stand as a plain list (es-calm),
+    // each rising in once as it comes into view.
+    mm.add(BIG, () => {
+      items.forEach((it) => it.classList.remove('is-on'));
+      bgs.forEach((b) => b.classList.remove('is-on'));
+      gsap.set(items, { autoAlpha: 0 });
+      gsap.set(bgs, { opacity: 0 });
+      gsap.set(bgs[0], { opacity: 1 });
 
-    let shown = -1;
-    const mark = (k) => {
-      if (k === shown) return;
-      shown = k;
-      count.textContent = String(k + 1);
-      rail.forEach((li, j) => li.classList.toggle('is-on', j <= k));
-    };
-    mark(0);
+      let shown = -1;
+      const mark = (k) => {
+        if (k === shown) return;
+        shown = k;
+        rail.forEach((li, j) => li.classList.toggle('is-on', j <= k));
+      };
+      mark(0);
 
-    // unit 0 is the question; inclusion k rests at k + 1; every change happens between two whole numbers
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: spot, start: 'top top', end: () => `+=${Math.round(innerHeight * 0.55 * (n + 0.4))}`,
-        pin: true, scrub: 0.6, invalidateOnRefresh: true,
-        snap: { snapTo: 'labels', duration: { min: 0.25, max: 0.7 }, delay: 0.06, ease: 'power2.inOut' },
-      },
-      // a plain function: GSAP may call it while the timeline is still being made, before `tl` exists
-      onUpdate() { mark(Math.min(n - 1, Math.max(0, Math.floor(this.time() + 0.45) - 1))); },
+      // unit 0 is the question; inclusion k rests at k + 1; every change happens between two whole numbers
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: spot, start: 'top top', end: () => `+=${Math.round(innerHeight * 0.55 * (n + 0.4))}`,
+          pin: true, scrub: 0.6, invalidateOnRefresh: true,
+          snap: { snapTo: 'labels', duration: { min: 0.25, max: 0.7 }, delay: 0.06, ease: 'power2.inOut' },
+        },
+        // a plain function: GSAP may call it while the timeline is still being made, before `tl` exists
+        onUpdate() { mark(Math.min(n - 1, Math.max(0, Math.floor(this.time() + 0.45) - 1))); },
+      });
+      tl.addLabel('ask', 0);
+      for (let k = 0; k < n; k++) tl.addLabel(`i${k}`, k + 1);
+      tl.fromTo(ask, { scale: 1, autoAlpha: 1, filter: 'blur(0px)' }, { scale: 1.45, autoAlpha: 0, filter: 'blur(12px)', duration: 0.45, ease: 'power2.in' }, 0.3)
+        .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'none' }, 0.32)
+        .fromTo(chrome, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none' }, 0.6)
+        .fromTo(items[0], { autoAlpha: 0, y: 70, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out' }, 0.55);
+      imgs.forEach((im, k) => tl.fromTo(im, { scale: 1.14 }, { scale: 1, duration: 1.6, ease: 'none' }, Math.max(0, k + 0.4)));
+      for (let k = 0; k < n - 1; k++) {
+        const at = k + 1;
+        tl.to(items[k], { autoAlpha: 0, y: -46, filter: 'blur(8px)', duration: 0.28, ease: 'power2.in' }, at + 0.3)
+          .to(bgs[k], { opacity: 0, duration: 0.5, ease: 'none' }, at + 0.3)
+          .fromTo(bgs[k + 1], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none', immediateRender: false }, at + 0.3)
+          .fromTo(items[k + 1], { autoAlpha: 0, y: 70, filter: 'blur(10px)' },
+            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out', immediateRender: false }, at + 0.52);
+      }
+      tl.to({}, { duration: 0.001 }, n);
     });
-    tl.addLabel('ask', 0);
-    for (let k = 0; k < n; k++) tl.addLabel(`i${k}`, k + 1);
-    tl.fromTo(ask, { scale: 1, autoAlpha: 1, filter: 'blur(0px)' }, { scale: 1.45, autoAlpha: 0, filter: 'blur(12px)', duration: 0.45, ease: 'power2.in' }, 0.3)
-      .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'none' }, 0.32)
-      .fromTo(chrome, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none' }, 0.6)
-      .fromTo(items[0], { autoAlpha: 0, y: 70, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out' }, 0.55);
-    imgs.forEach((im, k) => tl.fromTo(im, { scale: 1.14 }, { scale: 1, duration: 1.6, ease: 'none' }, Math.max(0, k + 0.4)));
-    for (let k = 0; k < n - 1; k++) {
-      const at = k + 1;
-      tl.to(items[k], { autoAlpha: 0, y: -46, filter: 'blur(8px)', duration: 0.28, ease: 'power2.in' }, at + 0.3)
-        .to(bgs[k], { opacity: 0, duration: 0.5, ease: 'none' }, at + 0.3)
-        .fromTo(bgs[k + 1], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none', immediateRender: false }, at + 0.3)
-        .fromTo(items[k + 1], { autoAlpha: 0, y: 70, filter: 'blur(10px)' },
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out', immediateRender: false }, at + 0.52);
-    }
-    tl.to({}, { duration: 0.001 }, n);
+    mm.add(CALM, () => {
+      items.forEach((it) => gsap.fromTo(it, { y: 34, autoAlpha: 0 }, {
+        y: 0, autoAlpha: 1, duration: 0.7, ease: 'power2.out',
+        scrollTrigger: { trigger: it, start: 'top 88%', toggleActions: ONCE },
+      }));
+    });
 
     // the question is written in as the section arrives
     gsap.timeline({ scrollTrigger: { trigger: spot, start: 'top 60%', once: true } })
@@ -230,15 +263,21 @@
     const giftT = $('.es-gift-t', gift);
     gsap.timeline({ scrollTrigger: { trigger: gift, start: 'top 70%', once: true } })
       .add(hxWrite(giftT), 0);
-    gsap.timeline({
-      scrollTrigger: { trigger: gift, start: 'top top', end: '+=110%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
-    })
-      .fromTo($('.es-box-lid', gift), { y: 0 }, { y: () => -box.clientHeight, duration: 1, ease: 'power2.inOut' }, 0)
-      .fromTo($('.es-box-glow', gift), { opacity: 0, scaleY: 0.25 }, { opacity: 1, scaleY: 1, duration: 1, ease: 'power2.out' }, 0.1)
+    // the same unboxing on both: held and scrubbed on a wide screen; on a phone not held, it plays once
+    // on its own clock when the box comes into view
+    const unbox = (scrollTrigger, slow = 1) => gsap.timeline({ scrollTrigger })
+      .fromTo($('.es-box-lid', gift), { y: 0 }, { y: () => -box.clientHeight, duration: 1 * slow, ease: 'power2.inOut' }, 0)
+      .fromTo($('.es-box-glow', gift), { opacity: 0, scaleY: 0.25 }, { opacity: 1, scaleY: 1, duration: 1 * slow, ease: 'power2.out' }, 0.1 * slow)
       .fromTo($$('.es-gift-l span', gift), { yPercent: 130, opacity: 0.2, filter: 'blur(8px)' },
-        { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, ease: 'power3.out', stagger: 0.32 }, 0.45)
-      .fromTo($('.es-gift-d', gift), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power1.out' }, 1.75)
-      .to({}, { duration: 0.35 });
+        { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6 * slow, ease: 'power3.out', stagger: 0.32 * slow }, 0.45 * slow)
+      .fromTo($('.es-gift-d', gift), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 * slow, ease: 'power1.out' }, 1.75 * slow)
+      .to({}, { duration: 0.35 * slow });
+    mm.add(BIG, () => {
+      unbox({ trigger: gift, start: 'top top', end: '+=110%', pin: true, scrub: 0.6, invalidateOnRefresh: true });
+    });
+    mm.add(CALM, () => {
+      unbox({ trigger: $('.es-box', gift), start: 'top 75%', toggleActions: ONCE }, 0.8);
+    });
   }
 
   /* ---------------------------------------------------------------- 6. lights on */
@@ -250,10 +289,13 @@
   if (end) {
     const light = $('.es-end-light', end);
     const lines = $$('.es-end-t .es-h2-l', end);
-    const rest = $$('.es-end-d, .es-end-p, .es-end-btns, .es-home', end);
-    gsap.fromTo(light, { opacity: 0 }, {
-      opacity: 1, ease: 'power1.inOut',
-      scrollTrigger: { trigger: end, start: 'top 90%', end: 'top 30%', scrub: 0.6 },
+    const rest = $$('.es-end-d, .es-end-card, .es-home', end);
+    // wide screens only; on a phone the room is simply lit (es-calm), nothing follows the scroll
+    mm.add(BIG, () => {
+      gsap.fromTo(light, { opacity: 0 }, {
+        opacity: 1, ease: 'power1.inOut',
+        scrollTrigger: { trigger: end, start: 'top 90%', end: 'top 30%', scrub: 0.6 },
+      });
     });
     // the words once the room is lit
     gsap.timeline({ scrollTrigger: { trigger: end, start: 'top 45%', once: true } })

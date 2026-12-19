@@ -20,11 +20,16 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const motion = !reduced && !!window.gsap;
+  /* the owner's iPhone rule (2026-12-19, NO-AI-LOOK sweep): no scroll-driven effects on a phone. There
+     the photos simply stand in the wall; the Baukasten build-in on scroll is for a desktop only. A tap
+     on the filter still animates — that is input, not scroll. */
+  const phone = matchMedia('(max-width: 699px), (hover: none)').matches;
+  const scrollBuild = motion && !phone;
 
   const wall = $('#ha-wall');
   if (!wall) return;
   const tiles = $$('.ha-tile', wall);
-  const chips = $$('.ha-chip');
+  const chips = $$('.ha-seg-b');
   // the list is a JSON data block (arbeit.mjs) — an inline script would be blocked by the live CSP
   let photos = [];
   try { photos = JSON.parse(document.getElementById('ha-photos')?.textContent || '[]'); } catch { photos = []; }
@@ -32,7 +37,7 @@
   /* ---------------------------------------------------------------- 1. the head */
   const head = $('.ha-head');
   // the title is not faded: since 2026-09-25 it is WRITTEN in, letter by letter (write.js)
-  if (head) $$('.ha-intro, .ha-chips', head).forEach((el) => el.classList.add('ha-reveal'));
+  if (head) $$('.ha-intro, .ha-seg', head).forEach((el) => el.classList.add('ha-reveal'));
 
   if (!motion) {
     $$('.ha-reveal').forEach((el) => { el.style.opacity = '1'; });
@@ -218,7 +223,7 @@
     batch.forEach((t, i) => build(t, base + Math.min(i * 0.085, 0.9)));
   }
 
-  if (motion && 'IntersectionObserver' in window) {
+  if (scrollBuild && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((seen) => seen.forEach((e) => {
       if (e.isIntersecting) enqueue(e.target);
     }), { rootMargin: '0px 0px -5% 0px' });
@@ -280,6 +285,11 @@
       gsap.set(t, { clearProps: 'transform,filter', opacity: 0 });
       t.hidden = false;
     });
+    // on a phone nothing waits for the scroll: the newcomers fade in where they land, all at once
+    if (!scrollBuild) {
+      coming.forEach((t) => { t._in = true; });
+      gsap.to(coming, { opacity: 1, duration: 0.35, ease: 'power1.out' });
+    }
     pack();
     staying.forEach((t) => {
       const a = before.get(t);
@@ -358,11 +368,14 @@
     const top = T.top - (sh - T.height) * py;
     const cw = F.width - T.width / s;
     const ch = F.height - T.height / s;
+    // 2026-12-19: the tiles have rounded corners now — the clip starts (and lands) with the tile's own
+    // radius, in the photo's unscaled pixels
+    const tr = (parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0) / s;
     return {
       x: left + sw / 2 - (F.left + F.width / 2),
       y: top + sh / 2 - (F.top + F.height / 2),
       scale: s,
-      clipPath: `inset(${ch * py}px ${cw * (1 - px)}px ${ch * (1 - py)}px ${cw * px}px round 0px)`,
+      clipPath: `inset(${ch * py}px ${cw * (1 - px)}px ${ch * (1 - py)}px ${cw * px}px round ${tr}px)`,
     };
   }
   const onScreen = (t) => {

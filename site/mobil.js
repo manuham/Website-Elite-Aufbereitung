@@ -13,6 +13,12 @@
 
    Reduced motion, a missing GSAP, or an animation frame that never fires: `html.mo-static`,
    and the page is a plain, fully readable document (mobil.css, last block).
+
+   2026-12-19, NO-AI-LOOK § 3.1 and the owner's iPhone rule („no scroll-driven effects on phones"):
+   scenes 1–6 are held and scrubbed ONLY with a mouse on a roomy screen (SCENE below, the same test as
+   mobil.css). On a phone, a tablet or any touch screen the page is the plain column (`mo-static`):
+   the van still drives in once on arrival and the headline is written (time, not scroll), the films
+   play while they are on screen, and nothing moves with the scroll.
    =================================================================================== */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -31,8 +37,12 @@
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
-  const WIDE = '(min-width: 900px) and (min-height: 600px)';
-  const NARROW = '(max-width: 899px), (max-height: 599px)';
+  // the held scenes need a mouse and room — same test as mobil.css („scenes"); a window dragged across it reloads
+  const SCENE = '(hover: hover) and (pointer: fine) and (min-width: 900px) and (min-height: 600px)';
+  const sceneMq = matchMedia(SCENE);
+  const scenes = sceneMq.matches;
+  if (!scenes) statik();
+  if (sceneMq.addEventListener) sceneMq.addEventListener('change', () => location.reload());
   const lerp = (a, b, t) => a + (b - a) * t;
 
   /* ---------------------------------------------------------------- 1. drive-in */
@@ -47,11 +57,12 @@
      to its end. */
   const mmOpen = gsap.matchMedia();
   mmOpen.add({ wide: 'not all and (max-aspect-ratio: 4/5)', narrow: '(max-aspect-ratio: 4/5)' }, (ctx) => {
-    const { wide } = ctx.conditions;
+    // „wide" = the van waits at the edge and the scroll parks it: a scene, so only with a mouse
+    const wide = ctx.conditions.wide && scenes;
     const w = () => van.offsetWidth;
     const toEdge = () => innerWidth - (van.offsetLeft + w());      // PARK's right side → the screen's edge
     const OFF = () => ({ x: toEdge() + w() + 40, y: -3, s: 0.8 });
-    // on a phone there is no pin: the arrival parks it
+    // on a phone or any touch screen there is no pin: the arrival parks it
     // about two thirds of it already in: the first film showed half a van and a screen of empty dark
     const WAIT = () => (wide ? { x: toEdge() + w() * 0.34, y: -1.5, s: 0.92 } : { x: 0, y: 0, s: 1 });
     const PARK = () => ({ x: 0, y: 0, s: 1 });
@@ -90,23 +101,16 @@
   if (reelSec) {
     const phone = $('.mo-phone', reelSec);
     const say = $('.mo-reel-t', reelSec);
-    gsap.timeline({ scrollTrigger: { trigger: reelSec, start: 'top 62%', once: true } })
-      .add(hxWrite($$('.mo-h2 .mo-l', reelSec)))
-      .fromTo(say, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.5);
-    const mm = gsap.matchMedia();
-    mm.add(WIDE, () => {
+    if (scenes) {
+      gsap.timeline({ scrollTrigger: { trigger: reelSec, start: 'top 62%', once: true } })
+        .add(hxWrite($$('.mo-h2 .mo-l', reelSec)))
+        .fromTo(say, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.5);
       // out of the floor, tipped back, then upright and still
       gsap.timeline({ scrollTrigger: { trigger: reelSec, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 } })
         .fromTo(phone, { yPercent: 78, rotationX: 26, scale: 0.9 },
           { yPercent: 0, rotationX: 0, scale: 1, duration: 1, ease: 'power2.out' }, 0)
         .to({}, { duration: 0.45 });                // a beat with the phone upright before the pin lets go
-    });
-    mm.add(NARROW, () => {
-      gsap.fromTo(phone, { yPercent: 26, rotationX: 18, scale: 0.94 }, {
-        yPercent: 0, rotationX: 0, scale: 1, ease: 'power2.out',
-        scrollTrigger: { trigger: phone, start: 'top 98%', end: 'top 45%', scrub: 0.6 },
-      });
-    });
+    }
 
     // its file is fetched only when the section comes near, it plays only while it is on screen, and it
     // starts muted (no browser lets a page start with sound) — the round button turns the sound on
@@ -147,12 +151,13 @@
 
   /* ---------------------------------------------------------------- 3. one per screen */
   const where = $('.mo-where');
-  if (where) {
-    const items = $$('.mo-where-item', where);
+  if (where && scenes) {
+    // each place is one <li> with its line and its still; the scene moves the lines and wipes the stills
+    $$('.mo-where-item', where).forEach((it) => it.classList.remove('is-on'));
+    const items = $$('.mo-where-w', where);
     const pics = $$('.mo-where-pic', where);
     const imgs = pics.map((p) => $('img', p));
     const n = items.length;
-    items.forEach((it) => it.classList.remove('is-on'));
     gsap.set(items, { autoAlpha: 0 });
     gsap.set(items[0], { autoAlpha: 1 });
     hxWrite.park($$('.mo-l', items[0]));
@@ -191,10 +196,9 @@
     const shadows = tools.map((t) => $('.mo-tool-shadow', t));
     const names = tools.map((t) => $('.mo-tool-t', t));
     const tilt = [-5, 4, -3];
-    gsap.timeline({ scrollTrigger: { trigger: kit, start: 'top 68%', once: true } })
-      .add(hxWrite($$('.mo-kit-h .mo-l', kit)));
-    const mm = gsap.matchMedia();
-    mm.add(WIDE, () => {
+    if (scenes) {
+      gsap.timeline({ scrollTrigger: { trigger: kit, start: 'top 68%', once: true } })
+        .add(hxWrite($$('.mo-kit-h .mo-l', kit)));
       // the first tool lands while the section comes up — the first film opened the pin on an empty floor
       const pre = gsap.timeline({ scrollTrigger: { trigger: kit, start: 'top 75%', end: 'top top', scrub: 0.6 } });
       const tl = gsap.timeline({ scrollTrigger: { trigger: kit, start: 'top top', end: '+=75%', pin: true, scrub: 0.6 } });
@@ -207,19 +211,12 @@
           .fromTo(names[k], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, at + 0.34);
       });
       tl.to({}, { duration: 0.35 });
-    });
-    mm.add(NARROW, () => {
-      tools.forEach((t, k) => {
-        gsap.timeline({ scrollTrigger: { trigger: t, start: 'top 92%', end: 'top 50%', scrub: 0.6 } })
-          .fromTo(pics[k], { y: -70, rotation: tilt[k], autoAlpha: 0 }, { y: 0, rotation: 0, autoAlpha: 1, duration: 1, ease: 'power3.out' }, 0)
-          .fromTo(names[k], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.5);
-      });
-    });
+    }
   }
 
   /* ---------------------------------------------------------------- 5. split screen */
   const split = $('.mo-split');
-  if (split) {
+  if (split && scenes) {
     const [a, b] = $$('.mo-half', split);
     const qs = $$('.mo-half-q .mo-l', split);
     const answers = $$('.mo-half-a', split);
@@ -232,30 +229,22 @@
         .add(hxWrite(qs))
         .fromTo(answers, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out', stagger: 0.18 }, 0.45);
     };
-    const mm = gsap.matchMedia();
-    mm.add(WIDE, () => {
-      // the halves travel while the section comes up (a pin that opened on two empty edges read as a
-      // blank screen in the first film), meet as it reaches the top, and the pin holds them for the words
-      gsap.timeline({ scrollTrigger: { trigger: split, start: 'top 65%', end: 'top top', scrub: 0.6 } })
-        .fromTo(a, { xPercent: -100 }, { xPercent: 0, duration: 1, ease: 'power2.out' }, 0)
-        .fromTo(b, { xPercent: 100 }, { xPercent: 0, duration: 1, ease: 'power2.out' }, 0);
-      ScrollTrigger.create({ trigger: split, start: 'top top', end: '+=60%', pin: true, onEnter: say });
-    });
-    mm.add(NARROW, () => {
-      gsap.fromTo(a, { xPercent: -45, opacity: 0.3 }, { xPercent: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: a, start: 'top 95%', end: 'top 45%', scrub: 0.6 } });
-      gsap.fromTo(b, { xPercent: 45, opacity: 0.3 }, { xPercent: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: b, start: 'top 95%', end: 'top 45%', scrub: 0.6 } });
-      ScrollTrigger.create({ trigger: split, start: 'top 55%', once: true, onEnter: say });
-    });
+    // the halves travel while the section comes up (a pin that opened on two empty edges read as a
+    // blank screen in the first film), meet as it reaches the top, and the pin holds them for the words
+    gsap.timeline({ scrollTrigger: { trigger: split, start: 'top 65%', end: 'top top', scrub: 0.6 } })
+      .fromTo(a, { xPercent: -100 }, { xPercent: 0, duration: 1, ease: 'power2.out' }, 0)
+      .fromTo(b, { xPercent: 100 }, { xPercent: 0, duration: 1, ease: 'power2.out' }, 0);
+    ScrollTrigger.create({ trigger: split, start: 'top top', end: '+=60%', pin: true, onEnter: say });
   }
 
   /* ---------------------------------------------------------------- 6. lights on */
   // The light comes up WITH the scroll, smoothly — dark to light over the section's approach, and back
   // down if you scroll back up. No flashes, ever (the Endstufe flicker, 2026-09-26; WCAG 2.3.1).
   const end = $('.mo-end');
-  if (end) {
+  if (end && scenes) {
     const light = $('.mo-end-light', end);
     const lines = $$('.mo-end-t .mo-l', end);
-    const rest = $$('.mo-end-d, .mo-end-row, .mo-end-x, .mo-home', end);
+    const rest = $$('.mo-end-d, .mo-end-row, .mo-home', end);
     gsap.fromTo(light, { opacity: 0 }, {
       opacity: 1, ease: 'power1.inOut',
       scrollTrigger: { trigger: end, start: 'top 95%', end: 'top 40%', scrub: 0.6 },

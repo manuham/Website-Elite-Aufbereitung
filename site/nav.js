@@ -22,6 +22,9 @@
     open = want;
     document.body.style.overflow = want ? 'hidden' : '';
     menu.style.pointerEvents = want ? 'auto' : 'none';
+    menu.inert = !want;
+    toggle.setAttribute('aria-expanded', String(want));
+    toggle.setAttribute('aria-label', want ? 'Menü schließen' : 'Menü öffnen');
     $('[data-icon="menu"]', toggle).toggleAttribute('hidden', want); // an <svg> has no .hidden property — the attribute is what hides it
     $('[data-icon="x"]', toggle).toggleAttribute('hidden', !want);
     const gsap = window.gsap;
@@ -39,6 +42,11 @@
     } else if (tl) tl.timeScale(1.5).reverse();
   }
 
+  /* 2026-12-19 (review): the toggle says what it does and whether the menu is open, the closed menu is inert (out of the tab order), Escape closes it. */
+  menu.inert = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'mobile-menu');
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { set(false); toggle.focus(); } });
   toggle.addEventListener('click', () => set(!open));
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
   $('[data-nav-home]')?.addEventListener('click', () => { location.href = '/'; });

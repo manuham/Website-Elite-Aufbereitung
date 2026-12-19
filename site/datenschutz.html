@@ -175,106 +175,103 @@
       </a>
     </div>
 
-    <button type="button" data-nav-toggle aria-label="Menü öffnen" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
+    <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" style="clip-path: circle(0% at calc(100% - 2.5rem) 1.75rem); pointer-events: none;">
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
     <a href="/" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
     <a href="/#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
 
   <main class="rc">
     <header class="rc-head">
       <div class="rc-head-in">
-        <div class="rc-head-l">
-          <p class="hx-label rc-label rc-reveal">Rechtliches</p>
-          <h1 class="rc-title rc-reveal">Datenschutzerklärung</h1>
-        </div>
+        <h1 class="rc-title rc-reveal">Datenschutzerklärung</h1>
         <p class="rc-letter rc-reveal">Elité Auto Aufbereitung<span aria-hidden="true"> · </span>Bundesstraße 2a, 6714 Nüziders</p>
       </div>
     </header>
 
     <div class="rc-main">
       <nav class="rc-rail rc-reveal" aria-label="Inhalt dieser Seite">
-        <p class="rc-k">Inhalt</p>
-        <ol class="rc-rail-l">
-          <li><a href="#t1" data-rail="t1">1. Verantwortlicher</a></li>
-          <li><a href="#t2" data-rail="t2">2. Erhebung und Verarbeitung personenbezogener Daten</a></li>
-          <li><a href="#t3" data-rail="t3">3. Rechtsgrundlage</a></li>
-          <li><a href="#t4" data-rail="t4">4. Speicherdauer</a></li>
-          <li><a href="#t5" data-rail="t5">5. Auftragsverarbeiter und externe Dienste</a></li>
-          <li><a href="#t6" data-rail="t6">6. Server-Logfiles</a></li>
-          <li><a href="#t7" data-rail="t7">7. Datenübermittlung in Drittländer</a></li>
-          <li><a href="#t8" data-rail="t8">8. Cookies und Tracking</a></li>
-          <li><a href="#t9" data-rail="t9">9. Ihre Rechte</a></li>
-          <li><a href="#t10" data-rail="t10">10. Beschwerderecht</a></li>
-          <li><a href="#t11" data-rail="t11">11. Eingebundene Inhalte Dritter</a></li>
+        <p class="rc-k" aria-hidden="true">Inhalt</p>
+        <button class="rc-rail-t" type="button" aria-expanded="false" aria-controls="rc-rail-l">Inhalt<span class="rc-rail-i" aria-hidden="true"></span></button>
+        <ol class="rc-rail-l" id="rc-rail-l">
+          <li><a href="#t1" data-rail="t1"><span class="rc-n">1.</span> Verantwortlicher</a></li>
+          <li><a href="#t2" data-rail="t2"><span class="rc-n">2.</span> Erhebung und Verarbeitung personenbezogener Daten</a></li>
+          <li><a href="#t3" data-rail="t3"><span class="rc-n">3.</span> Rechtsgrundlage</a></li>
+          <li><a href="#t4" data-rail="t4"><span class="rc-n">4.</span> Speicherdauer</a></li>
+          <li><a href="#t5" data-rail="t5"><span class="rc-n">5.</span> Auftragsverarbeiter und externe Dienste</a></li>
+          <li><a href="#t6" data-rail="t6"><span class="rc-n">6.</span> Server-Logfiles</a></li>
+          <li><a href="#t7" data-rail="t7"><span class="rc-n">7.</span> Datenübermittlung in Drittländer</a></li>
+          <li><a href="#t8" data-rail="t8"><span class="rc-n">8.</span> Cookies und Tracking</a></li>
+          <li><a href="#t9" data-rail="t9"><span class="rc-n">9.</span> Ihre Rechte</a></li>
+          <li><a href="#t10" data-rail="t10"><span class="rc-n">10.</span> Beschwerderecht</a></li>
+          <li><a href="#t11" data-rail="t11"><span class="rc-n">11.</span> Eingebundene Inhalte Dritter</a></li>
         </ol>
       </nav>
 
       <article class="rc-doc-body">
         <section class="rc-s rc-reveal" id="t1">
-          <h2 class="rc-h">1. Verantwortlicher</h2>
+          <h2 class="rc-h"><span class="rc-n">1.</span> Verantwortlicher</h2>
           <div class="rc-c"><p class="rc-p">Verantwortlich für die Datenverarbeitung auf dieser Website ist:<br><br><b>Elité Auto Aufbereitung</b><br>Bundesstraße 2a, 6714 Nüziders, Österreich<br>Tel: <a href="tel:+436642546078">+43 664 2546078</a><br>E-Mail: <a href="mailto:info.eliteaufbereitung@gmail.com">info.eliteaufbereitung@gmail.com</a></p></div>
         </section>
         <section class="rc-s rc-reveal" id="t2">
-          <h2 class="rc-h">2. Erhebung und Verarbeitung personenbezogener Daten</h2>
+          <h2 class="rc-h"><span class="rc-n">2.</span> Erhebung und Verarbeitung personenbezogener Daten</h2>
           <div class="rc-c"><p class="rc-p">Wir erheben personenbezogene Daten nur, wenn Sie uns diese im Rahmen einer Terminanfrage freiwillig mitteilen. Dies betrifft folgende Daten:</p><ul class="rc-ul"><li>Vor- und Nachname</li><li>Telefonnummer</li><li>E-Mail-Adresse</li><li>Einsatzadresse (nur bei Buchung des mobilen Service)</li><li>Fahrzeugtyp, gewählte Leistungen und optionale Anmerkungen</li><li>Fahrzeugfotos, die Sie zur Einschätzung des Aufwands hochladen</li></ul><p class="rc-p">Diese Daten verwenden wir ausschließlich zur Bearbeitung und Abwicklung Ihrer Terminanfrage. Eine Weitergabe erfolgt nur an die unter Punkt 5 genannten Auftragsverarbeiter, soweit dies zur Erbringung der Leistung erforderlich ist.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t3">
-          <h2 class="rc-h">3. Rechtsgrundlage</h2>
+          <h2 class="rc-h"><span class="rc-n">3.</span> Rechtsgrundlage</h2>
           <div class="rc-c"><p class="rc-p">Die Verarbeitung der von Ihnen übermittelten Anfragedaten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO (Vertragsanbahnung und -erfüllung) sowie Ihrer ausdrücklichen Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO. Die Verarbeitung von Server-Logfiles erfolgt auf Grundlage unseres berechtigten Interesses am sicheren und stabilen Betrieb der Website (Art. 6 Abs. 1 lit. f DSGVO).</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t4">
-          <h2 class="rc-h">4. Speicherdauer</h2>
+          <h2 class="rc-h"><span class="rc-n">4.</span> Speicherdauer</h2>
           <div class="rc-c"><p class="rc-p">Ihre personenbezogenen Daten werden nur so lange gespeichert, wie es für die Erfüllung des jeweiligen Zwecks erforderlich ist oder gesetzliche Aufbewahrungsfristen bestehen. Anfragedaten werden nach vollständiger Abwicklung des Termins gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t5">
-          <h2 class="rc-h">5. Auftragsverarbeiter und externe Dienste</h2>
+          <h2 class="rc-h"><span class="rc-n">5.</span> Auftragsverarbeiter und externe Dienste</h2>
           <div class="rc-c"><p class="rc-p">Zur Abwicklung Ihrer Terminanfrage setzen wir folgende Dienstleister ein, mit denen jeweils Auftragsverarbeitungsverträge bzw. Standardvertragsklauseln bestehen:</p><ul class="rc-ul"><li><b>Google Calendar</b> (Google Ireland Ltd., Irland): Speicherung und Verwaltung Ihrer Terminbuchung sowie Prüfung verfügbarer Termine.</li><li><b>Cloudinary</b> (Cloudinary Ltd., USA): Hosting der von Ihnen hochgeladenen Fahrzeugfotos.</li><li><b>FormSubmit</b> (FormSubmit.co, USA): Versand einer E-Mail-Benachrichtigung über Ihre Terminanfrage an uns.</li><li><b>Vercel</b> (Vercel Inc., USA): Hosting und Auslieferung dieser Website.</li></ul></div>
         </section>
         <section class="rc-s rc-reveal" id="t6">
-          <h2 class="rc-h">6. Server-Logfiles</h2>
+          <h2 class="rc-h"><span class="rc-n">6.</span> Server-Logfiles</h2>
           <div class="rc-c"><p class="rc-p">Beim Aufruf dieser Website werden durch unseren Hosting-Anbieter automatisch Informationen in Server-Logfiles erfasst, die Ihr Browser übermittelt. Dies sind insbesondere IP-Adresse, Datum und Uhrzeit des Zugriffs, verwendeter Browser und Betriebssystem. Diese Daten dienen ausschließlich der technischen Bereitstellung, Sicherheit und Stabilität der Website und werden nicht mit anderen Datenquellen zusammengeführt.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t7">
-          <h2 class="rc-h">7. Datenübermittlung in Drittländer</h2>
+          <h2 class="rc-h"><span class="rc-n">7.</span> Datenübermittlung in Drittländer</h2>
           <div class="rc-c"><p class="rc-p">Einige der unter Punkt 5 genannten Dienste (Cloudinary, FormSubmit, Vercel) können Daten in den USA verarbeiten. Die Übermittlung erfolgt auf Grundlage des EU-US Data Privacy Framework bzw. der Standardvertragsklauseln der Europäischen Kommission, die ein angemessenes Datenschutzniveau sicherstellen.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t8">
-          <h2 class="rc-h">8. Cookies und Tracking</h2>
+          <h2 class="rc-h"><span class="rc-n">8.</span> Cookies und Tracking</h2>
           <div class="rc-c"><p class="rc-p">Diese Website setzt keine Cookies zu Marketing- oder Analysezwecken und verwendet kein Web-Analytics-Tool (z. B. Google Analytics). Es werden keine einwilligungspflichtigen Cookies gesetzt. Lediglich für die reine Funktion der Website kann eine technische Information vorübergehend im Speicher Ihres Browsers (Session Storage) abgelegt werden; diese wird beim Schließen des Browser-Tabs automatisch gelöscht.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t9">
-          <h2 class="rc-h">9. Ihre Rechte</h2>
+          <h2 class="rc-h"><span class="rc-n">9.</span> Ihre Rechte</h2>
           <div class="rc-c"><p class="rc-p">Sie haben gemäß DSGVO folgende Rechte gegenüber uns bezüglich der Sie betreffenden personenbezogenen Daten:</p><ul class="rc-ul"><li>Recht auf Auskunft (Art. 15 DSGVO)</li><li>Recht auf Berichtigung (Art. 16 DSGVO)</li><li>Recht auf Löschung (Art. 17 DSGVO)</li><li>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO)</li><li>Recht auf Datenübertragbarkeit (Art. 20 DSGVO)</li><li>Widerspruchsrecht (Art. 21 DSGVO)</li></ul><p class="rc-p">Zur Ausübung Ihrer Rechte wenden Sie sich bitte an: <a href="mailto:info.eliteaufbereitung@gmail.com">info.eliteaufbereitung@gmail.com</a></p></div>
         </section>
         <section class="rc-s rc-reveal" id="t10">
-          <h2 class="rc-h">10. Beschwerderecht</h2>
+          <h2 class="rc-h"><span class="rc-n">10.</span> Beschwerderecht</h2>
           <div class="rc-c"><p class="rc-p">Sie haben das Recht, sich bei der österreichischen Datenschutzbehörde zu beschweren:<br><br>Österreichische Datenschutzbehörde<br>Barichgasse 40–42, 1030 Wien<br><a href="https://www.dsb.gv.at" target="_blank" rel="noreferrer">www.dsb.gv.at</a></p></div>
         </section>
         <section class="rc-s rc-reveal" id="t11">
-          <h2 class="rc-h">11. Eingebundene Inhalte Dritter</h2>
+          <h2 class="rc-h"><span class="rc-n">11.</span> Eingebundene Inhalte Dritter</h2>
           <div class="rc-c"><p class="rc-p">Diese Website bindet ein YouTube-Video (Google LLC) im erweiterten Datenschutzmodus (youtube-nocookie.com) ein. Beim Aufrufen der Seite wird zunächst nur eine lokal gespeicherte Vorschaugrafik geladen — dabei werden keine Daten an Google oder YouTube übertragen. Erst wenn Sie das Video durch Klick auf die Vorschau starten, wird die YouTube-Einbettung geladen und es können Daten (z. B. Ihre IP-Adresse) an Google übertragen werden; es gelten dann die Datenschutzbestimmungen von Google.</p><p class="rc-p">Auf einzelnen Seiten dieser Website führt ein Link zu WhatsApp (WhatsApp Ireland Limited, Irland). Beim Aufrufen der Seite werden dadurch keine Daten an WhatsApp übertragen. Erst wenn Sie den Link antippen und uns schreiben, erhalten WhatsApp und wir Ihre Telefonnummer und den Inhalt Ihrer Nachricht; WhatsApp kann dabei Daten auch außerhalb der EU verarbeiten, und es gelten die Datenschutzbestimmungen von WhatsApp. Wir verwenden diese Angaben, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. b DSGVO). Sie erreichen uns ebenso telefonisch oder per E-Mail.</p><p class="rc-p">Die auf dieser Website verwendeten Schriftarten werden von unserem eigenen Server geladen. Dabei werden keine Daten an Google oder andere Dritte übertragen.</p></div>
         </section>
       </article>
 
       <nav class="rc-docs rc-reveal" aria-label="Rechtliche Dokumente">
-        <p class="rc-k">Rechtliches</p>
-        <ol class="rc-docs-l">
-          <li><a class="rc-doc" href="/impressum"><span class="rc-doc-n">01</span><span class="rc-doc-t">Impressum</span></a></li>
-          <li><a class="rc-doc is-on" href="/datenschutz" aria-current="page"><span class="rc-doc-n">02</span><span class="rc-doc-t">Datenschutz</span></a></li>
-          <li><a class="rc-doc" href="/agb"><span class="rc-doc-n">03</span><span class="rc-doc-t">AGB</span></a></li>
-          <li><a class="rc-doc" href="/widerruf"><span class="rc-doc-n">04</span><span class="rc-doc-t">Widerruf</span></a></li>
-        </ol>
+        <ul class="rc-docs-l">
+          <li><a class="rc-doc" href="/impressum">Impressum</a></li>
+          <li><a class="rc-doc is-on" href="/datenschutz" aria-current="page">Datenschutz</a></li>
+          <li><a class="rc-doc" href="/agb">AGB</a></li>
+          <li><a class="rc-doc" href="/widerruf">Widerruf</a></li>
+        </ul>
       </nav>
     </div>
 
@@ -329,7 +326,6 @@
         <div class="hf-v">
           <a href="https://www.instagram.com/eliteaufbereitung/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.facebook.com/people/Elit%C3%A9-Autoaufbereitung/61555761685065/" target="_blank" rel="noreferrer">Facebook</a>
-          <span class="hf-live"><i aria-hidden="true"></i>Studio Betriebsbereit</span>
         </div>
       </div>
 

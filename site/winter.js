@@ -30,7 +30,7 @@
     $$('.hq-row').forEach((el) => el.classList.add('is-in'));
   };
 
-  /* the FAQ works with or without animation: one open at a time, the first one stands open, as on the home page */
+  /* the FAQ works with or without animation: one open at a time, all closed on load, as on the home page */
   const rows = $$('.wi-faq .hq-row');
   const turn = (row, on) => {
     const panel = $('.hq-a', row);
@@ -53,11 +53,7 @@
       rows.forEach((o) => { if (o !== row && o.classList.contains('is-open')) turn(o, false); });
       turn(row, !open);
     });
-    if (i === 0) {
-      row.classList.add('is-open');
-      $('.hq-btn', row).setAttribute('aria-expanded', 'true');
-      $('.hq-a', row).style.height = 'auto';
-    }
+    /* 2026-12-19 (§3.1, one FAQ look site-wide): every answer starts closed, as on /pflegeplan and „/" */
   });
 
   if (reduced || !window.gsap) {

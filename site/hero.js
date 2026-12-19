@@ -37,6 +37,21 @@
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ⭐ 2026-12-19 — the owner's iPhone rule: NO scroll-driven effects on phones (Manuel, 2026-11-01, on winterschutz:
+  // „minimize the scroll effects on the phone … right now you scroll past some stuff"). The pinned van, the sideways
+  // strip, the letters sliding in, the before/after sweep, the route that draws to the finger and the film's opening
+  // mask need a mouse or a trackpad and room — winter.js's ROOMY test, the same on every page. Everywhere else
+  // (`html.hx-calm`) the page is a plain column: the van is its own block under the hero, the strip a column of
+  // photos, the film stands open, and each section plays ONCE, on its own clock, when it comes into view
+  // (toggleActions 'play none none none', the endstufe.js pattern). Nothing there follows the finger.
+  const ROOMY = '(pointer: fine) and (min-width: 700px)';
+  const roomy = window.matchMedia(ROOMY);
+  const calm = !roomy.matches;
+  root.classList.toggle('hx-calm', calm);
+  if (roomy.addEventListener) roomy.addEventListener('change', () => location.reload());   // a window dragged across the line
+  // a reveal that plays when its element arrives: on a calm page it plays once and stays; on a roomy one it turns back
+  const TA = calm ? 'play none none none' : 'play none none reverse';
+
   // 2026-11-01: the ribbon to the winter package goes by itself after Matthias' last date, so the home page never shows an expired offer
   if (Date.now() > Date.parse('2026-12-20T23:59:59+01:00')) { const ribbon = $('#hx-ribbon'); if (ribbon) ribbon.remove(); }
   // 2026-11-04: the same for everything that carries its own end date — the Winterpaket's card in the hero and its card
@@ -111,6 +126,9 @@
     menuOpen = open;
     document.body.style.overflow = open ? 'hidden' : '';
     menu.style.pointerEvents = open ? 'auto' : 'none';
+    menu.inert = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
     $('[data-icon="menu"]', toggle).toggleAttribute('hidden', open); // an <svg> has no .hidden property — the attribute is what hides it
     $('[data-icon="x"]', toggle).toggleAttribute('hidden', !open);
 
@@ -130,6 +148,11 @@
     }
   }
 
+  /* 2026-12-19 (review): the toggle says what it does and whether the menu is open, the closed menu is inert (out of the tab order), Escape closes it. */
+  menu.inert = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'mobile-menu');
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) { setMenu(false); toggle.focus(); } });
   toggle.addEventListener('click', () => setMenu(!menuOpen));
   $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   $('[data-nav-home]').addEventListener('click', () => {
@@ -442,6 +465,9 @@
   const copySide = $('.hx-copy-side');
   const copyLede = $('.hx-lede-wrap');   // experiment 2026-09-19: the sentence under the headline
   const winterCard = $('.hx-winter-wrap'); // 2026-11-04: the Winterpaket's card (gone after its date — see the top)
+  // calm (the iPhone rule, top of the file): the van does not rise over the hero — it is its own block right under it,
+  // still inside #hero, so the landmark and the in-page links stay as they were (hero.css, html.hx-calm)
+  if (calm && van) hero.appendChild(van);
 
   // ⭐ 2026-10-18 — speed fix 2: the van photo waits below the screen (data-srcset in index.html: it is parked at
   // translate(0, 100%) until the visitor scrolls, yet it used to download first thing). It comes on the first
@@ -773,7 +799,7 @@
     stripWarm = true;
     stripImgs.forEach((img) => {
       if (img.offsetParent === null && !img.closest('.hl-grow')) return; // phone-only picture on a desktop
-      img.loading = 'eager';
+      img.loading = calm ? 'lazy' : 'eager';   // calm: a column of photos the reader scrolls to, so each loads as it nears
       if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
       if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
     });
@@ -989,6 +1015,21 @@
       [headIn, headTurn, closeIn, ...frames.map((f) => f.tl)].forEach((tl) => tl && tl.progress(1));
     }
 
+    // 2026-12-19, the iPhone rule: on a calm page the strip is a plain column of photos (hero.css, html.hx-calm) — no
+    // pin, no sideways travel, no opening clip. Each „Keine …" line and the closing sentence write themselves in once,
+    // when their photo arrives; the films still play only while on screen (above).
+    if (calm) {
+      fitClose();
+      ScrollTrigger.addEventListener('refreshInit', fitClose);
+      if (reduced) return;
+      frames.forEach((f) => {
+        if (!f.tl) return;
+        ScrollTrigger.create({ trigger: f.say || f.el, start: 'top 88%', once: true, onEnter: () => f.tl.play() });
+      });
+      ScrollTrigger.create({ trigger: lastPanel, start: 'top 60%', once: true, onEnter: () => closeIn.play() });
+      return;
+    }
+
     measureStrip();
     ScrollTrigger.addEventListener('refreshInit', measureStrip);
 
@@ -1146,7 +1187,7 @@
     // title the portrait picture has a lot of room, and panning it walked the letters over the wash
     // shot's hub badge.
     const y = Math.min(0, Math.max(-room, oy + (0.5 - q) * h * 0.24));
-    const arrive = reduced ? 1 : arriveEase(clamp01(q / 0.34));
+    const arrive = reduced || calm ? 1 : arriveEase(clamp01(q / 0.34));
     const push = window.innerWidth * 0.14;
     step.rows.forEach((row, i) => {
       const x = (1 - arrive) * push * (row.end ? 1 : -1) * (1 + i * 0.35);
@@ -1155,7 +1196,7 @@
       row.el.style.backgroundPosition = `${(ox - row.left - x).toFixed(1)}px ${(y - row.top).toFixed(1)}px`;
     });
     // the colour photo drifts inside its window, the same slow way the picture drifts in the letters
-    if (step.winImg && !reduced) step.winImg.style.transform = `translate3d(0, ${((q - 0.5) * -14).toFixed(2)}%, 0)`;
+    if (step.winImg && !reduced && !calm) step.winImg.style.transform = `translate3d(0, ${((q - 0.5) * -14).toFixed(2)}%, 0)`;
   }
 
   function setupCraft() {
@@ -1171,7 +1212,13 @@
       near.observe(craft);
     }
     ScrollTrigger.addEventListener('refreshInit', fitCraft);
-    craftSteps.forEach((step) => {
+    // calm (the iPhone rule): the letters stand in place over a still picture — drawn once per layout, never per scroll
+    if (calm) {
+      const still = () => craftSteps.forEach((step) => { step.q = -1; renderCraft(step, 0.5); });
+      still();
+      ScrollTrigger.addEventListener('refresh', still);
+    }
+    if (!calm) craftSteps.forEach((step) => {
       ScrollTrigger.create({
         trigger: step.el,
         start: 'top bottom',
@@ -1192,12 +1239,12 @@
         clipPath: 'inset(0% 0% 0% 0%)',
         duration: 1.25,
         ease: 'power3.inOut',
-        scrollTrigger: { trigger: step.win, start: 'top 88%', toggleActions: 'play none none reverse' },
+        scrollTrigger: { trigger: step.win, start: 'top 88%', toggleActions: TA },
       });
     });
     // The label and every paragraph: Apple's rise, 30 px, the move done before the fade.
     $$('.hd-reveal', craft).forEach((el) => {
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' } })
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: TA } })
         .fromTo(el, { y: 30 }, { y: 0, duration: 0.735, ease: 'power1.inOut' }, 0)
         .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.94, ease: 'power1.inOut' }, 0);
     });
@@ -1239,7 +1286,7 @@
   function renderWork(row) {
     const g = row.g;
     if (!g || !g.pw || !g.dW) return;
-    const q = reduced ? .65 : clamp01(row.progress);
+    const q = reduced || calm ? .65 : clamp01(row.progress);
     const t = q * q * (3 - 2 * q);
     const mag = 1.65 + .4 * t;
     const fw = g.dW / mag, fh = g.dH / mag;
@@ -1271,21 +1318,22 @@
       gsap.set('.hw-line-in', { y: 0, yPercent: 0 });
       return;
     }
-    workRows.forEach(row => {
+    // calm (the iPhone rule): the frame stands still at its resting zoom (renderWork) — no scrub
+    if (!calm) workRows.forEach(row => {
       gsap.to(row, { progress: 1, ease: 'none', onUpdate: () => renderWork(row),
         scrollTrigger: { trigger: row.el, start: 'top 85%', end: 'bottom 15%', scrub: .65,
           invalidateOnRefresh: true } });
     });
     hxWrite.park('.hw-line-in');
-    gsap.timeline({ scrollTrigger: { trigger: '.hw-head', start: 'top 85%', toggleActions: 'play none none reverse' } })
-      .fromTo('.hw-head .hw-reveal', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power2.out' }, 0)
+    // 2026-12-19 (NO-AI-LOOK § 3.1): the head's label is gone, so only the heading writes itself in.
+    gsap.timeline({ scrollTrigger: { trigger: '.hw-head', start: 'top 85%', toggleActions: TA } })
       .add(hxWrite('.hw-title .hw-line-in'), .1);
     // 2026-12-09: the three films fade up one after another, then each plays only while it is on screen.
     gsap.fromTo($$('.hw-film', work), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', stagger: .12,
-      scrollTrigger: { trigger: '.hw-films', start: 'top 85%', toggleActions: 'play none none reverse' } });
+      scrollTrigger: { trigger: '.hw-films', start: 'top 85%', toggleActions: TA } });
     $$('.hw-more .hw-reveal', work).forEach(el => {
       gsap.fromTo(el, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 92%', toggleActions: 'play none none reverse' } });
+        scrollTrigger: { trigger: el, start: 'top 92%', toggleActions: TA } });
     });
   }
 
@@ -1392,7 +1440,27 @@
     layoutReviews();
     ScrollTrigger.addEventListener('refreshInit', () => { measureBa(); layoutReviews(); });
 
-    baRows.forEach((row) => {
+    // calm (the iPhone rule): the sweep is not tied to the finger. Each row shows „Vorher" until its middle reaches
+    // 60 % of the screen, then the line plays across by itself, once (1.4 s), and the row stays „Nachher".
+    // The row's own stretch is replayed on a clock: the phone's per-pair sweep (s0 → s1), or the one long line.
+    if (calm) {
+      baRows.forEach((row) => {
+        const span = () => (row.each ? [row.s0, row.s1] : [SWEEP_MID - SWEEP_LEN / 2, SWEEP_MID + SWEEP_LEN / 2]);
+        const clock = { t: reduced ? 1 : 0 };
+        const draw = () => { const [a, b] = span(); row.q = -1; renderBa(row, a + (b - a) * clock.t); };
+        ScrollTrigger.addEventListener('refresh', draw);
+        draw();
+        if (reduced) return;
+        ScrollTrigger.create({
+          trigger: row.el,
+          start: 'center 60%',
+          once: true,
+          onEnter: () => gsap.to(clock, { t: 1, duration: 1.4, ease: 'none', onUpdate: draw }),
+        });
+      });
+    }
+
+    if (!calm) baRows.forEach((row) => {
       ScrollTrigger.create({
         trigger: row.el,
         start: 'top bottom',
@@ -1415,16 +1483,18 @@
     [[beforeAfter, '.hb-head', '.hb-reveal'], [reviews, '.hr-head', '.hr-reveal']].forEach(([sec, head, label]) => {
       if (!sec) return;
       const lines = $$('.hb-line-in', $(head, sec));
-      gsap.timeline({ scrollTrigger: { trigger: $(head, sec), start: 'top 85%', toggleActions: 'play none none reverse' } })
-        .fromTo($(label, sec), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.94, ease: 'power1.inOut' }, 0)
-        .add(hxWrite(lines), 0.1);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: $(head, sec), start: 'top 85%', toggleActions: TA } });
+      // 2026-12-19 (NO-AI-LOOK § 3.1): the labels above both headings are gone; animate one only if it is there.
+      const lab = $(label, $(head, sec));
+      if (lab) tl.fromTo(lab, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.94, ease: 'power1.inOut' }, 0);
+      tl.add(hxWrite(lines), 0.1);
     });
 
     if (!reviews) return;
     // The two rows rise as the block arrives — the same reveal every other section uses. After that
     // they are the CSS marquee’s business and JS never touches them again.
     reviewRows.forEach((row, i) => {
-      gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 94%', toggleActions: 'play none none reverse' } })
+      gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 94%', toggleActions: TA } })
         .fromTo(row, { y: 30 }, { y: 0, duration: 0.735, ease: 'power1.inOut' }, 0)
         .fromTo(row, { opacity: 0 }, { opacity: 1, duration: 0.94, ease: 'power1.inOut' }, 0);
     });
@@ -1700,13 +1770,20 @@
   function renderRoute() {
     if (!routeGeo) return;
     const top = routeArea.getBoundingClientRect().top;          // the area itself never moves by transform
-    const target = reduced ? Infinity : window.innerHeight * TIP_AT - top;
+    // calm (the iPhone rule): the whole road is drawn and never follows the finger; the stops open once each (setupRoute)
+    const full = reduced || calm;
+    const target = full ? Infinity : window.innerHeight * TIP_AT - top;
     const at = atY(target);
-    const drawn = reduced ? routeGeo.total : at.l;
+    const drawn = full ? routeGeo.total : at.l;
     R.lineMain.style.strokeDashoffset = (routeGeo.total - drawn).toFixed(1);
-    const moving = !reduced && drawn > 1 && drawn < routeGeo.total - 1;
+    const moving = !full && drawn > 1 && drawn < routeGeo.total - 1;
     R.tip.style.opacity = moving ? '1' : '0';
     if (moving) R.tip.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`;
+    if (calm && !reduced) {
+      R.lineL.style.strokeDashoffset = '0';
+      R.lineR.style.strokeDashoffset = '0';
+      return;
+    }
 
     R.start.classList.toggle('is-on', reduced || top < window.innerHeight * 0.92);
     R.rows.forEach((row, i) => {
@@ -1730,25 +1807,44 @@
     ScrollTrigger.addEventListener('refreshInit', measureRoute);
 
     if (reduced) {
-      gsap.set('.hm-reveal', { opacity: 1, y: 0 });
+      if ($$('.hm-reveal').length) gsap.set('.hm-reveal', { opacity: 1, y: 0 }); // the label is gone (2026-12-19)
       gsap.set('#mobil .hb-line-in', { y: 0, yPercent: 0 });
     } else {
       const head = $('.hm-head', routeSec);
       const lines = $$('.hb-line-in', head);
-      gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%', toggleActions: 'play none none reverse' } })
-        .fromTo($('.hm-label', head), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.94, ease: 'power1.inOut' }, 0)
+      // 2026-12-19 (NO-AI-LOOK § 3.1): the „Mobiler Service" label is gone; the heading alone writes itself in.
+      gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%', toggleActions: TA } })
         .add(hxWrite(lines), 0.1);
     }
+
+    // „Mehr anzeigen" under each step (route.mjs, 2026-12-19, NO-AI-LOOK § 3.1): the rest of the live description is in
+    // the DOM, CSS folds it away under .hx-js. A step that grows moves the stops below it, so the road is rebuilt.
+    $$('.hm-mb', routeSec).forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-expanded') !== 'true';
+      const rest = document.getElementById(b.getAttribute('aria-controls'));
+      if (rest) rest.classList.toggle('is-open', on);
+      b.setAttribute('aria-expanded', String(on));
+      b.textContent = on ? 'Weniger anzeigen' : 'Mehr anzeigen';
+      ScrollTrigger.refresh();
+    }));
 
     ScrollTrigger.create({
       trigger: routeSec,
       start: 'top bottom',
       end: 'bottom top',
-      onUpdate: renderRoute,
+      onUpdate: calm ? undefined : renderRoute,
       onRefresh: () => { buildRoute(); renderRoute(); },
     });
     buildRoute();
     renderRoute();
+
+    // calm: the start, each stop and the two ways to book open once, as they come into view (CSS transitions on .is-on)
+    if (calm && !reduced) {
+      const once = (el, start, cls) => ScrollTrigger.create({ trigger: el, start, once: true, onEnter: () => el.classList.add(...cls) });
+      once(R.start, 'top 92%', ['is-on']);
+      R.rows.forEach((row) => once(row, 'top 80%', ['is-on', 'is-hit']));
+      once(R.fork, 'top 85%', ['is-on']);
+    }
   }
 
   /* ============================================================ 12. section 8 · Der Film (#statement) */
@@ -1841,6 +1937,17 @@
       F.amb.style.opacity = '.55';
       return;
     }
+    // calm (the iPhone rule): the frame stands fully open — no mask scrubbed by the finger. The sentence writes itself
+    // in once and the button row rises once, when each arrives.
+    if (calm) {
+      film.classList.add('is-open');
+      F.frame.style.clipPath = `inset(0 0 0 0 round ${rEnd}px)`;
+      F.amb.style.opacity = '.55';
+      const write = hxWrite(F.bigIn, { paused: true });
+      ScrollTrigger.create({ trigger: F.words, start: 'top 85%', once: true, onEnter: () => write.play() });
+      ScrollTrigger.create({ trigger: F.foot, start: 'top 92%', once: true, onEnter: () => F.foot.classList.add('is-on') });
+      return;
+    }
 
     const bigWrite = hxWrite(F.bigIn, { paused: true });
     let written = false;
@@ -1927,28 +2034,20 @@
     // group anchor have to hang exactly under it — and its height moves with the fitted title
     const head = $('.hq-head', faq);
     const syncHead = () => faq.style.setProperty('--hq-head-h', `${head.offsetHeight}px`);
-    fitTitle(Q.title);
+    /* 2026-12-19, review (one FAQ look, the /pflegeplan one): „Häufige Fragen." is a 40 px heading set by design.css —
+       no longer fitted to the width or written in on scroll — and every answer starts closed. */
     syncHead();
-    ScrollTrigger.addEventListener('refreshInit', () => { fitTitle(Q.title); syncHead(); });
+    ScrollTrigger.addEventListener('refreshInit', syncHead);
     window.addEventListener('resize', syncHead);
-    // „Fragen & Antworten" is written in like every other heading (2026-09-25; before, it just stood there)
-    gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%', toggleActions: 'play none none reverse' } })
-      .add(hxWrite(Q.title));
 
-    // one open at a time; the first one stands open, the way the live site's accordion does
-    Q.rows.forEach((row, i) => {
+    // one open at a time, all closed at the start
+    Q.rows.forEach((row) => {
       const btn = $('.hq-btn', row);
-      const panel = $('.hq-a', row);
       btn.addEventListener('click', () => {
         const isOpen = row.classList.contains('is-open');
         Q.rows.forEach((other) => { if (other !== row && other.classList.contains('is-open')) turnRow(other, false); });
         turnRow(row, !isOpen);
       });
-      if (i === 0) {
-        row.classList.add('is-open');
-        btn.setAttribute('aria-expanded', 'true');
-        panel.style.height = 'auto';
-      }
     });
 
     // the rules draw themselves, in the order you meet them
@@ -1972,8 +2071,9 @@
     });
 
     // the spine grows down the page while you read the register
+    // 2026-12-19: calm pages (the iPhone rule) and the hidden spine (hero.css, § 3.1 — no number gutter) never scrub it
     if (Q.spine) {
-      if (reduced) {
+      if (reduced || calm || getComputedStyle(Q.spine).display === 'none') {
         Q.spine.style.transform = 'scaleY(1)';
       } else {
         Q.spine.style.transform = 'scaleY(0)';
@@ -2059,7 +2159,13 @@
         return (vh / 100) * stageEl.offsetHeight;
       };
       const setLanding = (self) => { landY = Math.round(self.start + (self.end - self.start) * landAt); };
-      const heroTrigger = ScrollTrigger.create({
+      // calm (the iPhone rule): no pin, no rising van, no stop on the slogan. The van is its own block under the hero
+      // (moved there at load, § 3), and its slogan writes itself in once, when the picture is well on screen.
+      if (calm) {
+        ScrollTrigger.addEventListener('refreshInit', () => { fitSlogan(); fitHero(); });
+        ScrollTrigger.create({ trigger: van, start: 'top 55%', once: true, onEnter: showSlogan });
+      }
+      const heroTrigger = calm ? null : ScrollTrigger.create({
         trigger: hero,
         start: 'top top',
         end: () => `+=${travel()}`,
@@ -2073,8 +2179,10 @@
           render(self.progress);
         },
       });
-      setLanding(heroTrigger);
-      render(0);
+      if (heroTrigger) {
+        setLanding(heroTrigger);
+        render(0);
+      }
       setupStrip();
       setupCraft();
       setupWork();

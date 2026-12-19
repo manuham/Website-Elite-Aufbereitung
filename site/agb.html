@@ -175,91 +175,88 @@
       </a>
     </div>
 
-    <button type="button" data-nav-toggle aria-label="Menü öffnen" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
+    <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" style="clip-path: circle(0% at calc(100% - 2.5rem) 1.75rem); pointer-events: none;">
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
     <a href="/" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
     <a href="/#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
 
   <main class="rc">
     <header class="rc-head">
       <div class="rc-head-in">
-        <div class="rc-head-l">
-          <p class="hx-label rc-label rc-reveal">Rechtliches</p>
-          <h1 class="rc-title rc-reveal">Allgemeine Geschäftsbedingungen</h1>
-        </div>
+        <h1 class="rc-title rc-reveal">Allgemeine Geschäftsbedingungen</h1>
         <p class="rc-letter rc-reveal">Elité Auto Aufbereitung<span aria-hidden="true"> · </span>Bundesstraße 2a, 6714 Nüziders</p>
       </div>
     </header>
 
     <div class="rc-main">
       <nav class="rc-rail rc-reveal" aria-label="Inhalt dieser Seite">
-        <p class="rc-k">Inhalt</p>
-        <ol class="rc-rail-l">
-          <li><a href="#t1" data-rail="t1">1. Geltungsbereich</a></li>
-          <li><a href="#t2" data-rail="t2">2. Vertragsabschluss</a></li>
-          <li><a href="#t3" data-rail="t3">3. Leistungen und Preise</a></li>
-          <li><a href="#t4" data-rail="t4">4. Zahlungsbedingungen</a></li>
-          <li><a href="#t5" data-rail="t5">5. Terminänderung und Stornierung</a></li>
-          <li><a href="#t6" data-rail="t6">6. Mitwirkung des Kunden</a></li>
-          <li><a href="#t7" data-rail="t7">7. Gewährleistung und Haftung</a></li>
-          <li><a href="#t8" data-rail="t8">8. Schlussbestimmungen</a></li>
+        <p class="rc-k" aria-hidden="true">Inhalt</p>
+        <button class="rc-rail-t" type="button" aria-expanded="false" aria-controls="rc-rail-l">Inhalt<span class="rc-rail-i" aria-hidden="true"></span></button>
+        <ol class="rc-rail-l" id="rc-rail-l">
+          <li><a href="#t1" data-rail="t1"><span class="rc-n">1.</span> Geltungsbereich</a></li>
+          <li><a href="#t2" data-rail="t2"><span class="rc-n">2.</span> Vertragsabschluss</a></li>
+          <li><a href="#t3" data-rail="t3"><span class="rc-n">3.</span> Leistungen und Preise</a></li>
+          <li><a href="#t4" data-rail="t4"><span class="rc-n">4.</span> Zahlungsbedingungen</a></li>
+          <li><a href="#t5" data-rail="t5"><span class="rc-n">5.</span> Terminänderung und Stornierung</a></li>
+          <li><a href="#t6" data-rail="t6"><span class="rc-n">6.</span> Mitwirkung des Kunden</a></li>
+          <li><a href="#t7" data-rail="t7"><span class="rc-n">7.</span> Gewährleistung und Haftung</a></li>
+          <li><a href="#t8" data-rail="t8"><span class="rc-n">8.</span> Schlussbestimmungen</a></li>
         </ol>
       </nav>
 
       <article class="rc-doc-body">
         <section class="rc-s rc-reveal" id="t1">
-          <h2 class="rc-h">1. Geltungsbereich</h2>
+          <h2 class="rc-h"><span class="rc-n">1.</span> Geltungsbereich</h2>
           <div class="rc-c"><p class="rc-p">Diese Allgemeinen Geschäftsbedingungen (AGB) gelten für alle Verträge über Fahrzeugaufbereitungs- und Pflegeleistungen zwischen der Elité Auto Aufbereitung, Inhaber Matthias Kaufmann, Bundesstraße 2a, 6714 Nüziders (nachfolgend „Anbieter“), und ihren Kundinnen und Kunden (nachfolgend „Kunde“). Abweichende Bedingungen des Kunden werden nur anerkannt, wenn der Anbieter ihnen ausdrücklich schriftlich zustimmt.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t2">
-          <h2 class="rc-h">2. Vertragsabschluss</h2>
+          <h2 class="rc-h"><span class="rc-n">2.</span> Vertragsabschluss</h2>
           <div class="rc-c"><p class="rc-p">Die Darstellung der Leistungen und Preise auf dieser Website stellt kein bindendes Angebot dar. Mit dem Absenden einer Terminanfrage über das Buchungsformular gibt der Kunde eine unverbindliche Anfrage ab. Ein Vertrag kommt erst mit der ausdrücklichen Bestätigung des Termins durch den Anbieter (z. B. per E-Mail oder Telefon) zustande.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t3">
-          <h2 class="rc-h">3. Leistungen und Preise</h2>
+          <h2 class="rc-h"><span class="rc-n">3.</span> Leistungen und Preise</h2>
           <div class="rc-c"><p class="rc-p">Art und Umfang der Leistung ergeben sich aus der jeweiligen Terminbestätigung. Die auf der Website angegebenen Preise verstehen sich als Richtpreise. Der endgültige Preis kann je nach tatsächlichem Zustand, Größe und Verschmutzungsgrad des Fahrzeugs abweichen und wird vor Beginn der Arbeiten mit dem Kunden abgestimmt. Alle Preisangaben verstehen sich als Bruttopreise inklusive der gesetzlichen Umsatzsteuer von 20 %.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t4">
-          <h2 class="rc-h">4. Zahlungsbedingungen</h2>
+          <h2 class="rc-h"><span class="rc-n">4.</span> Zahlungsbedingungen</h2>
           <div class="rc-c"><p class="rc-p">Die Zahlung ist nach Erbringung der Leistung fällig, sofern nichts anderes vereinbart wurde. Akzeptierte Zahlungsmittel werden vor Ort bzw. bei der Terminbestätigung bekanntgegeben.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t5">
-          <h2 class="rc-h">5. Terminänderung und Stornierung</h2>
+          <h2 class="rc-h"><span class="rc-n">5.</span> Terminänderung und Stornierung</h2>
           <div class="rc-c"><p class="rc-p">Vereinbarte Termine können bis spätestens 24 Stunden vor dem Termin kostenfrei verschoben oder abgesagt werden. Bei kurzfristiger Absage oder Nichterscheinen behält sich der Anbieter vor, einen angemessenen Aufwandsersatz zu verrechnen. Das gesetzliche Rücktrittsrecht für Verbraucher (siehe Widerrufsbelehrung) bleibt davon unberührt.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t6">
-          <h2 class="rc-h">6. Mitwirkung des Kunden</h2>
+          <h2 class="rc-h"><span class="rc-n">6.</span> Mitwirkung des Kunden</h2>
           <div class="rc-c"><p class="rc-p">Der Kunde stellt das Fahrzeug zum vereinbarten Termin frei von persönlichen Gegenständen und Wertsachen bereit. Für im Fahrzeug zurückgelassene Gegenstände wird keine Haftung übernommen. Bestehende Vorschäden sind dem Anbieter vor Beginn der Arbeiten mitzuteilen.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t7">
-          <h2 class="rc-h">7. Gewährleistung und Haftung</h2>
+          <h2 class="rc-h"><span class="rc-n">7.</span> Gewährleistung und Haftung</h2>
           <div class="rc-c"><p class="rc-p">Es gelten die gesetzlichen Gewährleistungsbestimmungen. Der Anbieter haftet für Schäden nur bei Vorsatz oder grober Fahrlässigkeit. Die Haftung für leichte Fahrlässigkeit ist – soweit gesetzlich zulässig – ausgeschlossen. Für bereits bestehende Schäden, materialbedingte Risiken (z. B. empfindliche Lacke, Altlackierungen, lose Anbauteile) sowie für unvermeidbare, sachgerechte Bearbeitungsspuren wird keine Haftung übernommen.</p></div>
         </section>
         <section class="rc-s rc-reveal" id="t8">
-          <h2 class="rc-h">8. Schlussbestimmungen</h2>
+          <h2 class="rc-h"><span class="rc-n">8.</span> Schlussbestimmungen</h2>
           <div class="rc-c"><p class="rc-p">Es gilt österreichisches Recht. Sollte eine Bestimmung dieser AGB unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. Gerichtsstand ist Feldkirch, soweit keine zwingenden gesetzlichen Verbraucherschutzbestimmungen entgegenstehen.</p></div>
         </section>
       </article>
 
       <nav class="rc-docs rc-reveal" aria-label="Rechtliche Dokumente">
-        <p class="rc-k">Rechtliches</p>
-        <ol class="rc-docs-l">
-          <li><a class="rc-doc" href="/impressum"><span class="rc-doc-n">01</span><span class="rc-doc-t">Impressum</span></a></li>
-          <li><a class="rc-doc" href="/datenschutz"><span class="rc-doc-n">02</span><span class="rc-doc-t">Datenschutz</span></a></li>
-          <li><a class="rc-doc is-on" href="/agb" aria-current="page"><span class="rc-doc-n">03</span><span class="rc-doc-t">AGB</span></a></li>
-          <li><a class="rc-doc" href="/widerruf"><span class="rc-doc-n">04</span><span class="rc-doc-t">Widerruf</span></a></li>
-        </ol>
+        <ul class="rc-docs-l">
+          <li><a class="rc-doc" href="/impressum">Impressum</a></li>
+          <li><a class="rc-doc" href="/datenschutz">Datenschutz</a></li>
+          <li><a class="rc-doc is-on" href="/agb" aria-current="page">AGB</a></li>
+          <li><a class="rc-doc" href="/widerruf">Widerruf</a></li>
+        </ul>
       </nav>
     </div>
 
@@ -314,7 +311,6 @@
         <div class="hf-v">
           <a href="https://www.instagram.com/eliteaufbereitung/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.facebook.com/people/Elit%C3%A9-Autoaufbereitung/61555761685065/" target="_blank" rel="noreferrer">Facebook</a>
-          <span class="hf-live"><i aria-hidden="true"></i>Studio Betriebsbereit</span>
         </div>
       </div>
 

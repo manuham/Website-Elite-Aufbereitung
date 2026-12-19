@@ -25,11 +25,14 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const DOWN = 90;    /* fast down … */
+  /* 2026-12-19 (NO-AI-LOOK § 3.1, „like Apple"): a smaller, calmer sink — .97 in 120 ms, inside the
+     100–150 ms the rule asks for. Was .955 in 90 ms. design.css (block „Apple buttons") adds the pressed
+     body and the shrinking shadow in CSS; it sets no transform on :active, so the two never multiply. */
+  const DOWN = 120;   /* fast down … */
   const UP = 260;     /* … slow up. That asymmetry is what makes it feel mechanical. */
   const EASE = 'cubic-bezier(.16, 1, .3, 1)';
-  const PILL = 0.955;
-  const CARD = 0.982; /* a big surface needs a smaller number to travel the same distance */
+  const PILL = 0.97;
+  const CARD = 0.985; /* a big surface needs a smaller number to travel the same distance */
   const BIG = 30000;  /* px² — above this an element is a card, not a button */
 
   const CANDIDATE = 'a[href], button, [role="button"]';

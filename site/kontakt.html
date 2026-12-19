@@ -124,6 +124,7 @@
   <link rel="stylesheet" href="hero.css" />
   <link rel="stylesheet" href="kontakt.css" />
   <link rel="stylesheet" href="solid.css" />
+  <!-- 2026-12-19: head.js instead of an inline script tag (CSP without 'unsafe-inline', like /pflegeplan) -->
   <link rel="stylesheet" href="design.css" />
 </head>
 <body class="elite-design bg-obsidian text-ivory antialiased selection:bg-champagne selection:text-obsidian overflow-x-hidden ko-page">
@@ -175,20 +176,20 @@
       </a>
     </div>
 
-    <button type="button" data-nav-toggle aria-label="Menü öffnen" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
+    <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" style="clip-path: circle(0% at calc(100% - 2.5rem) 1.75rem); pointer-events: none;">
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
     <a href="/" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
     <a href="/#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
 
   <main class="ko">
@@ -240,15 +241,9 @@
              alt="Die neue Halle in Nüziders: heller, frisch beschichteter Boden, Fensterband, Deckenleuchten" />
       </figure>
       <div class="ko-hall-txt">
-        <p class="hx-label ko-reveal">Halle Nüziders</p>
         <h2 class="ko-hall-title ko-reveal"><span>Neue Halle.</span><span class="ko-title-acc">Neuer Boden.</span></h2>
         <p class="ko-hall-p ko-reveal">In unserer neugebauten Aufbereitungshalle in Nüziders haben wir den Epoxidharzboden komplett selbst umgesetzt.</p>
-        <p class="ko-wrap-l ko-reveal">2026 bei Elité</p>
-        <ul class="ko-wrap ko-reveal">
-          <li><b>Über 500</b><span>Fahrzeuge aufbereitet</span></li>
-          <li><b>Zwei</b><span>Hallen</span></li>
-          <li><b>27-mal</b><span>war ein Stammkunde da</span></li>
-        </ul>
+        <p class="ko-wrap-s ko-reveal">2026 bei Elité: <b>Über 500 Fahrzeuge aufbereitet</b>, <b>zwei Hallen</b>, und <b>ein Stammkunde war 27-mal da</b>.</p>
         <div class="ko-btns ko-reveal">
           <a class="ko-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Bundesstra%C3%9Fe%202a%2C%206714%20N%C3%BCziders%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
           <a class="ko-btn ko-btn--ghost" href="/buchen">Termin buchen</a>
@@ -259,9 +254,8 @@
     <!-- 4 ───────────────────────────── when. THEIR heading, not „Öffnungszeiten". -->
     <section class="ko-when">
       <div class="ko-when-l">
-        <p class="hx-label ko-k ko-reveal">Wann</p>
         <h2 class="ko-h ko-reveal">Online buchbare<br>Termine.</h2>
-        <p class="ko-note ko-reveal">Bei mehrtägigen Leistungen geben Sie das Auto bis 09:00 Uhr ab und holen es am letzten Tag ab 16:00 Uhr wieder ab.</p>
+        <p class="ko-note ko-reveal">Bei mehrtägigen Leistungen geben Sie das Auto bis 09:00 Uhr ab<span class="ko-rest" id="ko-multi-rest"> und holen es am letzten Tag ab 16:00 Uhr wieder ab.</span><span class="ko-ell" aria-hidden="true">.</span> <button class="ko-mb" type="button" aria-expanded="false" aria-controls="ko-multi-rest">Mehr anzeigen</button></p>
         <p class="ko-note ko-reveal">Sie brauchen einen Termin außerhalb dieser Zeiten?
           <a href="tel:+436642546078">Rufen Sie uns einfach kurz an</a> – wir finden eine Lösung.</p>
       </div>
@@ -285,7 +279,7 @@
 
     <!-- 5 ───────────────────────────── the three ways -->
     <section class="ko-ways">
-      <p class="hx-label ko-k ko-reveal">Drei Wege</p>
+      <h2 class="ko-h ko-ways-h ko-reveal">Drei Wege.</h2>
       <div class="ko-way-g">
         <a class="ko-way ko-reveal" href="tel:+436642546078">
           <span class="ko-way-t">Anrufen</span>
@@ -311,16 +305,15 @@
     <section class="ko-area">
       <div class="ko-area-in">
         <div class="ko-area-l">
-          <p class="hx-label ko-k ko-reveal">Oder wir kommen zu Ihnen</p>
-          <h2 class="ko-area-h ko-reveal">Mobiler Service.</h2>
-          <p class="ko-area-t ko-reveal">Mit dem mobilen Service sind wir in ganz Vorarlberg unterwegs – von Bludenz über Feldkirch, Rankweil, Götzis, Hohenems und Dornbirn bis Bregenz. Es gilt eine Anfahrtspauschale von €70,–.</p>
+          <h2 class="ko-area-h ko-reveal">Mobiler Service. <span class="ko-area-q">Oder wir kommen zu Ihnen.</span></h2>
+          <p class="ko-area-t ko-reveal">Mit dem mobilen Service sind wir in ganz Vorarlberg unterwegs<span class="ko-rest" id="ko-area-rest"> – von Bludenz über Feldkirch, Rankweil, Götzis, Hohenems und Dornbirn bis Bregenz. Es gilt eine Anfahrtspauschale von €70,-.</span><span class="ko-ell" aria-hidden="true">.</span> <button class="ko-mb" type="button" aria-expanded="false" aria-controls="ko-area-rest">Mehr anzeigen</button></p>
           <div class="ko-area-btns ko-reveal">
             <a class="ko-btn" href="/mobiler-service">Mobiler Service ansehen</a>
             <a class="ko-btn ko-btn--ghost" href="/buchen?service=mobil">Mobil buchen</a>
           </div>
         </div>
         <div class="ko-area-fig ko-reveal">
-          <span class="ko-fig-v">€70,–</span>
+          <span class="ko-fig-v">€70,-</span>
           <span class="ko-fig-k">Anfahrtspauschale</span>
           <span class="ko-fig-d">einmal pro Termin</span>
         </div>
@@ -329,7 +322,6 @@
 
     <!-- 7 ───────────────────────────── the close -->
     <section class="ko-end">
-      <p class="hx-label ko-end-label ko-reveal">Bereit?</p>
       <h2 class="ko-end-t ko-reveal">Wir freuen uns<br>auf <em>Ihr Fahrzeug</em>.</h2>
       <div class="ko-end-btns ko-reveal">
         <a class="ko-btn" href="/buchen">Termin buchen</a>
@@ -385,7 +377,6 @@
         <div class="hf-v">
           <a href="https://www.instagram.com/eliteaufbereitung/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.facebook.com/people/Elit%C3%A9-Autoaufbereitung/61555761685065/" target="_blank" rel="noreferrer">Facebook</a>
-          <span class="hf-live"><i aria-hidden="true"></i>Studio Betriebsbereit</span>
         </div>
       </div>
 

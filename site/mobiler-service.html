@@ -125,6 +125,7 @@
   <link rel="stylesheet" href="hero.css" />
   <link rel="stylesheet" href="mobil.css" />
   <link rel="stylesheet" href="solid.css" />
+  <!-- the shared design (buttons, bar, footer, the --el-* depth tokens) — always the LAST stylesheet -->
   <link rel="stylesheet" href="design.css" />
 </head>
 <body class="elite-design bg-obsidian text-ivory antialiased selection:bg-champagne selection:text-obsidian overflow-x-hidden mo-page">
@@ -177,20 +178,20 @@
       </a>
     </div>
 
-    <button type="button" data-nav-toggle aria-label="Menü öffnen" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
+    <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
   </nav>
 
-  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" style="clip-path: circle(0% at calc(100% - 2.5rem) 1.75rem); pointer-events: none;">
+  <div id="mobile-menu" class="fixed inset-0 z-[45] bg-obsidian flex flex-col items-center justify-center gap-10 lg:hidden" inert>
     <a href="/" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Home</a>
     <a href="/#preise" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Preise</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/elite-endstufe" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Endstufe</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt Buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
   </div>
   <!-- navbar:end -->
 
@@ -248,32 +249,37 @@
       </div>
     </section>
 
-    <!-- 3 ─ one per screen: the FAQ's three places, one huge line each, a still behind it -->
+    <!-- 3 ─ one per screen: the FAQ's three places, one huge line each, a still behind it.
+         2026-12-19 (NO-AI-LOOK § 3.1, owner's iPhone rule): each place carries its own still, so on a phone, a
+         touch screen or with reduced motion the section is a plain column of three photographs with their line —
+         no pin, nothing moved by the scroll. The held scene (mobil.css „scenes") only plays with a mouse. -->
     <section class="mo-where" aria-label="Wo wir arbeiten">
-      <div class="mo-where-pics">
-        <div class="mo-where-pic is-on">
-          <img class="mo-where-img" src="assets/img/mobil/reel-einfahrt-720.webp"
+      <ul class="mo-where-list">
+        <li class="mo-where-item is-on">
+          <p class="mo-where-w"><span class="mo-l">In die</span> <span class="mo-l mo-acc">Einfahrt.</span></p>
+          <div class="mo-where-pic">
+            <img class="mo-where-img" src="assets/img/mobil/reel-einfahrt-720.webp"
             srcset="assets/img/mobil/reel-einfahrt-720.webp 720w, assets/img/mobil/reel-einfahrt-1080.webp 1080w" sizes="(max-width: 899px) 100vw, (max-aspect-ratio: 16/10) 60vw, 50vw"
             width="1080" height="1920" alt="Ein schwarzer Wagen wird in einer Einfahrt gewaschen" loading="lazy" decoding="async" style="object-position: 42% 72%" />
-        </div>
-        <div class="mo-where-pic">
-          <img class="mo-where-img" src="assets/img/mobil/reel-stellplatz-720.webp"
+          </div>
+        </li>
+        <li class="mo-where-item">
+          <p class="mo-where-w"><span class="mo-l">Zum</span> <span class="mo-l mo-acc">Stellplatz.</span></p>
+          <div class="mo-where-pic">
+            <img class="mo-where-img" src="assets/img/mobil/reel-stellplatz-720.webp"
             srcset="assets/img/mobil/reel-stellplatz-720.webp 720w, assets/img/mobil/reel-stellplatz-1080.webp 1080w" sizes="(max-width: 899px) 100vw, (max-aspect-ratio: 16/10) 60vw, 50vw"
             width="1080" height="1920" alt="Der Elité-Van steht am Stellplatz, davor der Arbeitstisch" loading="lazy" decoding="async" style="object-position: 50% 66%" />
-        </div>
-        <div class="mo-where-pic">
-          <img class="mo-where-img" src="assets/img/arbeit/van-vorort-800.webp"
+          </div>
+        </li>
+        <li class="mo-where-item">
+          <p class="mo-where-w"><span class="mo-l">Vor die</span> <span class="mo-l mo-acc">Haustür.</span></p>
+          <div class="mo-where-pic">
+            <img class="mo-where-img" src="assets/img/arbeit/van-vorort-800.webp"
             srcset="assets/img/arbeit/van-vorort-800.webp 800w, assets/img/arbeit/van-vorort-1400.webp 1400w" sizes="(max-width: 899px) 100vw, (max-aspect-ratio: 16/10) 60vw, 50vw"
             width="1536" height="2730" alt="Der Elité-Van vor einem Wohnhaus" loading="lazy" decoding="async" style="object-position: 50% 62%" />
-        </div>
-      </div>
-      <div class="mo-where-in">
-        <ol class="mo-where-list">
-          <li class="mo-where-item is-on"><p class="mo-where-w"><span class="mo-l">In die</span> <span class="mo-l mo-acc">Einfahrt.</span></p></li>
-          <li class="mo-where-item"><p class="mo-where-w"><span class="mo-l">Zum</span> <span class="mo-l mo-acc">Stellplatz.</span></p></li>
-          <li class="mo-where-item"><p class="mo-where-w"><span class="mo-l">Vor die</span> <span class="mo-l mo-acc">Haustür.</span></p></li>
-        </ol>
-      </div>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <!-- 4 ─ laid out: the three tools of the client's own sentence land side by side -->
@@ -283,9 +289,9 @@
         <ul class="mo-kit-l">
           <li class="mo-tool">
             <span class="mo-tool-shadow" aria-hidden="true"></span>
-            <div class="mo-tool-pic"><img class="mo-tool-img" src="assets/img/arbeit/hochdruck-800.webp"
-            srcset="assets/img/arbeit/hochdruck-800.webp 800w, assets/img/arbeit/hochdruck.webp 1014w" sizes="(max-width: 899px) 88vw, 30vw"
-            width="1014" height="860" alt="" loading="lazy" decoding="async" style="object-position: 38% 50%" /></div>
+            <div class="mo-tool-pic"><img class="mo-tool-img" src="assets/img/arbeit/i-vorwaesche-blau-800.webp"
+            srcset="assets/img/arbeit/i-vorwaesche-blau-800.webp 800w, assets/img/arbeit/i-vorwaesche-blau.webp 1080w" sizes="(max-width: 899px) 88vw, 30vw"
+            width="1080" height="1920" alt="" loading="lazy" decoding="async" style="object-position: 80% 55%" /></div>
             <p class="mo-tool-t">Hochdruckreiniger</p>
           </li>
           <li class="mo-tool">
@@ -326,15 +332,18 @@
       <div class="mo-end-in">
         <h2 class="mo-end-t" id="mo-end-t"><span class="mo-l">Jetzt mobilen</span> <span class="mo-l mo-end-acc">Termin buchen.</span></h2>
         <p class="mo-end-d">Wählen Sie Ihren Wunschtermin online — wir kommen mit allem, was wir brauchen, direkt zu Ihnen.</p>
+        <!-- the one card that matters floats in front of the light: the fee, its fine print, the two keys -->
         <div class="mo-end-row">
-          <p class="mo-fee"><b>€70,-</b><span>Anfahrtspauschale, einmal pro Termin</span></p>
+          <div class="mo-fee-col">
+            <p class="mo-fee"><b>€70,-</b><span>Anfahrtspauschale, einmal pro Termin</span></p>
+            <p class="mo-end-x">Endpreis inkl. 20 % USt. Egal wie viele Leistungen.</p>
+          </div>
           <div class="mo-end-btns">
             <a class="he-btn" href="/buchen?service=mobil">Mobilen Termin buchen</a>
             <a class="he-btn he-btn--ghost" href="tel:+436642546078">+43 664 2546078</a>
           </div>
         </div>
-        <p class="mo-end-x">Endpreis inkl. 20 % USt. Egal wie viele Leistungen.</p>
-        <a class="mo-home" href="/#preise">Alle Leistungen ansehen</a>
+        <a class="mo-home" href="/#preise">Alle Leistungen ansehen<span class="mo-chev" aria-hidden="true">›</span></a>
       </div>
     </section>
   </main>
@@ -385,7 +394,6 @@
         <div class="hf-v">
           <a href="https://www.instagram.com/eliteaufbereitung/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.facebook.com/people/Elit%C3%A9-Autoaufbereitung/61555761685065/" target="_blank" rel="noreferrer">Facebook</a>
-          <span class="hf-live"><i aria-hidden="true"></i>Studio Betriebsbereit</span>
         </div>
       </div>
 
