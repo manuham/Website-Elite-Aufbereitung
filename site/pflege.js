@@ -68,6 +68,7 @@
         const n = document.createElement('span');
         n.className = 'pp-opt-n';
         n.textContent = r.label;
+        if (r.tag) { const t = document.createElement('small'); t.textContent = r.tag; n.append(' ', t); }
         const pr = document.createElement('span');
         pr.className = 'pp-opt-p';
         b.append(n, pr);
@@ -124,6 +125,7 @@
     const before = out('price')[0] && out('price')[0].textContent;
     setText('price', eur(n));
     if (before && before !== eur(n)) fade(out('price'));
+    out('was').forEach((el) => { el.hidden = !row.was; el.textContent = row.was ? `statt ${eur(row.was[s.g])}` : ''; });
     setText('unit', row.unit);
     setText('unit-l', lower(row.unit));
     setText('count', row.count);
