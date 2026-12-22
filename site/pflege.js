@@ -1,13 +1,7 @@
 /* /pflegeplan — TOOL variant (BUILD-SPEC-TOOL.md §3). Markup and every price come from _build/angebote-2027.mjs
-   (the #pp-data block holds his table, already read). This file only reacts to input:
-   · the four photo radios, the Rhythmus and Fahrzeug strips (radiogroups, arrow keys);
-   · hard cuts of the price, the unit, the summary, the year line's dots and the WhatsApp links;
-   · the slide of the strips' .hk-ind marker (the only CSSOM writes: width/height/transform);
-   · URL state through history.replaceState;
-   · the phone bar: one IntersectionObserver toggles .is-shown (a 150 ms CSS fade) while the planner is on screen
-     and the card is not — a class switch, never a scroll-driven transform;
-   · the size switch above the price table (phones): it sets the same Fahrzeug as the planner.
-   Nothing runs on scroll, nothing loops. CSP: no inline styles, no innerHTML with markup. */
+   (the #pp-data block holds his table, already read). This file reacts to input: the four services, Rhythmus and Fahrzeug
+   (radiogroups, arrow keys), prices, WhatsApp links, the URL state, the size switch above the price table, and the stage:
+   the 3D car that gets dirty between two appointments and is washed at each one. CSP: no inline styles, no innerHTML. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -21,8 +15,8 @@
   const out = (k) => (k.startsWith('tile-') ? $$(`[data-tile="${k.slice(5)}"]`) : $$(`[data-out="${k}"]`));
   const setText = (k, t) => out(k).forEach((el) => { if (el.textContent !== t) el.textContent = t; });
 
-  const stripR = $('.pp-tabs[data-k="r"]');
-  const stripG = $('.pp-tabs[data-k="g"]');
+  const stripR = $('.hk-tabs[data-k="r"]');
+  const stripG = $('.hk-tabs[data-k="g"]');
 
   /* ---------------------------------------------------------------- the tab marker */
   function place(strip) {
@@ -30,15 +24,14 @@
     const ind = $('.hk-ind', strip);
     if (!on || !ind) return;
     ind.style.width = `${on.offsetWidth}px`;
-    ind.style.height = `${on.offsetHeight}px`;
-    ind.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    ind.style.transform = `translateX(${on.offsetLeft}px)`;
   }
   /** jump without a transition (first paint, option set rebuilt, resize) */
   function jump(strip) {
-    strip.classList.add('is-jump');
+    strip.classList.remove('is-live');
     place(strip);
     void strip.offsetWidth;                       // commit the jump before the transition comes back
-    strip.classList.remove('is-jump');
+    strip.classList.add('is-live');
   }
 
   function selectTab(strip, btn) {
@@ -51,6 +44,7 @@
     place(strip);
   }
 
+  let shown = '';
   /* the rhythm options belong to the service: rebuilt (hard cut) when the service changes */
   function buildRhythm() {
     const p = plan[s.l];
@@ -113,39 +107,44 @@
 
     // the chosen service's text (all four are in the DOM, the others [hidden])
     $$('[data-desc]').forEach((el) => { el.hidden = el.dataset.desc !== p.slug; });
-    setText('sum', `${p.name} · ${g.name}`);
+    setText('sum', `${row.label} · ${g.name}`);
     setText('name', p.name);
     setText('size', g.name);
     // each rhythm option shows its own price for this size; each photo the price it would show if chosen
     $$('.hk-tab', stripR).forEach((b, i) => { const pr = $('.pp-opt-p', b); if (pr && p.rows[i]) pr.textContent = eur(p.rows[i].prices[s.g]); });
     plan.forEach((q) => {
       const r = rowFor(q, row.slug);
-      setText(`tile-${q.slug}`, `${eur(r.prices[s.g])} ${lower(r.unit)}`);
+      setText(`tile-${q.slug}`, eur(r.prices[s.g]));
+      $$(`[data-tile-u="${q.slug}"]`).forEach((el) => { el.textContent = lower(r.unit); });
     });
     const before = out('price')[0] && out('price')[0].textContent;
     setText('price', eur(n));
-    if (before && before !== eur(n)) fade(out('price'));
+    if (before && before !== eur(n)) fade($$('.pp-num'));
     out('was').forEach((el) => { el.hidden = !row.was; el.textContent = row.was ? `statt ${eur(row.was[s.g])}` : ''; });
     setText('unit', row.unit);
     setText('unit-l', lower(row.unit));
     setText('count', row.count);
     out('tag').forEach((el) => { el.hidden = !p.rundum; });
+    $$('[data-politur]').forEach((el) => { el.hidden = !p.rundum; });
     setText('year-sr', `${grund}, danach ${row.count}.`);
 
-    // the visit dots (exactly row.times; the green Grundreinigung dot sits before the line, in the markup): rebuilt with createElement, all at once
+    // the dots of the year: the Grundreinigung, then exactly row.times visits
     out('dots').forEach((ol) => {
-      if (ol.children.length === row.times) return;
+      if (ol.children.length === row.times + 1) return;
       const frag = document.createDocumentFragment();
-      for (let i = 0; i < row.times; i++) {
+      for (let i = 0; i <= row.times; i++) {
         const li = document.createElement('li');
-        li.className = 'pp-dot';
+        li.className = i ? 'pp-dot' : 'pp-dot pp-dot--grund';
         frag.appendChild(li);
       }
       ol.replaceChildren(frag);
+      ol.classList.toggle('is-dense', row.times > 14);
     });
 
     const href = `https://wa.me/${wa}?text=${encodeURIComponent(`${waText} ${p.name}, ${row.label}, ${g.name}.`)}`;
     out('wa').forEach((a) => { a.href = href; });
+    const key = `${s.l}/${row.times}`;
+    if (key !== shown) { const l = shown && shown.split('/')[0]; shown = key; scene(l !== String(s.l)); }
   }
 
   /* ---------------------------------------------------------------- URL state */
@@ -247,27 +246,144 @@
     });
   }
 
-  /* the phone bar: shown only while the planner section is on screen and the white card is not.
-     Never two totals at once, never parked mid-page; the CSS only fades it (150 ms). */
-  const bar = $('.pp-bar');
-  const tool = $('.pp-tool');
-  const card = $('.pp-card');
-  if (bar && tool && card && 'IntersectionObserver' in window) {
-    let toolIn = false;
-    let cardIn = false;
-    const sync = () => bar.classList.toggle('is-shown', toolIn && !cardIn);
-    new IntersectionObserver((es) => {
-      es.forEach((e) => {
-        if (e.target === tool) toolIn = e.isIntersecting;
-        else cardIn = e.isIntersecting;
-      });
-      sync();
-    }, { rootMargin: '0px 0px -68px 0px' }).observe(tool);
-    new IntersectionObserver((es) => {
-      es.forEach((e) => { cardIn = e.isIntersecting; });
-      sync();
-    }, { rootMargin: '0px 0px -68px 0px' }).observe(card);
+  /* ---------------------------------------------------------------- the stage: the car and its year
+     A picture first; once the page is idle the 3D car (vendor/car3d.js, the one from /lackschutzfolie) fades in over it.
+     t = 0 (just after the Grundreinigung) … 1 (a year later). Between two visits dirt grows, a visit takes it away.
+     No WebGL, data saving on, or an error: the picture and the dots stay. */
+  const stage = $('[data-stage]');
+  const still = $('[data-still]');
+  const say = $('[data-say]');
+  const range = $('[data-range]');
+  const fill = $('[data-fill]');
+  const playB = $('[data-play]');
+  const ohneB = $('[data-ohne]');
+  const seite = $('[data-seite]');
+  const stripV = $('.hk-tabs', seite);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const V = { car: null, t: 0, run: 0, innen: false, ohne: false, still: 'aussen' };
+  const tell = (x) => { if (say.textContent !== x) say.textContent = x; };
+  const times = () => plan[s.l].rows[s.r].times;
+  const SOON = 1e-6;
+  /** months since the last visit → how dirty (after about two months nothing more is added) */
+  const level = (t) => {
+    const n = times(), x = t * n, since = V.ohne ? t * 12 : ((x - Math.floor(x + SOON * n)) * 12) / n;
+    return Math.min(1, Math.max(0, since) / 2.1) ** 0.85;
+  };
+  const dirt = (v) => { const p = plan[s.l]; if (V.car) V.car.dirt(p.aussen ? v : 0, p.innen ? v * 0.8 : 0); };
+  const monat = (t) => { const m = Math.round(t * 12); return m ? `Monat ${m}` : grund; };
+  function mark(t) {
+    V.t = t;
+    range.value = String(Math.round(t * 1200));
+    range.setAttribute('aria-valuetext', V.ohne ? `Ohne Pflege, ${monat(t)}` : monat(t));
+    fill.style.transform = `scaleX(${t})`;
+    const k = V.ohne ? 0 : Math.floor(t * times() + 0.001);
+    out('dots').forEach((ol) => [...ol.children].forEach((li, i) => li.classList.toggle('is-done', i <= k)));
   }
+  const stop = () => { V.run++; playB.classList.remove('is-playing'); playB.setAttribute('aria-label', 'Ein Jahr abspielen'); say.setAttribute('aria-live', 'polite'); };
+  const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+  /** the year runs from a to b in ms; false when something else was chosen meanwhile */
+  const grow = (a, b, ms, run) => new Promise((ok) => {
+    let t0 = 0;
+    const f = (now) => {
+      if (run !== V.run || !V.car) { ok(false); return; }
+      t0 = t0 || now;
+      const q = ms ? Math.min(1, (now - t0) / ms) : 1, t = a + (b - a) * q;
+      if (q < 1) { dirt(level(t)); mark(t); tell(V.ohne ? `Ohne Pflege: ${monat(t)}` : monat(t)); requestAnimationFrame(f); return; }
+      dirt(level(V.ohne ? b : b - 1e-4)); ok(true);
+    };
+    requestAnimationFrame(f);
+  });
+  function sicht(innen, now) {
+    V.innen = innen;
+    $$('.hk-tab', stripV).forEach((b) => { const on = (b.dataset.v === 'innen') === innen; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    place(stripV);
+    if (V.car) { V.car.view(innen ? 'innen' : 'schraeg', now); V.car.set({ doors: innen }); return; }
+    const f = innen ? 'innen' : 'aussen';
+    if (f === V.still) return;
+    V.still = f;
+    still.srcset = `assets/3d/pflege-${f}-800.webp 800w, assets/3d/pflege-${f}.webp 1440w`;
+    still.src = `assets/3d/pflege-${f}.webp`;
+    still.alt = innen ? 'Innenraum des Beispielautos' : 'Weißes Beispielauto bei der Handwäsche';
+  }
+  /** a new choice: this dirty is the car when its next visit comes, and then it is washed */
+  async function scene(neu, first) {
+    if (!stage) return;
+    const p = plan[s.l], n = times();
+    stop(); V.ohne = false; ohneB.setAttribute('aria-pressed', 'false');
+    const run = V.run;
+    if (neu) sicht(p.innen && !p.aussen, first);
+    const both = p.innen && p.aussen;
+    if (V.car) { seite.hidden = !both; if (both) jump(stripV); }
+    if (!V.car) { mark(0); tell(p.name); return; }
+    if (calm.matches) { mark(first ? 0 : 1 / n); dirt(0); tell(first ? `Nach der ${grund}` : 'Nach dem Termin'); return; }
+    if (first) { mark(0); dirt(1); tell(`Vor der ${grund}`); } else { mark(1 / n - 0.004); dirt(level(1 / n - 1e-4)); tell('Kurz vor dem Termin'); }
+    await wait(first ? 1500 : neu ? 1700 : 1000);
+    if (run !== V.run) return;
+    tell(first ? grund : p.name);
+    if (!await V.car.wash(p.aussen ? 2.8 : 2, p.aussen) || run !== V.run) return;
+    mark(first ? 0 : 1 / n);
+    tell(first ? `Nach der ${grund}` : 'Nach dem Termin');
+  }
+  async function play() {
+    if (!V.car) return;
+    if (playB.classList.contains('is-playing')) { stop(); return; }
+    stop();
+    const run = V.run, n = times(), p = plan[s.l];
+    playB.classList.add('is-playing'); playB.setAttribute('aria-label', 'Anhalten'); say.setAttribute('aria-live', 'off');
+    let t = V.t > 0.995 ? 0 : V.t;
+    if (V.ohne) { if (!await grow(t, 1, 9000 * (1 - t), run)) return; mark(1); stop(); return; }
+    const g = n > 14 ? 260 : n > 8 ? 560 : 1200, w = n > 14 ? 0.32 : n > 8 ? 0.7 : 1.3;
+    while (t < 1 - SOON) {
+      const k = Math.floor(t * n + 0.001) + 1, b = k / n;
+      if (!await grow(t, b, g * (b - t) * n, run)) return;
+      if (!await V.car.wash(w, p.aussen && w > 0.5) || run !== V.run) return;   // every two weeks: wiped clean without foam, else it would flicker
+      t = b; mark(t);
+    }
+    stop(); tell(`${plan[s.l].rows[s.r].count}`);
+  }
+  playB.addEventListener('click', play);
+  range.addEventListener('input', () => { stop(); const t = Number(range.value) / 1200; mark(t); dirt(level(t)); tell(V.ohne ? `Ohne Pflege: ${monat(t)}` : monat(t)); });
+  ohneB.addEventListener('click', () => {
+    if (!V.car) return;
+    if (V.ohne) { scene(false); return; }
+    stop(); V.ohne = true; ohneB.setAttribute('aria-pressed', 'true');
+    if (calm.matches) { mark(0.25); dirt(level(0.25)); tell(`Ohne Pflege: ${monat(0.25)}`); return; }
+    mark(0); play();
+  });
+  stripV.addEventListener('click', (e) => { const b = e.target.closest('.hk-tab'); if (b) sicht(b.dataset.v === 'innen'); });
+  stripV.addEventListener('keydown', (e) => {
+    if (!/^Arrow/.test(e.key)) return;
+    e.preventDefault(); sicht(!V.innen); $('.hk-tab.is-on', stripV).focus();
+  });
+  const wrap = $('[data-stagew]');
+  const fullB = $('[data-full]');
+  if (wrap.requestFullscreen && document.fullscreenEnabled) {
+    fullB.hidden = false;
+    fullB.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(() => {}); });
+    document.addEventListener('fullscreenchange', () => fullB.setAttribute('aria-label', document.fullscreenElement ? 'Vollbild schließen' : 'Vollbild'));
+  }
+  const controls = (on) => $$('[data-ctl]').forEach((el) => { el.hidden = !on; });
+  function start3d() {
+    const s3 = document.createElement('script');
+    s3.src = 'vendor/car3d.js';
+    s3.onload = async () => {
+      try {
+        V.car = await window.Car3D.mount(stage, {
+          src: 'assets/3d/auto.bin', calm: calm.matches, paint: 'weiss', view: V.innen ? 'innen' : 'schraeg',
+          onLost: () => { stop(); V.car = null; stage.classList.remove('is-3d'); controls(false); },
+        });
+      } catch (e) { V.car = null; return; }
+      controls(true);
+      playB.hidden = calm.matches;
+      scene(true, true);
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-3d')));
+    };
+    document.head.append(s3);
+  }
+  const can3d = () => {
+    if (!('DecompressionStream' in window) || (navigator.connection && navigator.connection.saveData)) return false;
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
+  };
 
   /* ---------------------------------------------------------------- „Mehr anzeigen": the rest is in the DOM, CSS hides it under .hx-js */
   function setOpen(btn, on) {
@@ -296,15 +412,17 @@
   /* ---------------------------------------------------------------- first paint */
   const restored = readHash();
   render();
-  [stripR, stripG].forEach(jump);
-  requestAnimationFrame(() => {
-    [stripR, stripG].forEach((strip) => { jump(strip); strip.classList.add('is-live'); });
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => [stripR, stripG].forEach(jump));
+  [stripR, stripG, stripV].forEach(jump);
+  if (can3d()) {
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(start3d, { timeout: 1500 }) : setTimeout(start3d, 300));
+    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); }, { rootMargin: '300px' });
+    near.observe(stage);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => [stripR, stripG, stripV].forEach(jump));
   let rz = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(() => [stripR, stripG].forEach(jump));
+    rz = requestAnimationFrame(() => [stripR, stripG, stripV].forEach(jump));
   });
   if (restored) {
     // an old link pointed lower on the page; the tool is at the top now — land there, no smooth scroll

@@ -121,11 +121,12 @@
   <link rel="stylesheet" href="nav.css" />
   <!-- hero.css for the shared tokens only (Inter, --hx-ink/--hx-paper/--hx-gutter, .hx-label) -->
   <link rel="stylesheet" href="hero.css" />
+  <link rel="stylesheet" href="ppf.css" />
   <link rel="stylesheet" href="pflege.css" />
   <link rel="stylesheet" href="solid.css" />
   <link rel="stylesheet" href="design.css" />
 </head>
-<body class="elite-design pp-page">
+<body class="elite-design pf-page pp-page">
 
   <nav id="site-nav" class="fixed top-0 left-0 z-50 transition-all duration-500 w-full px-[clamp(20px,3.4vw,64px)] py-2 flex items-center gap-5 lg:gap-7 xl:gap-10 bg-obsidian/30 backdrop-blur-md border-b border-ivory/10">
     <a href="/" class="flex items-center shrink-0 cursor-pointer" data-nav-home aria-label="Elité — Startseite">
@@ -193,69 +194,109 @@
   </div>
 
   <main class="pp">
-    <!-- S1 · the planner, first thing under the nav (paper). Nothing sits above it. -->
-    <section class="pp-tool" id="planer" aria-labelledby="pp-h1">
-      <div class="pp-tool-grid">
-        <div class="pp-head">
-          <h1 id="pp-h1" class="pp-h1">Ihr Pflegeplan.</h1>
-          <p class="pp-from">ab 80 € je Termin</p>
-          <!-- his brief: „Ganz wichtig, gut sichtbar oben auf die Seite" — open, never behind a button -->
-          <div class="pp-start"><p class="pp-start-h">Der Start: einmal komplett sauber.</p><p>Vor dem ersten Pflegetermin reinigen wir das Auto einmal gründlich, in der gewählten Leistung (innen, außen oder beides), nach Preisliste. Erst auf dieser sauberen Grundlage funktioniert die regelmäßige Pflege.  <span class="pp-rest" id="pp-lead-rest"><br />Ihr Auto ist frisch aufbereitet. Mit regelmäßiger Pflege bleibt es so, und jeder Termin geht schneller und kostet weniger, als wenn wir wieder bei null anfangen. Sie wählen Leistung und Rhythmus, wir melden uns vor jedem Termin. </span><button class="pp-mb" type="button" aria-expanded="false" aria-controls="pp-lead-rest">Mehr anzeigen</button></p></div>
+    <!-- S1 · the planner: the frame of /lackschutzfolie (.pf-* from ppf.css), the car and the year on the left -->
+    <section class="pf pf-tool pp-tool" id="planer" aria-labelledby="pp-h1">
+      <div class="pf-grid">
+        <!-- the stage: a picture first, then the car in 3D on top of it (pflege.js). Without WebGL the picture stays. -->
+        <div class="pf-stagew" data-stagew>
+          <div class="pf-stage" data-stage tabindex="0" role="group" aria-label="Beispielauto zwischen zwei Terminen. Mit den Pfeiltasten drehen.">
+            <img class="pf-still" data-still src="assets/3d/pflege-aussen.webp" srcset="assets/3d/pflege-aussen-800.webp 800w, assets/3d/pflege-aussen.webp 1440w" sizes="(min-width: 1100px) 70vw, 100vw" width="1440" height="1060" alt="Weißes Beispielauto bei der Handwäsche: vorne sauber, in der Mitte Schaum, hinten noch schmutzig" fetchpriority="high" decoding="async" />
+          </div>
+          <p class="pf-say pp-say"><span data-say aria-live="polite">Innen + Außen</span> <small>Vereinfachte Darstellung</small></p>
+          <div class="pp-top" data-ctl hidden>
+            <button class="pp-tb" type="button" data-ohne aria-pressed="false">Ohne Pflege</button>
+            <button class="pf-full" type="button" data-full hidden aria-label="Vollbild"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" /></svg></button>
+          </div>
+          <div class="pp-dock">
+            <button class="pp-play" type="button" data-play data-ctl hidden aria-label="Ein Jahr abspielen"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="pp-i-play" d="M6 3.5v13l11-6.5z" /><path class="pp-i-stop" d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z" /></svg></button>
+            <div class="pp-year">
+              <p class="pp-year-t"><span data-out="count">12 Termine im Jahr</span><span data-out="tag" hidden>1× im Jahr Politur gratis</span></p>
+              <p class="sr-only" data-out="year-sr">Grundreinigung, danach 12 Termine im Jahr.</p>
+              <div class="pp-line">
+                <span class="pp-fill" data-fill aria-hidden="true"></span>
+                <ol class="pp-dots" data-out="dots" aria-hidden="true"><li class="pp-dot pp-dot--grund"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li></ol>
+                <input class="pp-range" type="range" min="0" max="1200" step="5" value="0" data-range data-ctl hidden aria-label="Monat im Jahr" aria-valuetext="Grundreinigung" />
+              </div>
+            </div>
+            <div class="pp-seite" data-seite data-ctl hidden>
+            <div class="hk-tabs pf-tabs pp-tabs--v" role="radiogroup" aria-label="Ansicht" data-tabs="v">
+              <span class="hk-ind" aria-hidden="true"></span>
+              <button class="hk-tab is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-v="aussen">Außen</button>
+              <button class="hk-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-v="innen">Innen</button>
+            </div>
+            </div>
+          </div>
         </div>
-
-        <fieldset class="pp-picks">
-          <legend class="pp-step"><b>Leistung.</b> Was sollen wir pflegen?</legend>
-          <div class="pp-row">
-          <label class="pp-pick pp-pick--1">
-            <input class="sr-only" type="radio" name="pp-l" value="innenreinigung" />
-            <span class="pp-pick-img"><img src="assets/img/arbeit/n-innen-hell-1400.webp" srcset="assets/img/arbeit/n-innen-hell-800.webp 800w, assets/img/arbeit/n-innen-hell-1400.webp 1400w" sizes="(min-width: 1100px) 15vw, (min-width: 900px) 22vw, (min-width: 700px) 46vw, 46vw" width="1400" height="1867" alt="Heller Innenraum mit Ledersitzen nach der Reinigung" loading="eager" decoding="async" /></span>
-            <span class="pp-cap">
-
-              <span class="pp-cap-name">Innenreinigung</span>
-              <span class="pp-cap-p" data-tile="innenreinigung">85 € je Termin</span>
-            </span>
-          </label>
-          <label class="pp-pick pp-pick--2">
-            <input class="sr-only" type="radio" name="pp-l" value="handwaesche" />
-            <span class="pp-pick-img"><img src="assets/img/arbeit/n-handwaesche-1400.webp" srcset="assets/img/arbeit/n-handwaesche-800.webp 800w, assets/img/arbeit/n-handwaesche-1400.webp 1400w" sizes="(min-width: 1100px) 15vw, (min-width: 900px) 22vw, (min-width: 700px) 46vw, 46vw" width="1400" height="1750" alt="Handwäsche mit Waschhandschuh an der Flanke" loading="eager" decoding="async" /></span>
-            <span class="pp-cap">
-
-              <span class="pp-cap-name">Handwäsche</span>
-              <span class="pp-cap-p" data-tile="handwaesche">85 € je Termin</span>
-            </span>
-          </label>
-          <label class="pp-pick pp-pick--3">
-            <input class="sr-only" type="radio" name="pp-l" value="innen-aussen" checked />
-            <span class="pp-pick-img"><img src="assets/img/arbeit/n-schaum-auto-1400.webp" srcset="assets/img/arbeit/n-schaum-auto-800.webp 800w, assets/img/arbeit/n-schaum-auto-1400.webp 1400w" sizes="(min-width: 1100px) 15vw, (min-width: 900px) 22vw, (min-width: 700px) 46vw, 46vw" width="1400" height="1296" alt="Auto im Schaum, von Hand gewaschen" loading="eager" decoding="async" fetchpriority="high" /></span>
-            <span class="pp-cap">
-
-              <span class="pp-rec">Am beliebtesten</span>
-              <span class="pp-cap-name">Innen + Außen</span>
-              <span class="pp-cap-p" data-tile="innen-aussen">245 € je Termin</span>
-            </span>
-          </label>
-          <label class="pp-pick pp-pick--4">
-            <input class="sr-only" type="radio" name="pp-l" value="rundum-sorglos" />
-            <span class="pp-pick-img"><img src="assets/img/arbeit/n-hof-blau-1400.webp" srcset="assets/img/arbeit/n-hof-blau-800.webp 800w, assets/img/arbeit/n-hof-blau-1400.webp 1400w" sizes="(min-width: 1100px) 15vw, (min-width: 900px) 22vw, (min-width: 700px) 46vw, 46vw" width="1400" height="1867" alt="Blauer Kompaktwagen frisch gepflegt vor der Halle" loading="eager" decoding="async" /></span>
-            <span class="pp-cap">
-
-              <span class="pp-cap-name">Rundum-sorglos</span>
-              <span class="pp-cap-p" data-tile="rundum-sorglos">295 € pro Monat</span>
-            </span>
-          </label>
+        <div class="pf-panel">
+          <header class="pf-head">
+            <h1 id="pp-h1" class="pf-h1">Ihr Pflegeplan.</h1>
+            <p class="pf-lead pp-from">ab 80 € je Termin</p>
+            <!-- his brief: „Ganz wichtig, gut sichtbar oben auf die Seite" — open, never behind a button -->
+            <div class="pp-start"><p class="pp-start-h">Der Start: einmal komplett sauber.</p><p>Vor dem ersten Pflegetermin reinigen wir das Auto einmal gründlich, in der gewählten Leistung (innen, außen oder beides), nach Preisliste. Erst auf dieser sauberen Grundlage funktioniert die regelmäßige Pflege.</p>
+              <details class="pf-more"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Ihr Auto ist frisch aufbereitet. Mit regelmäßiger Pflege bleibt es so, und jeder Termin geht schneller und kostet weniger, als wenn wir wieder bei null anfangen. Sie wählen Leistung und Rhythmus, wir melden uns vor jedem Termin.</p></div></details>
+            </div>
+          </header>
+          <div class="pf-block">
+            <p class="pf-lab" id="pp-g-l">Fahrzeug</p>
+            <div class="hk-tabs pf-tabs pp-tabs--g" role="radiogroup" aria-labelledby="pp-g-l" data-k="g">
+              <span class="hk-ind" aria-hidden="true"></span>
+              <button class="hk-tab pp-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-k="g" data-v="kleinwagen"><svg class="pp-car" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M9 21V14.5L15 12.6 22.5 6.2Q24 5 26 5H40Q42 5 43.4 6.4L49 12.4 54 13.6Q56 14 56 16V21Z"/><circle cx="18" cy="21" r="4.6"/><circle cx="47" cy="21" r="4.6"/></svg><span class="pp-opt-n">Kleinwagen</span></button>
+              <button class="hk-tab pp-opt is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-k="g" data-v="mittelklasse"><svg class="pp-car" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M3 21V15.5Q3 13.6 5 13.2L17 11.4 25 6.4Q26.4 5.5 28 5.5H40Q41.8 5.5 43.4 6.5L51 11.2 58.6 12.4Q61 12.9 61 15.4V21Z"/><circle cx="14" cy="21" r="4.6"/><circle cx="50" cy="21" r="4.6"/></svg><span class="pp-opt-n">Mittelklasse</span></button>
+              <button class="hk-tab pp-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-k="g" data-v="suv"><svg class="pp-car" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M5 21V12.4Q5 10.6 7 10.2L17 8.8 23.5 3.4Q24.8 2.4 26.6 2.4H53Q55 2.4 55.6 4.2L58.6 10.6Q59 11.4 59 12.4V21Z"/><circle cx="15" cy="21" r="4.6"/><circle cx="49" cy="21" r="4.6"/></svg><span class="pp-opt-n">SUV</span></button>
+            </div>
+            <p class="pf-card-s pp-van">Van, Transporter, Wohnmobil: auf Anfrage.</p>
           </div>
-        </fieldset>
-
-        <aside class="pp-card" aria-label="Ihr Pflegeplan">
-          <p class="pp-card-sum"><span class="pp-card-n" data-out="name">Innen + Außen</span></p>
-          <div class="pp-descs">
-          <ul class="pp-desc" data-desc="innenreinigung" hidden><li>Innenraum und Matten gesaugt</li><li>Armaturen und Konsole gereinigt</li><li>Scheiben innen streifenfrei</li></ul>
-          <ul class="pp-desc" data-desc="handwaesche" hidden><li>Kratzfreie Handwäsche</li><li>Felgen, Reifen, Radkästen, Türfalze</li><li>Von Hand getrocknet</li></ul>
-          <ul class="pp-desc" data-desc="innen-aussen"><li>Innenreinigung komplett</li><li>Handwäsche komplett</li><li>Ihr Auto bleibt wie nach der Aufbereitung</li></ul>
-          <ul class="pp-desc" data-desc="rundum-sorglos" hidden><li>Jeden Monat Innen + Außen</li><li>Wir planen, Sie fahren nur vorbei</li><li>1× im Jahr Politur gratis</li></ul>
-          </div>
-          <div class="pp-ctl">
-            <p class="pp-ctl-l" id="pp-r-l"><b>Rhythmus.</b> Wie oft?</p>
+          <fieldset class="pf-block pf-picker">
+            <legend class="pf-lab">Leistung</legend>
+            <div class="pf-picks">
+              <div class="pf-pick pp-pick">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pp-l" value="innenreinigung" />
+                  <img class="pp-pic pp-pic--1" src="assets/img/arbeit/n-innen-hell-800.webp" width="1400" height="1867" alt="Heller Innenraum mit Ledersitzen nach der Reinigung" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-n">Innenreinigung</span></span>
+                  <span class="pp-cap-p"><b data-tile="innenreinigung">85 €</b><span data-tile-u="innenreinigung">je Termin</span></span>
+                </label>
+                <div class="pf-open" data-desc="innenreinigung" hidden>
+                  <ul class="pf-pts"><li><span class="pf-pt">Innenraum und Matten gesaugt</span></li><li><span class="pf-pt">Armaturen und Konsole gereinigt</span></li><li><span class="pf-pt">Scheiben innen streifenfrei</span></li></ul>
+                </div>
+              </div>
+              <div class="pf-pick pp-pick">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pp-l" value="handwaesche" />
+                  <img class="pp-pic pp-pic--2" src="assets/img/arbeit/n-handwaesche-800.webp" width="1400" height="1750" alt="Handwäsche mit Waschhandschuh an der Flanke" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-n">Handwäsche</span></span>
+                  <span class="pp-cap-p"><b data-tile="handwaesche">85 €</b><span data-tile-u="handwaesche">je Termin</span></span>
+                </label>
+                <div class="pf-open" data-desc="handwaesche" hidden>
+                  <ul class="pf-pts"><li><span class="pf-pt">Kratzfreie Handwäsche</span></li><li><span class="pf-pt">Felgen, Reifen, Radkästen, Türfalze</span></li><li><span class="pf-pt">Von Hand getrocknet</span></li></ul>
+                </div>
+              </div>
+              <div class="pf-pick pp-pick">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pp-l" value="innen-aussen" checked />
+                  <img class="pp-pic pp-pic--3" src="assets/img/arbeit/n-schaum-auto-800.webp" width="1400" height="1296" alt="Auto im Schaum, von Hand gewaschen" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-r">Am beliebtesten</span><span class="pf-cap-n">Innen + Außen</span></span>
+                  <span class="pp-cap-p"><b data-tile="innen-aussen">245 €</b><span data-tile-u="innen-aussen">je Termin</span></span>
+                </label>
+                <div class="pf-open" data-desc="innen-aussen">
+                  <ul class="pf-pts"><li><span class="pf-pt">Innenreinigung komplett</span></li><li><span class="pf-pt">Handwäsche komplett</span></li><li><span class="pf-pt">Ihr Auto bleibt wie nach der Aufbereitung</span></li></ul>
+                </div>
+              </div>
+              <div class="pf-pick pp-pick">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pp-l" value="rundum-sorglos" />
+                  <img class="pp-pic pp-pic--4" src="assets/img/arbeit/n-hof-blau-800.webp" width="1400" height="1867" alt="Blauer Kompaktwagen frisch gepflegt vor der Halle" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-n">Rundum-sorglos</span></span>
+                  <span class="pp-cap-p"><b data-tile="rundum-sorglos">295 €</b><span data-tile-u="rundum-sorglos">pro Monat</span></span>
+                </label>
+                <div class="pf-open" data-desc="rundum-sorglos" hidden>
+                  <ul class="pf-pts"><li><span class="pf-pt">Jeden Monat Innen + Außen</span></li><li><span class="pf-pt">Wir planen, Sie fahren nur vorbei</span></li><li><span class="pf-pt">1× im Jahr Politur gratis</span></li></ul>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <div class="pf-block">
+            <p class="pf-lab" id="pp-r-l">Rhythmus</p>
             <div class="hk-tabs pp-tabs pp-tabs--r" role="radiogroup" aria-labelledby="pp-r-l" data-k="r">
               <span class="hk-ind" aria-hidden="true"></span>
               <button class="hk-tab pp-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-k="r" data-v="alle-2-wochen"><span class="pp-opt-n">alle 2 Wochen</span><span class="pp-opt-p">225 €</span></button>
@@ -263,47 +304,26 @@
               <button class="hk-tab pp-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-k="r" data-v="alle-2-monate"><span class="pp-opt-n">alle 2 Monate</span><span class="pp-opt-p">270 €</span></button>
             </div>
           </div>
-          <div class="pp-ctl">
-            <p class="pp-ctl-l" id="pp-g-l"><b>Fahrzeug.</b> Welche Größe?</p>
-            <div class="hk-tabs pp-tabs pp-tabs--g" role="radiogroup" aria-labelledby="pp-g-l" data-k="g">
-              <span class="hk-ind" aria-hidden="true"></span>
-              <button class="hk-tab pp-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-k="g" data-v="kleinwagen"><svg class="pp-car" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M9 21V14.5L15 12.6 22.5 6.2Q24 5 26 5H40Q42 5 43.4 6.4L49 12.4 54 13.6Q56 14 56 16V21Z"/><circle cx="18" cy="21" r="4.6"/><circle cx="47" cy="21" r="4.6"/></svg><span class="pp-opt-n">Kleinwagen</span></button>
-              <button class="hk-tab pp-opt is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-k="g" data-v="mittelklasse"><svg class="pp-car" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M3 21V15.5Q3 13.6 5 13.2L17 11.4 25 6.4Q26.4 5.5 28 5.5H40Q41.8 5.5 43.4 6.5L51 11.2 58.6 12.4Q61 12.9 61 15.4V21Z"/><circle cx="14" cy="21" r="4.6"/><circle cx="50" cy="21" r="4.6"/></svg><span class="pp-opt-n">Mittelklasse</span></button>
-              <button class="hk-tab pp-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-k="g" data-v="suv"><svg class="pp-car" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M5 21V12.4Q5 10.6 7 10.2L17 8.8 23.5 3.4Q24.8 2.4 26.6 2.4H53Q55 2.4 55.6 4.2L58.6 10.6Q59 11.4 59 12.4V21Z"/><circle cx="15" cy="21" r="4.6"/><circle cx="49" cy="21" r="4.6"/></svg><span class="pp-opt-n">SUV</span></button>
-            </div>
-          </div>
-          <p class="pp-total" aria-live="polite" aria-atomic="true"><span class="pp-num" data-out="price">245 €</span> <span class="pp-unit" data-out="unit-l">je Termin</span><span class="pp-was" data-out="was" hidden></span></p>
-          <p class="pp-small">Inkl. 20 % USt.<span class="pp-rest" id="pp-card-rest"><br />Mobil zuzüglich Anfahrt 70 € je Termin<a class="pp-fnm" href="#pp-fn-4" id="pp-fnr-mobil" aria-label="Fußnote 4"><sup>4</sup></a></span> <button class="pp-mb" type="button" aria-expanded="false" aria-controls="pp-card-rest">Mehr anzeigen</button><br />Van, Transporter, Wohnmobil: auf Anfrage.</p>
-          <a class="hk-cta pp-go" data-out="wa" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Pflegeplan.%20Innen%20%2B%20Au%C3%9Fen%2C%20jeden%20Monat%2C%20Mittelklasse." target="_blank" rel="noreferrer">Pflegeplan anfragen</a>
-          <a class="pp-more" href="/buchen">Besichtigung vereinbaren<span class="pp-chev" aria-hidden="true">›</span></a>
-        </aside>
-
-        <!-- the year as the homepage's route line (#mobil), flattened to one year; dots rebuilt on input, hard cut -->
-        <div class="pp-year">
-          <div class="pp-year-top">
-            <p class="pp-year-c"><span data-out="count">12 Termine im Jahr</span><span class="pp-year-tag" data-out="tag" hidden>1× im Jahr Politur gratis</span></p>
-          </div>
-          <p class="sr-only" data-out="year-sr">Grundreinigung, danach 12 Termine im Jahr.</p>
-          <div class="pp-track" aria-hidden="true">
-            <p class="pp-year-g">Grundreinigung <span class="pp-year-n">nach Preisliste</span></p>
-            <span class="pp-track-line"></span>
-            <span class="pp-dot pp-dot--grund"></span>
-            <ol class="pp-dots" data-out="dots"><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li><li class="pp-dot"></li></ol>
-            <div class="pp-year-m"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+          <div class="pf-block pf-sum">
+            <p class="pf-lab">Ihre Auswahl</p>
+            <dl class="pf-rows">
+              <div class="pf-row" data-row="gr"><dt>Grundreinigung</dt><dd>nach Preisliste</dd></div>
+              <div class="pf-row" data-row="pl"><dt><span data-out="name">Innen + Außen</span></dt><dd><span data-out="price">245 €</span> <span class="pp-row-u" data-out="unit-l">je Termin</span></dd></div>
+              <div class="pf-row" data-row="po" data-politur hidden><dt>Politur</dt><dd>1× im Jahr gratis</dd></div>
+            </dl>
+            <p class="pf-card-s">Mobil zuzüglich Anfahrt 70 € je Termin<a class="pp-fnm" href="#pp-fn-4" id="pp-fnr-mobil" aria-label="Fußnote 4"><sup>4</sup></a></p>
+            <a class="pf-tl" href="/buchen" data-visit>Besichtigung vereinbaren<span class="pf-chev" aria-hidden="true">›</span></a>
           </div>
         </div>
       </div>
-
-      <!-- phones (< 700 px): the card's summary, fixed to the bottom; pflege.js shows it (150 ms fade) only while the
-           planner is on screen and the card itself is not — never two totals at once, never parked mid-page -->
-      <div class="pp-bar" aria-hidden="true">
-        <div class="pp-bar-t">
-          <p class="pp-bar-l" data-out="sum">Innen + Außen · Mittelklasse</p>
-          <p class="pp-bar-p"><b data-out="price">245 €</b> <span data-out="unit-l">je Termin</span></p>
-        </div>
-        <a class="hk-cta pp-go" data-out="wa" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Pflegeplan.%20Innen%20%2B%20Au%C3%9Fen%2C%20jeden%20Monat%2C%20Mittelklasse." target="_blank" rel="noreferrer" tabindex="-1">Anfragen</a>
+      <!-- the price bar: position: sticky, no JS -->
+      <div class="pf-bar" data-bar>
+        <div class="pf-bar-n"><p class="pf-bar-l" data-out="name">Innen + Außen</p><p class="pf-bar-s" data-out="sum">jeden Monat · Mittelklasse</p></div>
+        <div class="pf-bar-t"><p class="pf-bar-p" aria-live="polite" aria-atomic="true"><span class="pp-was" data-out="was" hidden></span> <span class="pp-num" data-out="price">245 €</span></p><p class="pf-bar-s"><span data-out="unit-l">je Termin</span>, inkl. 20 % USt.</p></div>
+        <a class="pf-bar-v" href="/buchen">Besichtigung vereinbaren</a>
+        <a class="hk-cta pf-go pf-bar-b" data-out="wa" href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Pflegeplan.%20Innen%20%2B%20Au%C3%9Fen%2C%20jeden%20Monat%2C%20Mittelklasse." target="_blank" rel="noreferrer"><span class="pf-w-l">Pflegeplan anfragen</span><span class="pf-w-s" aria-hidden="true">Anfragen</span></a>
       </div>
-      <script type="application/json" id="pp-data">{"plan":[{"name":"Innenreinigung","slug":"innenreinigung","text":"Innenraum und Matten gesaugt, Armaturen und Konsole gereinigt, Scheiben innen streifenfrei","rundum":false,"rows":[{"label":"alle 2 Wochen","slug":"alle-2-wochen","prices":[80,80,115],"times":26,"unit":"je Termin","count":"26 Termine im Jahr"},{"label":"jeden Monat","slug":"jeden-monat","prices":[85,85,125],"times":12,"unit":"je Termin","count":"12 Termine im Jahr","tag":"Grundpreis"},{"label":"alle 2 Monate","slug":"alle-2-monate","prices":[95,95,140],"times":6,"unit":"je Termin","count":"6 Termine im Jahr"}]},{"name":"Handwäsche","slug":"handwaesche","text":"Kratzfreie Handwäsche, Felgen, Reifen, Radkästen, Türfalze, von Hand getrocknet","rundum":false,"rows":[{"label":"alle 2 Wochen","slug":"alle-2-wochen","prices":[80,80,115],"times":26,"unit":"je Termin","count":"26 Termine im Jahr"},{"label":"jeden Monat","slug":"jeden-monat","prices":[85,85,125],"times":12,"unit":"je Termin","count":"12 Termine im Jahr","tag":"Grundpreis"},{"label":"alle 2 Monate","slug":"alle-2-monate","prices":[95,95,140],"times":6,"unit":"je Termin","count":"6 Termine im Jahr"}]},{"name":"Innen + Außen","slug":"innen-aussen","text":"Beides komplett","rundum":false,"rows":[{"label":"alle 2 Wochen","slug":"alle-2-wochen","prices":[185,225,225],"times":26,"unit":"je Termin","count":"26 Termine im Jahr"},{"label":"jeden Monat","slug":"jeden-monat","prices":[205,245,250],"times":12,"unit":"je Termin","count":"12 Termine im Jahr","tag":"Grundpreis"},{"label":"alle 2 Monate","slug":"alle-2-monate","prices":[230,270,275],"times":6,"unit":"je Termin","count":"6 Termine im Jahr"}]},{"name":"Rundum-sorglos","slug":"rundum-sorglos","text":"Jeden Monat Innen + Außen, wir planen, Sie fahren nur vorbei, 1× im Jahr Politur gratis","rundum":true,"rows":[{"label":"pro Monat (12 Termine + Politur)","slug":"pro-monat-12-termine-politur","prices":[240,295,300],"times":12,"unit":"pro Monat","count":"12 Termine + Politur"},{"label":"Jahreszahler · 1 Monat geschenkt","slug":"jahreszahler-1-monat-geschenkt","prices":[2640,3245,3300],"times":12,"unit":"Bei Jahreszahlung","count":"12 Termine + Politur","was":[2880,3540,3600]}]}],"sizes":[{"name":"Kleinwagen","slug":"kleinwagen"},{"name":"Mittelklasse","slug":"mittelklasse"},{"name":"SUV","slug":"suv"}],"def":{"l":2,"r":1,"g":1},"wa":"436642546078","waText":"Hallo, ich interessiere mich für den Pflegeplan.","grund":"Grundreinigung","politur":"1× im Jahr Politur gratis"}</script>
+      <script type="application/json" id="pp-data">{"plan":[{"name":"Innenreinigung","slug":"innenreinigung","rundum":false,"innen":true,"aussen":false,"rows":[{"label":"alle 2 Wochen","slug":"alle-2-wochen","prices":[80,80,115],"times":26,"unit":"je Termin","count":"26 Termine im Jahr"},{"label":"jeden Monat","slug":"jeden-monat","prices":[85,85,125],"times":12,"unit":"je Termin","count":"12 Termine im Jahr","tag":"Grundpreis"},{"label":"alle 2 Monate","slug":"alle-2-monate","prices":[95,95,140],"times":6,"unit":"je Termin","count":"6 Termine im Jahr"}]},{"name":"Handwäsche","slug":"handwaesche","rundum":false,"innen":false,"aussen":true,"rows":[{"label":"alle 2 Wochen","slug":"alle-2-wochen","prices":[80,80,115],"times":26,"unit":"je Termin","count":"26 Termine im Jahr"},{"label":"jeden Monat","slug":"jeden-monat","prices":[85,85,125],"times":12,"unit":"je Termin","count":"12 Termine im Jahr","tag":"Grundpreis"},{"label":"alle 2 Monate","slug":"alle-2-monate","prices":[95,95,140],"times":6,"unit":"je Termin","count":"6 Termine im Jahr"}]},{"name":"Innen + Außen","slug":"innen-aussen","rundum":false,"innen":true,"aussen":true,"rows":[{"label":"alle 2 Wochen","slug":"alle-2-wochen","prices":[185,225,225],"times":26,"unit":"je Termin","count":"26 Termine im Jahr"},{"label":"jeden Monat","slug":"jeden-monat","prices":[205,245,250],"times":12,"unit":"je Termin","count":"12 Termine im Jahr","tag":"Grundpreis"},{"label":"alle 2 Monate","slug":"alle-2-monate","prices":[230,270,275],"times":6,"unit":"je Termin","count":"6 Termine im Jahr"}]},{"name":"Rundum-sorglos","slug":"rundum-sorglos","rundum":true,"innen":true,"aussen":true,"rows":[{"label":"pro Monat (12 Termine + Politur)","slug":"pro-monat-12-termine-politur","prices":[240,295,300],"times":12,"unit":"pro Monat","count":"12 Termine + Politur"},{"label":"Jahreszahler · 1 Monat geschenkt","slug":"jahreszahler-1-monat-geschenkt","prices":[2640,3245,3300],"times":12,"unit":"Bei Jahreszahlung","count":"12 Termine + Politur","was":[2880,3540,3600]}]}],"sizes":[{"name":"Kleinwagen","slug":"kleinwagen"},{"name":"Mittelklasse","slug":"mittelklasse"},{"name":"SUV","slug":"suv"}],"def":{"l":2,"r":1,"g":1},"wa":"436642546078","waText":"Hallo, ich interessiere mich für den Pflegeplan.","grund":"Grundreinigung","politur":"1× im Jahr Politur gratis"}</script>
     </section>
 
     <!-- S2 · full bleed: by hand (the first of the two take-overs) -->
@@ -400,6 +420,7 @@
       </table></div>
       <details class="pp-fine" id="pp-fine"><summary>Kleingedrucktes<svg class="pp-qa-chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary>
       <ol class="pp-fn"><li id="pp-fn-1">Der Pflegeplan startet immer mit einer Grundreinigung der gewählten Leistung bei uns (nach Preisliste; entfällt, wenn wir das Auto in den letzten 4 Wochen aufbereitet haben).</li><li id="pp-fn-2">Liegt der letzte Termin länger als 3 Monate zurück, starten wir mit einer Grundreinigung.</li><li id="pp-fn-3">Rundum-sorglos: Laufzeit 12 Monate, danach monatlich kündbar; bei Jahreszahlung keine Rückerstattung einzelner Monate. <a class="pp-fnb" href="#pp-fnr-tab" aria-label="zurück zur Tabelle">↑</a></li><li id="pp-fn-4">In unseren Hallen in Nüziders oder Feldkirch; mobil zuzüglich Anfahrt 70 € je Termin. <a class="pp-fnb" href="#pp-fnr-mobil" aria-label="zurück zum Planer">↑</a></li><li id="pp-fn-5">Tierhaare und starke Verschmutzung nach Absprache.</li></ol>
+        <p class="pf-credit">3D-Auto: Beispielfahrzeug nach <a class="pf-cr" href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noreferrer">„Car Concept“</a> von Eric Chadwick, Darmstadt Graphics Group GmbH, <a class="pf-cr" href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noreferrer">CC BY 4.0</a>, von uns verändert.</p>
       </details>
       <a class="pp-more" href="assets/pdf/elite-pflegeplan.pdf" target="_blank" rel="noreferrer">Pflegeplan als PDF<span class="pp-chev" aria-hidden="true">›</span></a>
 
