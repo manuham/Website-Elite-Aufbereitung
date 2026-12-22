@@ -1,433 +1,471 @@
-/* /pflegeplan — TOOL variant (BUILD-SPEC-TOOL.md §3). Markup and every price come from _build/angebote-2027.mjs
-   (the #pp-data block holds his table, already read). This file reacts to input: the four services, Rhythmus and Fahrzeug
-   (radiogroups, arrow keys), prices, WhatsApp links, the URL state, the size switch above the price table, and the stage:
-   the 3D car that gets dirty between two appointments and is washed at each one. CSP: no inline styles, no innerHTML. */
+/* /pflegeplan — the wall calendar (2026-12-22). Markup and every price come from _build/angebote-2027.mjs (#pp-data).
+   This file owns the calendar: real days from today on, Sundays and Austrian holidays closed, a tap on a day sets the
+   start, the later visits follow the rhythm, the sheets flip like paper (tap, swipe, arrow keys). Then the year poster,
+   the prices per vehicle size, the films, the small print. CSP: no inline markup styles, no innerHTML. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const dataEl = $('#pp-data');
   if (!dataEl) return;
-  const { plan, sizes, def, wa, waText, grund } = JSON.parse(dataEl.textContent);
-  const s = { l: def.l, r: def.r, g: def.g };
+  const D = JSON.parse(dataEl.textContent);
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const eur = (n) => `${n.toLocaleString('de-DE')} €`;
-  const lower = (t) => t[0].toLowerCase() + t.slice(1);
-  const out = (k) => (k.startsWith('tile-') ? $$(`[data-tile="${k.slice(5)}"]`) : $$(`[data-out="${k}"]`));
-  const setText = (k, t) => out(k).forEach((el) => { if (el.textContent !== t) el.textContent = t; });
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 
-  const stripR = $('.hk-tabs[data-k="r"]');
-  const stripG = $('.hk-tabs[data-k="g"]');
-
-  /* ---------------------------------------------------------------- the tab marker */
-  function place(strip) {
-    const on = $('.hk-tab.is-on', strip);
-    const ind = $('.hk-ind', strip);
-    if (!on || !ind) return;
-    ind.style.width = `${on.offsetWidth}px`;
-    ind.style.transform = `translateX(${on.offsetLeft}px)`;
+  /* ---------------------------------------------------------------- days */
+  const MON = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const day = (y, m, d) => new Date(y, m, d);
+  const plus = (x, n) => day(x.getFullYear(), x.getMonth(), x.getDate() + n);
+  const key = (x) => x.getFullYear() * 10000 + x.getMonth() * 100 + x.getDate();
+  const len = (y, m) => day(y, m + 1, 0).getDate();
+  const feast = {};
+  function holidays(y) {                          // Austria's public holidays
+    if (feast[y]) return feast[y];
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const n = h + l - 7 * m + 114;
+    const easter = day(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+    const fix = [[0, 1], [0, 6], [4, 1], [7, 15], [9, 26], [10, 1], [11, 8], [11, 25], [11, 26]].map(([mm, dd]) => key(day(y, mm, dd)));
+    return (feast[y] = new Set([...fix, ...[1, 39, 50, 60].map((q) => key(plus(easter, q)))]));
   }
-  /** jump without a transition (first paint, option set rebuilt, resize) */
-  function jump(strip) {
-    strip.classList.remove('is-live');
-    place(strip);
-    void strip.offsetWidth;                       // commit the jump before the transition comes back
-    strip.classList.add('is-live');
-  }
+  const closed = (x) => x.getDay() === 0 || holidays(x.getFullYear()).has(key(x));
+  const open = (x) => { while (closed(x)) x = plus(x, 1); return x; };
+  const long = (x, year) => `${WD[x.getDay()]}, ${x.getDate()}. ${MON[x.getMonth()]}${year ? ` ${x.getFullYear()}` : ''}`;
 
-  function selectTab(strip, btn) {
-    $$('.hk-tab', strip).forEach((b) => {
-      const on = b === btn;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-checked', String(on));
-      b.tabIndex = on ? 0 : -1;
-    });
-    place(strip);
-  }
+  const later = (a, b) => (a > b ? a : b);
+  const now = new Date();
+  const today = day(now.getFullYear(), now.getMonth(), now.getDate());
+  const MIN = later(plus(today, 1), day(2027, 0, 7));                         // the 2027 plan: first open day of the new year
+  let first = later(plus(today, 7), day(D.first.y, D.first.m, D.first.d));
+  while (first.getDay() !== 2 || closed(first)) first = plus(first, 1);       // the example starts on a Tuesday
+  const BASE = { y: first.getFullYear(), m: first.getMonth() };
+  const PAGES = 15;
+  const monthAt = (i) => { const x = day(BASE.y, BASE.m + i, 1); return { y: x.getFullYear(), m: x.getMonth() }; };
+  const indexOf = (x) => (x.getFullYear() - BASE.y) * 12 + x.getMonth() - BASE.m;
 
-  let shown = '';
-  /* the rhythm options belong to the service: rebuilt (hard cut) when the service changes */
-  function buildRhythm() {
-    const p = plan[s.l];
-    const have = $$('.hk-tab', stripR).map((b) => b.dataset.v).join('|');
-    const want = p.rows.map((r) => r.slug).join('|');
-    if (have !== want) {
-      $$('.hk-tab', stripR).forEach((b) => b.remove());
-      p.rows.forEach((r) => {
-        const b = document.createElement('button');
-        b.className = 'hk-tab';
-        b.type = 'button';
-        b.setAttribute('role', 'radio');
-        b.dataset.k = 'r';
-        b.dataset.v = r.slug;
-        const n = document.createElement('span');
-        n.className = 'pp-opt-n';
-        n.textContent = r.label;
-        if (r.tag) { const t = document.createElement('small'); t.textContent = r.tag; n.append(' ', t); }
-        const pr = document.createElement('span');
-        pr.className = 'pp-opt-p';
-        b.append(n, pr);
-        stripR.appendChild(b);
-      });
-      selectTab(stripR, $$('.hk-tab', stripR)[s.r]);
-      jump(stripR);
-      return;
-    }
-    selectTab(stripR, $$('.hk-tab', stripR)[s.r]);
-  }
+  const s = { start: first, r: D.def.r, g: D.def.g, i: 0, picked: false, asked: false };
 
-  /* the row a service shows for a rhythm: keep it, else the page default (jeden Monat), else its first row */
-  function rowFor(q, slug) {
-    const k = q.rows.findIndex((r) => r.slug === slug);
-    const d = q.rows.findIndex((r) => r.slug === plan[def.l].rows[def.r].slug);
-    return q.rows[k >= 0 ? k : Math.max(d, 0)];
-  }
-  /** the total changes with a 150 ms fade (CSS), never a counter */
-  function fade(els) {
-    els.forEach((el) => { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); });
-  }
-
-  /* ---------------------------------------------------------------- render: text swaps only */
-  function render() {
-    const p = plan[s.l];
-    const row = p.rows[s.r];
-    const g = sizes[s.g];
-    const n = row.prices[s.g];
-
-    $$('input[name="pp-l"]').forEach((el) => { el.checked = el.value === p.slug; });
-    buildRhythm();
-    selectTab(stripG, $$('.hk-tab', stripG)[s.g]);
-    // the price table on phones shows the planner's size only (all three stay in the DOM)
-    $$('.pp-table').forEach((t) => t.setAttribute('data-g', String(s.g)));
-    $$('.pp-tsz-b').forEach((b) => {
-      const on = Number(b.dataset.g) === s.g;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-checked', String(on));
-      b.tabIndex = on ? 0 : -1;
-    });
-
-    // the chosen service's text (all four are in the DOM, the others [hidden])
-    $$('[data-desc]').forEach((el) => { el.hidden = el.dataset.desc !== p.slug; });
-    setText('sum', `${row.label} · ${g.name}`);
-    setText('name', p.name);
-    setText('size', g.name);
-    // each rhythm option shows its own price for this size; each photo the price it would show if chosen
-    $$('.hk-tab', stripR).forEach((b, i) => { const pr = $('.pp-opt-p', b); if (pr && p.rows[i]) pr.textContent = eur(p.rows[i].prices[s.g]); });
-    plan.forEach((q) => {
-      const r = rowFor(q, row.slug);
-      setText(`tile-${q.slug}`, eur(r.prices[s.g]));
-      $$(`[data-tile-u="${q.slug}"]`).forEach((el) => { el.textContent = lower(r.unit); });
-    });
-    const before = out('price')[0] && out('price')[0].textContent;
-    setText('price', eur(n));
-    if (before && before !== eur(n)) fade($$('.pp-num'));
-    out('was').forEach((el) => { el.hidden = !row.was; el.textContent = row.was ? `statt ${eur(row.was[s.g])}` : ''; });
-    setText('unit', row.unit);
-    setText('unit-l', lower(row.unit));
-    setText('count', row.count);
-    out('tag').forEach((el) => { el.hidden = !p.rundum; });
-    $$('[data-politur]').forEach((el) => { el.hidden = !p.rundum; });
-    setText('year-sr', `${grund}, danach ${row.count}.`);
-
-    // the dots of the year: the Grundreinigung, then exactly row.times visits
-    out('dots').forEach((ol) => {
-      if (ol.children.length === row.times + 1) return;
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i <= row.times; i++) {
-        const li = document.createElement('li');
-        li.className = i ? 'pp-dot' : 'pp-dot pp-dot--grund';
-        frag.appendChild(li);
+  function visits() {
+    const { d, m } = D.rhythms[s.r];
+    const out = [];
+    const end = day(BASE.y, BASE.m + PAGES + 12, 1);
+    for (let k = 1; k < 80; k++) {
+      let x;
+      if (d) x = plus(s.start, d * k);
+      else {
+        const y = s.start.getFullYear(), mm = s.start.getMonth() + m * k;
+        const t = day(y, mm, 1);
+        x = day(y, mm, Math.min(s.start.getDate(), len(t.getFullYear(), t.getMonth())));
       }
-      ol.replaceChildren(frag);
-      ol.classList.toggle('is-dense', row.times > 14);
-    });
-
-    const href = `https://wa.me/${wa}?text=${encodeURIComponent(`${waText} ${p.name}, ${row.label}, ${g.name}.`)}`;
-    out('wa').forEach((a) => { a.href = href; });
-    const key = `${s.l}/${row.times}`;
-    if (key !== shown) { const l = shown && shown.split('/')[0]; shown = key; scene(l !== String(s.l)); }
-  }
-
-  /* ---------------------------------------------------------------- URL state */
-  function writeHash() {
-    const p = plan[s.l];
-    history.replaceState(null, '', `#leistung=${p.slug}&rhythmus=${p.rows[s.r].slug}&fahrzeug=${sizes[s.g].slug}`);
-  }
-  /** `#leistung=…&rhythmus=…&fahrzeug=…`, and the old `#planer`, `#planer?r=…`, `#planer?l=…&r=…&g=…`. */
-  function readHash() {
-    const h = location.hash;
-    let q;
-    if (/^#leistung=/.test(h)) q = new URLSearchParams(h.slice(1));
-    else if (/^#planer\?/.test(h)) {
-      const o = new URLSearchParams(h.slice(h.indexOf('?') + 1));
-      q = new URLSearchParams();
-      if (o.get('l')) q.set('leistung', o.get('l'));
-      if (o.get('r')) q.set('rhythmus', o.get('r'));
-      if (o.get('g')) q.set('fahrzeug', o.get('g'));
-    } else return /^#planer$/.test(h);
-    const li = plan.findIndex((p) => p.slug === q.get('leistung'));
-    if (li >= 0) s.l = li;
-    const rs = q.get('rhythmus');
-    let ri = rs ? plan[s.l].rows.findIndex((r) => r.slug === rs) : -1;
-    if (ri < 0 && rs && li < 0) {           // a rhythm alone: the first service that has it, the default first
-      const at = [def.l, ...plan.keys()].find((k) => plan[k].rows.some((r) => r.slug === rs));
-      if (at != null) { s.l = at; ri = plan[at].rows.findIndex((r) => r.slug === rs); }
+      if (x >= end) break;
+      out.push(open(x));
     }
-    s.r = ri >= 0 ? ri : Math.min(s.r, plan[s.l].rows.length - 1);
-    const gi = sizes.findIndex((x) => x.slug === q.get('fahrzeug'));
-    if (gi >= 0) s.g = gi;
+    return out;
+  }
+  let list = visits();
+  let hit = new Set(list.map(key));
+
+  /* ---------------------------------------------------------------- the pen */
+  const PEN = [
+    'M44 7C30 1 9 6 6 22 3 38 20 45 36 43 52 41 58 28 53 17 48 6 32 3 18 8',
+    'M38 5C22 1 6 10 6 25 6 39 22 45 37 42 51 39 57 26 52 15 47 5 34 3 24 6',
+    'M47 9C36 0 13 3 7 18 1 34 15 45 32 44 49 43 58 31 54 19 50 8 38 4 27 6',
+  ];
+  const NS = 'http://www.w3.org/2000/svg';
+  function pen(k, delay) {
+    const v = document.createElementNS(NS, 'svg');
+    v.setAttribute('class', 'cl-pen');
+    v.setAttribute('viewBox', '0 0 60 48');
+    v.setAttribute('preserveAspectRatio', 'none');
+    v.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', PEN[k % 3]);
+    p.setAttribute('pathLength', '1');
+    if (delay) p.style.animationDelay = `${delay}ms`;
+    v.style.transform = `rotate(${(k * 7) % 17 - 8}deg)`;
+    v.appendChild(p);
+    return v;
+  }
+  /** class + mark of a day: the Grundreinigung a filled spot, a visit a circle */
+  function mark(cell, x, draw, delay) {
+    const q = key(x);
+    if (q === key(s.start)) cell.classList.add('is-grund');
+    else if (x > s.start && hit.has(q)) { cell.classList.add('is-visit'); cell.appendChild(pen(x.getDate() + x.getMonth(), draw ? delay : 0)); }
+    else return false;
+    if (draw) cell.classList.add('is-draw');
     return true;
   }
 
-  /* ---------------------------------------------------------------- input */
-  $$('input[name="pp-l"]').forEach((el) => el.addEventListener('change', () => {
-    if (!el.checked) return;
-    const before = plan[s.l].rows[s.r].slug;
-    s.l = plan.findIndex((p) => p.slug === el.value);
-    const keep = plan[s.l].rows.findIndex((r) => r.slug === before);
-    // a rhythm the new service lacks: the page default (jeden Monat) where it exists, else its first row (Rundum: pro Monat)
-    const dflt = plan[s.l].rows.findIndex((r) => r.slug === plan[def.l].rows[def.r].slug);
-    s.r = keep >= 0 ? keep : Math.max(dflt, 0);   // = rowFor(), as index
-    render(); writeHash();
+  /* ---------------------------------------------------------------- a sheet */
+  const cal = $('[data-cal]');
+  const page = $('[data-page]');
+  const prev = $('[data-prev]');
+  const next = $('[data-next]');
+  function sheet(i, draw = false, wait = 0) {
+    const { y, m } = monthAt(i);
+    const pic = D.pics[m];
+    const root = el('div', 'cl-sheet');
+    const img = el('img', 'cl-ph');
+    img.sizes = D.picSizes;
+    img.srcset = `${pic.a} 800w, ${pic.b} 1400w`;
+    img.src = pic.b;
+    img.alt = pic.alt;
+    img.draggable = false;
+    img.style.objectPosition = `50% ${pic.y}%`;
+    const low = el('div', 'cl-low');
+    const name = el('p', 'cl-m');
+    name.append(el('b', '', MON[m]), el('span', '', String(y)));
+    const g = el('div', 'cl-g');
+    const w = el('div', 'cl-w');
+    w.setAttribute('aria-hidden', 'true');
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((t) => w.appendChild(el('span', '', t)));
+    const days = el('div', 'cl-days');
+    const lead = (day(y, m, 1).getDay() + 6) % 7;
+    for (let k = 0; k < lead; k++) days.appendChild(el('span', 'cl-d'));
+    let n = 0;
+    let stop = null;
+    for (let d = 1; d <= len(y, m); d++) {
+      const x = day(y, m, d);
+      const can = x >= MIN && !closed(x);
+      const c = el(can ? 'button' : 'span', 'cl-d');
+      c.appendChild(el('i', '', String(d)));
+      if (closed(x)) c.classList.add('is-so');
+      if (x < MIN) c.classList.add('is-off');
+      const on = mark(c, x, draw, wait + n * 160);
+      if (on) n++;
+      if (can) {
+        c.type = 'button';
+        c.dataset.day = String(d);
+        c.tabIndex = -1;
+        const grund = c.classList.contains('is-grund');
+        c.setAttribute('aria-label', `${long(x, true)}${grund ? `, ${D.grund}` : on ? ', Pflegetermin' : ''}`);
+        c.setAttribute('aria-pressed', String(grund));
+        if (!stop || grund) stop = c;
+      }
+      days.appendChild(c);
+    }
+    if (stop) stop.tabIndex = 0;
+    g.append(w, days);
+    low.append(name, g);
+    root.append(img, low);
+    return root;
+  }
+  /** the next photos are fetched before they are needed, so a flip never uncovers a blank sheet */
+  function warm(i) {
+    [i + 1, i + 2, i - 1].forEach((k) => {
+      if (k < 0 || k >= PAGES) return;
+      const p = D.pics[monthAt(k).m];
+      const im = new Image();
+      im.sizes = D.picSizes;
+      im.srcset = `${p.a} 800w, ${p.b} 1400w`;
+      im.src = p.b;
+    });
+  }
+  function frame() {
+    prev.disabled = s.i === 0;
+    next.disabled = s.i === PAGES - 1;
+    cal.dataset.left = String(Math.min(3, PAGES - 1 - s.i));
+  }
+
+  /* ---------------------------------------------------------------- the flip: the sheet hangs on the wire and bends in twelve strips */
+  const N = 12;
+  let fl = null;                                  // { dir, p, layer, strips, shades, cast, raf }
+  function lift(dir) {
+    const src = dir > 0 ? $('.cl-sheet', page) : sheet(s.i - 1);
+    const H = page.offsetHeight;
+    const h = H / N;
+    const layer = el('div', 'cl-flip');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.inert = true;
+    const strips = [];
+    const shades = [];
+    let host = layer;
+    for (let k = 0; k < N; k++) {
+      const st = el('div', 'cl-s');
+      st.style.top = k ? `${h}px` : '0px';
+      st.style.height = `${h}px`;
+      const face = el('div', 'cl-face');
+      const c = src.cloneNode(true);
+      c.style.marginTop = `${-k * h}px`;
+      c.style.height = `${H}px`;
+      $$('.is-draw', c).forEach((q) => q.classList.remove('is-draw'));
+      const sh = el('div', 'cl-shade');
+      face.append(c, sh);
+      st.append(face, el('div', 'cl-back'));
+      host.appendChild(st);
+      host = st;
+      strips.push(st);
+      shades.push(sh);
+    }
+    const cast = el('div', 'cl-cast');
+    if (dir > 0) page.replaceChildren(sheet(s.i + 1, true, 420));
+    page.append(cast, layer);
+    fl = { dir, p: dir > 0 ? 0 : 1, layer, strips, shades, cast, raf: 0 };
+    pose(fl.p);
+  }
+  function pose(p) {
+    fl.p = p;
+    const base = 108 * p ** 1.3;
+    const bend = 6.4 * Math.sin(Math.PI * Math.min(1, p * 1.06));
+    const dim = (deg) => (.4 * Math.min(1, Math.max(0, deg) / 95)).toFixed(3);
+    fl.strips.forEach((st, k) => {
+      st.style.transform = `rotateX(${(k ? bend : base).toFixed(2)}deg)`;
+      const a = base + bend * k;                  // the paper turns away from the light, evenly from strip to strip
+      fl.shades[k].style.background = `linear-gradient(rgba(27, 20, 8, ${dim(a - bend / 2)}), rgba(27, 20, 8, ${dim(a + bend / 2)}))`;
+    });
+    fl.layer.style.setProperty('--o', String(p > .86 ? Math.max(0, (1 - p) / .14) : 1));      // on the faces: opacity on the layer would flatten the 3D
+    fl.cast.style.opacity = String(.26 * (1 - p) * Math.min(1, p * 8));
+  }
+  function drop(done) {
+    cancelAnimationFrame(fl.raf);
+    const { dir } = fl;
+    fl.layer.remove();
+    fl.cast.remove();
+    fl = null;
+    if (done) { s.i += dir; if (dir < 0) page.replaceChildren(sheet(s.i)); warm(s.i); }
+    else if (dir > 0) page.replaceChildren(sheet(s.i));
+    frame();
+  }
+  /** let the sheet fall to p = 0 or 1; done = the month has changed */
+  function fall(done, ms) {
+    const from = fl.p;
+    const to = done === (fl.dir > 0) ? 1 : 0;
+    const t0 = performance.now();
+    const T = Math.max(160, ms * Math.abs(to - from));
+    const me = fl;
+    const step = (t) => {
+      if (fl !== me) return;
+      const q = Math.min(1, Math.max(0, (t - t0) / T));
+      pose(from + (to - from) * (q < .5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2));
+      if (q < 1) me.raf = requestAnimationFrame(step);
+      else drop(done);
+    };
+    me.raf = requestAnimationFrame(step);
+  }
+  function go(dir) {
+    if (fl) drop(true);
+    if (s.i + dir < 0 || s.i + dir >= PAGES) return;
+    if (CALM) { s.i += dir; page.replaceChildren(sheet(s.i)); warm(s.i); frame(); return; }
+    lift(dir);
+    fall(true, 820);
+  }
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+
+  /* finger or mouse: pull the sheet sideways (or up with the mouse); a short pull lets it fall back */
+  let grab = null;
+  let dragged = false;
+  page.addEventListener('pointerdown', (e) => {
+    if (CALM || e.button || !e.isPrimary) return;
+    if (fl) drop(true);
+    dragged = false;
+    grab = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, dir: 0, up: false };
+  });
+  page.addEventListener('pointermove', (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    const dx = e.clientX - grab.x;
+    const dy = e.clientY - grab.y;
+    if (!grab.dir) {
+      const up = e.pointerType === 'mouse' && Math.abs(dy) > Math.abs(dx);
+      if (Math.abs(up ? dy : dx) < 10 || (!up && Math.abs(dy) > Math.abs(dx))) return;
+      const dir = (up ? dy : dx) < 0 ? 1 : -1;
+      if (s.i + dir < 0 || s.i + dir >= PAGES) { grab = null; return; }
+      grab.dir = dir;
+      grab.up = up;
+      dragged = true;
+      lift(dir);
+      page.setPointerCapture(e.pointerId);
+    }
+    const way = Math.max(0, (grab.up ? -dy : -dx) * grab.dir);
+    const q = Math.min(1, way / (grab.up ? page.offsetHeight * .8 : page.offsetWidth * .7));
+    pose(grab.dir > 0 ? q : 1 - q);
+    grab.q = q;
+    grab.fast = way / Math.max(1, e.timeStamp - grab.t) > .45;
+  });
+  const letGo = (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    const { dir, q, fast } = grab;
+    grab = null;
+    if (dir && fl) fall(e.type === 'pointerup' && (q > .32 || (fast && q > .06)), 700);
+  };
+  page.addEventListener('pointerup', letGo);
+  page.addEventListener('pointercancel', letGo);
+
+  /* ---------------------------------------------------------------- choosing the start day */
+  page.addEventListener('click', (e) => {
+    if (dragged) { dragged = false; return; }
+    const b = e.target.closest('button[data-day]');
+    if (b) { const { y, m } = monthAt(s.i); pick(day(y, m, Number(b.dataset.day)), e.detail === 0); return; }
+    if (e.target.closest('.cl-ph')) go(1);
+  });
+  function pick(x, focus) {
+    s.start = x;
+    s.picked = true;
+    s.asked = true;
+    update();
+    page.replaceChildren(sheet(s.i, !CALM));
+    if (focus) { const b = $('.is-grund', page); if (b) b.focus({ preventScroll: true }); }
+  }
+  page.addEventListener('keydown', (e) => {
+    const b = e.target.closest('button[data-day]');
+    if (!b) return;
+    const { y, m } = monthAt(s.i);
+    let x = day(y, m, Number(b.dataset.day));
+    const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (mv) { do x = plus(x, mv); while (closed(x)); }
+    else if (e.key === 'PageDown') x = open(day(y, m + 1, 1));
+    else if (e.key === 'PageUp') x = open(day(y, m - 1, 1));
+    else return;
+    e.preventDefault();
+    x = later(x, open(MIN));
+    const i = indexOf(x);
+    if (i < 0 || i >= PAGES) return;
+    if (i !== s.i) { s.i = i; page.replaceChildren(sheet(i)); warm(i); frame(); }
+    const t = $(`button[data-day="${x.getDate()}"]`, page);
+    if (t) { $$('button.cl-d', page).forEach((q) => { q.tabIndex = q === t ? 0 : -1; }); t.focus({ preventScroll: true }); }
+  });
+
+  /* ---------------------------------------------------------------- the year poster */
+  const year = $('[data-year]');
+  function poster(quick) {
+    const frag = document.createDocumentFragment();
+    const m0 = indexOf(s.start);
+    let n = 0;
+    for (let i = m0; i < m0 + 12; i++) {
+      const { y, m } = monthAt(i);
+      const box = el('div', 'yr-mo');
+      box.appendChild(el('b', '', MON[m]));
+      const g = el('div', 'yr-d');
+      const lead = (day(y, m, 1).getDay() + 6) % 7;
+      for (let k = 0; k < lead; k++) g.appendChild(el('span'));
+      for (let d = 1; d <= len(y, m); d++) {
+        const c = el('span');
+        c.appendChild(el('i', '', String(d)));
+        if (mark(c, day(y, m, d), !CALM, n * (quick ? 22 : 70))) n++;
+        g.appendChild(c);
+      }
+      box.appendChild(g);
+      frag.appendChild(box);
+    }
+    year.replaceChildren(frag);
+    const end = day(s.start.getFullYear(), s.start.getMonth() + 12, 1);
+    $('[data-year-sr]').textContent = `${D.grund} am ${long(s.start, true)}. Danach: ${list.filter((x) => x < end).map((x) => long(x)).join('; ')}.`;
+  }
+  if ('IntersectionObserver' in window && !CALM) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { year.classList.add('is-live'); io.disconnect(); } }, { threshold: .25 });
+    io.observe(year);
+  } else year.classList.add('is-live');
+
+  /* ---------------------------------------------------------------- words, links, legend */
+  const waLink = (t) => `https://wa.me/${D.wa}?text=${encodeURIComponent(t)}`;
+  function update() {
+    list = visits();
+    hit = new Set(list.map(key));
+    const r = D.rhythms[s.r];
+    $('[data-sum]').textContent = `${s.picked ? 'Ihr Wunsch' : 'Zum Beispiel'}: Start am ${long(s.start)}, dann ${r.label}.`;
+    const extra = s.picked ? ` Start am liebsten am ${long(s.start, true)}, dann ${r.label}.` : s.asked ? ` Am liebsten ${r.label}.` : '';
+    $$('[data-wa]').forEach((a) => { a.href = waLink(D.waText + extra); });
+    const [a, b] = $$('.cl-k i');
+    a.textContent = String(s.start.getDate());
+    b.textContent = String(list[0].getDate());
+    $$('[data-rhythm]').forEach((box) => choose(box, r.slug));
+    $$('[data-row]').forEach((q) => q.classList.toggle('is-on', q.dataset.row === r.slug));
+    poster(s.asked);
+  }
+
+  /* ---------------------------------------------------------------- switches (radio groups, arrow keys) */
+  function choose(box, v) {
+    $$('[role="radio"]', box).forEach((b) => {
+      const on = (b.dataset.v ?? b.dataset.g) === v;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+  function radios(box, fn) {
+    const all = $$('[role="radio"]', box);
+    all.forEach((b, i) => b.addEventListener('click', () => fn(i)));
+    box.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const i = (all.indexOf(document.activeElement) + d + all.length) % all.length;
+      all[i].focus();
+      fn(i);
+    });
+  }
+  $$('[data-rhythm]').forEach((box) => radios(box, (i) => {
+    if (i === s.r) return;
+    s.r = i;
+    s.asked = true;
+    if (fl) drop(true);
+    update();
+    page.replaceChildren(sheet(s.i, !CALM));
   }));
 
-  function choose(strip, btn) {
-    const tabs = $$('.hk-tab', strip);
-    const i = tabs.indexOf(btn);
-    if (i < 0) return;
-    if (strip === stripR) s.r = i; else s.g = i;
-    render(); writeHash();
+  function size(g) {
+    s.g = g;
+    const z = D.sizes[g];
+    $$('[data-size]').forEach((b) => choose(b, z.slug));
+    $$('.pp-tsz').forEach((b) => choose(b, String(g)));
+    $$('.pp-table').forEach((t) => t.setAttribute('data-g', String(g)));
+    const row = (q) => { const [p, r] = q.split('|'); return D.plan.find((x) => x.slug === p).rows.find((x) => x.slug === r); };
+    $$('[data-price]').forEach((q) => { q.textContent = eur(row(q.dataset.price).prices[g]); });
+    $$('[data-was]').forEach((q) => { q.textContent = `statt ${eur(row(q.dataset.was).was[g])}`; });
+    $$('[data-size-name]').forEach((q) => { q.textContent = z.name; });
+    $$('[data-wa-rundum]').forEach((a) => { a.href = waLink(`${D.waText} Rundum-sorglos, ${z.name}.`); });
   }
-  [stripR, stripG].forEach((strip) => {
-    strip.addEventListener('click', (e) => {
-      const b = e.target.closest('.hk-tab');
-      if (b && strip.contains(b)) choose(strip, b);
-    });
-    strip.addEventListener('keydown', (e) => {
-      const b = e.target.closest('.hk-tab');
-      if (!b) return;
-      const tabs = $$('.hk-tab', strip);
-      const i = tabs.indexOf(b);
-      let j = -1;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
-      else if (e.key === 'Home') j = 0;
-      else if (e.key === 'End') j = tabs.length - 1;
-      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); choose(strip, b); return; }
-      if (j < 0) return;
-      e.preventDefault();
-      choose(strip, tabs[j]);
-      $$('.hk-tab', strip)[j].focus();
-    });
-  });
+  $$('[data-size], .pp-tsz').forEach((b) => radios(b, size));
 
-  /* the size switch over the price table: a radiogroup, arrow keys, same state as the planner's Fahrzeug */
-  const tsz = $('.pp-tsz');
-  if (tsz) {
-    tsz.addEventListener('click', (e) => {
-      const b = e.target.closest('.pp-tsz-b');
-      if (!b) return;
-      s.g = Number(b.dataset.g);
-      render(); writeHash();
-    });
-    tsz.addEventListener('keydown', (e) => {
-      const bs = $$('.pp-tsz-b', tsz);
-      const i = bs.indexOf(e.target.closest('.pp-tsz-b'));
-      if (i < 0) return;
-      let j = -1;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % bs.length;
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + bs.length) % bs.length;
-      else if (e.key === 'Home') j = 0;
-      else if (e.key === 'End') j = bs.length - 1;
-      if (j < 0) return;
-      e.preventDefault();
-      s.g = j;
-      render(); writeHash();
-      bs[j].focus();
-    });
+  /* ---------------------------------------------------------------- films: only on screen, with a stop button */
+  const films = $$('[data-film]');
+  const stop = $('[data-films]');
+  let off = CALM;
+  const seen = new Set();
+  const run = () => films.forEach((v) => { if (!off && seen.has(v)) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); });
+  if (films.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); run(); }, { threshold: .15 });
+    films.forEach((v) => io.observe(v));
+    const show = () => { stop.classList.toggle('is-off', off); stop.setAttribute('aria-label', off ? 'Filme abspielen' : 'Filme anhalten'); };
+    stop.hidden = false;
+    stop.addEventListener('click', () => { off = !off; show(); run(); });
+    show();
   }
 
-  /* ---------------------------------------------------------------- the stage: the car and its year
-     A picture first; once the page is idle the 3D car (vendor/car3d.js, the one from /lackschutzfolie) fades in over it.
-     t = 0 (just after the Grundreinigung) … 1 (a year later). Between two visits dirt grows, a visit takes it away.
-     No WebGL, data saving on, or an error: the picture and the dots stay. */
-  const stage = $('[data-stage]');
-  const still = $('[data-still]');
-  const say = $('[data-say]');
-  const range = $('[data-range]');
-  const fill = $('[data-fill]');
-  const playB = $('[data-play]');
-  const ohneB = $('[data-ohne]');
-  const seite = $('[data-seite]');
-  const stripV = $('.hk-tabs', seite);
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const V = { car: null, t: 0, run: 0, innen: false, ohne: false, still: 'aussen' };
-  const tell = (x) => { if (say.textContent !== x) say.textContent = x; };
-  const times = () => plan[s.l].rows[s.r].times;
-  const SOON = 1e-6;
-  /** months since the last visit → how dirty (after about two months nothing more is added) */
-  const level = (t) => {
-    const n = times(), x = t * n, since = V.ohne ? t * 12 : ((x - Math.floor(x + SOON * n)) * 12) / n;
-    return Math.min(1, Math.max(0, since) / 2.1) ** 0.85;
-  };
-  const dirt = (v) => { const p = plan[s.l]; if (V.car) V.car.dirt(p.aussen ? v : 0, p.innen ? v * 0.8 : 0); };
-  const monat = (t) => { const m = Math.round(t * 12); return m ? `Monat ${m}` : grund; };
-  function mark(t) {
-    V.t = t;
-    range.value = String(Math.round(t * 1200));
-    range.setAttribute('aria-valuetext', V.ohne ? `Ohne Pflege, ${monat(t)}` : monat(t));
-    fill.style.transform = `scaleX(${t})`;
-    const k = V.ohne ? 0 : Math.floor(t * times() + 0.001);
-    out('dots').forEach((ol) => [...ol.children].forEach((li, i) => li.classList.toggle('is-done', i <= k)));
-  }
-  const stop = () => { V.run++; playB.classList.remove('is-playing'); playB.setAttribute('aria-label', 'Ein Jahr abspielen'); say.setAttribute('aria-live', 'polite'); };
-  const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
-  /** the year runs from a to b in ms; false when something else was chosen meanwhile */
-  const grow = (a, b, ms, run) => new Promise((ok) => {
-    let t0 = 0;
-    const f = (now) => {
-      if (run !== V.run || !V.car) { ok(false); return; }
-      t0 = t0 || now;
-      const q = ms ? Math.min(1, (now - t0) / ms) : 1, t = a + (b - a) * q;
-      if (q < 1) { dirt(level(t)); mark(t); tell(V.ohne ? `Ohne Pflege: ${monat(t)}` : monat(t)); requestAnimationFrame(f); return; }
-      dirt(level(V.ohne ? b : b - 1e-4)); ok(true);
-    };
-    requestAnimationFrame(f);
-  });
-  function sicht(innen, now) {
-    V.innen = innen;
-    $$('.hk-tab', stripV).forEach((b) => { const on = (b.dataset.v === 'innen') === innen; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    place(stripV);
-    if (V.car) { V.car.view(innen ? 'innen' : 'schraeg', now); V.car.set({ doors: innen }); return; }
-    const f = innen ? 'innen' : 'aussen';
-    if (f === V.still) return;
-    V.still = f;
-    still.srcset = `assets/3d/pflege-${f}-800.webp 800w, assets/3d/pflege-${f}.webp 1440w`;
-    still.src = `assets/3d/pflege-${f}.webp`;
-    still.alt = innen ? 'Innenraum des Beispielautos' : 'Weißes Beispielauto bei der Handwäsche';
-  }
-  /** a new choice: this dirty is the car when its next visit comes, and then it is washed */
-  async function scene(neu, first) {
-    if (!stage) return;
-    const p = plan[s.l], n = times();
-    stop(); V.ohne = false; ohneB.setAttribute('aria-pressed', 'false');
-    const run = V.run;
-    if (neu) sicht(p.innen && !p.aussen, first);
-    const both = p.innen && p.aussen;
-    if (V.car) { seite.hidden = !both; if (both) jump(stripV); }
-    if (!V.car) { mark(0); tell(p.name); return; }
-    if (calm.matches) { mark(first ? 0 : 1 / n); dirt(0); tell(first ? `Nach der ${grund}` : 'Nach dem Termin'); return; }
-    if (first) { mark(0); dirt(1); tell(`Vor der ${grund}`); } else { mark(1 / n - 0.004); dirt(level(1 / n - 1e-4)); tell('Kurz vor dem Termin'); }
-    await wait(first ? 1500 : neu ? 1700 : 1000);
-    if (run !== V.run) return;
-    tell(first ? grund : p.name);
-    if (!await V.car.wash(p.aussen ? 2.8 : 2, p.aussen) || run !== V.run) return;
-    mark(first ? 0 : 1 / n);
-    tell(first ? `Nach der ${grund}` : 'Nach dem Termin');
-  }
-  async function play() {
-    if (!V.car) return;
-    if (playB.classList.contains('is-playing')) { stop(); return; }
-    stop();
-    const run = V.run, n = times(), p = plan[s.l];
-    playB.classList.add('is-playing'); playB.setAttribute('aria-label', 'Anhalten'); say.setAttribute('aria-live', 'off');
-    let t = V.t > 0.995 ? 0 : V.t;
-    if (V.ohne) { if (!await grow(t, 1, 9000 * (1 - t), run)) return; mark(1); stop(); return; }
-    const g = n > 14 ? 260 : n > 8 ? 560 : 1200, w = n > 14 ? 0.32 : n > 8 ? 0.7 : 1.3;
-    while (t < 1 - SOON) {
-      const k = Math.floor(t * n + 0.001) + 1, b = k / n;
-      if (!await grow(t, b, g * (b - t) * n, run)) return;
-      if (!await V.car.wash(w, p.aussen && w > 0.5) || run !== V.run) return;   // every two weeks: wiped clean without foam, else it would flicker
-      t = b; mark(t);
-    }
-    stop(); tell(`${plan[s.l].rows[s.r].count}`);
-  }
-  playB.addEventListener('click', play);
-  range.addEventListener('input', () => { stop(); const t = Number(range.value) / 1200; mark(t); dirt(level(t)); tell(V.ohne ? `Ohne Pflege: ${monat(t)}` : monat(t)); });
-  ohneB.addEventListener('click', () => {
-    if (!V.car) return;
-    if (V.ohne) { scene(false); return; }
-    stop(); V.ohne = true; ohneB.setAttribute('aria-pressed', 'true');
-    if (calm.matches) { mark(0.25); dirt(level(0.25)); tell(`Ohne Pflege: ${monat(0.25)}`); return; }
-    mark(0); play();
-  });
-  stripV.addEventListener('click', (e) => { const b = e.target.closest('.hk-tab'); if (b) sicht(b.dataset.v === 'innen'); });
-  stripV.addEventListener('keydown', (e) => {
-    if (!/^Arrow/.test(e.key)) return;
-    e.preventDefault(); sicht(!V.innen); $('.hk-tab.is-on', stripV).focus();
-  });
-  const wrap = $('[data-stagew]');
-  const fullB = $('[data-full]');
-  if (wrap.requestFullscreen && document.fullscreenEnabled) {
-    fullB.hidden = false;
-    fullB.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(() => {}); });
-    document.addEventListener('fullscreenchange', () => fullB.setAttribute('aria-label', document.fullscreenElement ? 'Vollbild schließen' : 'Vollbild'));
-  }
-  const controls = (on) => $$('[data-ctl]').forEach((el) => { el.hidden = !on; });
-  function start3d() {
-    const s3 = document.createElement('script');
-    s3.src = 'vendor/car3d.js';
-    s3.onload = async () => {
-      try {
-        V.car = await window.Car3D.mount(stage, {
-          src: 'assets/3d/auto.bin', calm: calm.matches, paint: 'weiss', view: V.innen ? 'innen' : 'schraeg',
-          onLost: () => { stop(); V.car = null; stage.classList.remove('is-3d'); controls(false); },
-        });
-      } catch (e) { V.car = null; return; }
-      controls(true);
-      playB.hidden = calm.matches;
-      scene(true, true);
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-3d')));
-    };
-    document.head.append(s3);
-  }
-  const can3d = () => {
-    if (!('DecompressionStream' in window) || (navigator.connection && navigator.connection.saveData)) return false;
-    try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
-  };
+  /* ---------------------------------------------------------------- „Mehr anzeigen", footnotes */
+  $$('.pp-mb').forEach((b) => b.addEventListener('click', () => {
+    const t = document.getElementById(b.getAttribute('aria-controls'));
+    const on = !t.classList.contains('is-open');
+    t.classList.toggle('is-open', on);
+    b.setAttribute('aria-expanded', String(on));
+    b.textContent = on ? 'Weniger anzeigen' : 'Mehr anzeigen';
+  }));
+  if (innerWidth < 700) $$('[data-fold]').forEach((d) => { d.open = false; });     // phones: the prices above say it all, the table waits
+  $$('.pp-fnm').forEach((a) => a.addEventListener('click', () => { $('#pp-fine').open = true; }));
 
-  /* ---------------------------------------------------------------- „Mehr anzeigen": the rest is in the DOM, CSS hides it under .hx-js */
-  function setOpen(btn, on) {
-    const rest = document.getElementById(btn.getAttribute('aria-controls'));
-    if (!rest) return;
-    rest.classList.toggle('is-open', on);
-    btn.setAttribute('aria-expanded', String(on));
-    btn.textContent = on ? 'Weniger anzeigen' : 'Mehr anzeigen';
-  }
-  $$('.pp-mb').forEach((b) => b.addEventListener('click', () => setOpen(b, b.getAttribute('aria-expanded') !== 'true')));
-  /** a footnote link or its way back may point into a closed „Mehr anzeigen" or the closed Kleingedrucktes: open it first */
-  function reveal(id) {
-    const t = id && document.getElementById(id);
-    if (!t) return;
-    const d = t.closest('details');
-    if (d) d.open = true;
-    const rest = t.closest('.pp-rest');
-    if (rest) { const b = $(`.pp-mb[aria-controls="${rest.id}"]`); if (b) setOpen(b, true); }
-  }
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#pp-fn"]');
-    if (a) reveal(a.getAttribute('href').slice(1));
-  });
-  if (/^#pp-fn/.test(location.hash)) reveal(location.hash.slice(1));
-
-  /* ---------------------------------------------------------------- first paint */
-  const restored = readHash();
-  render();
-  [stripR, stripG, stripV].forEach(jump);
-  if (can3d()) {
-    const idle = () => (window.requestIdleCallback ? requestIdleCallback(start3d, { timeout: 1500 }) : setTimeout(start3d, 300));
-    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); }, { rootMargin: '300px' });
-    near.observe(stage);
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => [stripR, stripG, stripV].forEach(jump));
-  let rz = 0;
-  window.addEventListener('resize', () => {
-    cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(() => [stripR, stripG, stripV].forEach(jump));
-  });
-  if (restored) {
-    // an old link pointed lower on the page; the tool is at the top now — land there, no smooth scroll
-    const go = () => window.scrollTo(0, 0);
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', () => window.setTimeout(go, 0), { once: true });
+  /* ---------------------------------------------------------------- start: the pen draws the example, the sheet lifts once */
+  $$('[data-ctl]').forEach((q) => { q.hidden = false; });
+  update();
+  page.replaceChildren(sheet(0, !CALM, 500));
+  frame();
+  warm(0);
+  if (!CALM && page.getBoundingClientRect().top < innerHeight * .7) {
+    setTimeout(() => {
+      if (fl || grab || s.i || s.asked || document.hidden) return;
+      lift(1);
+      const me = fl;
+      const t0 = performance.now();
+      const step = (t) => {
+        if (fl !== me) return;
+        const q = Math.max(0, (t - t0) / 1100);
+        if (q >= 1) { drop(false); return; }
+        pose(.2 * Math.sin(Math.PI * q) ** 1.5);
+        me.raf = requestAnimationFrame(step);
+      };
+      me.raf = requestAnimationFrame(step);
+    }, 1900);
   }
 })();
