@@ -2,7 +2,7 @@
    The total is his configurator's rule only (02-ppf-konfigurator.html, preis()): package price at the chosen size,
    plus the Alltagspaket for the chosen doors minus his Kombi-Rabatt — except Full Body, which has it inside.
    Every number comes from the JSON block the generator wrote out of his data; nothing is typed here.
-   No scroll handlers, no animation loops. One IntersectionObserver (below) only switches the phone bar on and off. */
+   No scroll handlers, no animation loops. The price bar is plain CSS (position: sticky). */
 (() => {
   const dataEl = document.getElementById('pf-data');
   const tool = document.getElementById('konfigurator');
@@ -58,7 +58,7 @@
     const choose = (b, focus) => {
       if (key === 'g') s.g = G.indexOf(b.dataset.v);
       if (key === 't') s.t = T.indexOf(b.dataset.v);
-      if (key === 'film') { V.tint = b.dataset.v === 'tuerkis'; mark(strip, b.dataset.v); if (V.car) V.car.set({ tint: V.tint }); sayFilm(); if (focus) b.focus(); return; }
+      if (key === 'film') { V.tint = b.dataset.v === 'tuerkis'; mark(strip, b.dataset.v); if (V.car) V.car.set({ tint: V.tint }); sayFilm(); thumbs(); if (focus) b.focus(); return; }
       if (focus) b.focus();
       render();
     };
@@ -137,26 +137,27 @@
     put('what', p.text);
     put('dauer', p.dauer);
     put('bar-name', withA ? `${p.name} + Alltag · ${D.groessen[s.g][0]}` : name);
-    if (!o) put('pk', fmt(p.preise[s.g]));
-    tool.querySelector('[data-pkrow]').hidden = !withA;       // one price alone needs no sum
+    put('pk', fmt(o ? D.alltag[s.t] : p.preise[s.g]));
+    tool.querySelector('[data-alltag-p]').textContent = o ? fmt(D.alltag[s.t]) : `ab ${fmt(D.alltag[0])}`;
+    put('t-n', D.tueren[s.t][0]);
     tool.querySelectorAll('[data-pts]').forEach((el) => { el.hidden = el.dataset.pts !== s.p; });
     // Full Body: his „Alltagspaket inklusive", no toggle, no Kombi-Rabatt, no Einführungspreis (his „nicht Full Body")
-    tool.querySelector('[data-addw]').hidden = full;
-    add.hidden = o;
-    tool.querySelector('[data-atmore]').hidden = o;
+    tool.querySelector('[data-addw]').hidden = full || o;
     add.setAttribute('aria-pressed', String(withA));
     add.setAttribute('aria-expanded', String(withA));
     put('a-price', fmt(D.alltag[s.t]));
     tool.querySelector('[data-incl]').hidden = !full;
     const doors = tool.querySelector('[data-doors]');
-    const wasHidden = doors.hidden;
+    const home = tool.querySelector(o ? '[data-doors-in]' : '[data-doors-out]');      // one door choice, it moves to where it belongs
+    const wasHidden = doors.hidden || doors.parentNode !== home;
+    if (doors.parentNode !== home) home.append(doors);
     doors.hidden = !withA && !o;
     if (withA || o) {
       mark(strips.t, T[s.t]);
       if (wasHidden) place(strips.t, true);
     }
     put('t-ex', D.tueren[s.t][1]);
-    tool.querySelector('[data-kombi]').hidden = !withA;
+    tool.querySelectorAll('[data-kombi]').forEach((el) => { el.hidden = !withA; });
     tool.querySelector('[data-intro]').hidden = full;
     put('total', fmt(total()));
     const href = waHref();
@@ -165,18 +166,9 @@
     if (started) history.replaceState(null, '', hashOf());
   }
 
-  /* phones: the row jumps (no smooth scroll) so the chosen photo sits in the middle — on load and after a choice made
-     further down the page */
-  function centre() {
-    const row = tool.querySelector('.pf-picks');
-    const on = tool.querySelector(`.pf-pick[data-p="${s.p}"]`);
-    if (!row || !on || row.scrollWidth <= row.clientWidth) return;
-    row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
-  }
-  /* back in the tool: the chosen photo centred, focus on its radio so keyboard and screen-reader users keep their place */
+  /* back in the tool: focus on its radio so keyboard and screen-reader users keep their place */
   function land(focusEl) {
     tool.scrollIntoView({ block: 'start', behavior: 'instant' });
-    centre();
     const el = focusEl || tool.querySelector('.pf-pick input:checked');
     if (el) el.focus({ preventScroll: true });
   }
@@ -207,12 +199,15 @@
   if (/^#pf-fn-/.test(location.hash)) openFn(location.hash.slice(1));
 
   /* ── the car. A picture stands there first; once the page is idle and the stage is near the screen, the same car in 3D
-     (vendor/car3d.js + assets/3d/auto.bin, together about 820 KB) fades in over it. No WebGL, data saving on, or an error:
+     (vendor/car3d.js + assets/3d/auto.bin + hof-*.webp, together about 1 MB) fades in over it. No WebGL, data saving on, or an error:
      the picture stays and follows the chosen package. The 3D car draws only when something moves. */
   const stage = tool.querySelector('[data-stage]');
   const still = tool.querySelector('[data-still]');
   const say = tool.querySelector('[data-say]');
-  const hint = tool.querySelector('[data-hint]');
+  const wrap = tool.querySelector('[data-stagew]');
+  const spotBox = tool.querySelector('[data-spots]');
+  const views = [...tool.querySelectorAll('[data-v3]')];
+  const fullB = tool.querySelector('[data-full]');
   const doorB = tool.querySelector('[data-open]');
   const rideB = tool.querySelector('[data-ride]');
   const V = { car: null, p: '', film: '', tint: true, open: false, riding: false };
@@ -224,6 +219,37 @@
     doorB.setAttribute('aria-pressed', String(on));
     doorB.textContent = on ? 'Türen schließen' : 'Türen öffnen';
     if (V.car) V.car.set({ doors: on });
+  }
+  const mark3 = (k) => views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v3 === k)));
+  /* the small view pictures: redrawn one by one, only when the car stands still and paint or film has changed */
+  let thT = 0;
+  function thumbs(i = 0) {
+    clearTimeout(thT);
+    if (!V.car || !views.length || !views[0].offsetWidth) return;
+    thT = setTimeout(() => {
+      if (!V.car || document.hidden) return;
+      if (!V.car.idle()) { thumbs(i); return; }
+      V.car.thumb(views[i].firstElementChild, views[i].dataset.v3);
+      if (i + 1 < views.length) thumbs(i + 1);
+    }, i ? 40 : 260);
+  }
+  /* the points of the chosen package as „+" on the car (a second way to the same buttons in the list, so hidden from
+     screen readers and the tab key) */
+  function setSpots() {
+    if (!V.car) return;
+    const seen = new Set(), list = [];
+    [s.p, ...(withAlltag() ? ['alltag'] : [])].forEach((k) => tool.querySelectorAll(`[data-pts="${k}"] button.pf-pt`).forEach((pt) => {
+      const z = pt.dataset.z.split(' ')[0];
+      if (seen.has(z)) return;
+      seen.add(z);
+      const el = document.createElement('button');
+      el.type = 'button'; el.tabIndex = -1; el.className = 'pf-spot is-off';
+      const t = document.createElement('span'); t.textContent = pt.textContent; el.append(t);
+      el.addEventListener('click', () => go(pt));
+      list.push({ el, z });
+    }));
+    spotBox.replaceChildren(...list.map((q) => q.el));
+    V.car.spots(list);
   }
   function show3d(now) {
     const film = filmNow().join();
@@ -238,6 +264,8 @@
     V.car.view(v, now);
     setDoors(V.car.opens(v));
     V.film = film; V.p = s.p;
+    mark3('');
+    setSpots(); thumbs();
     if (!V.riding) sayFilm();
   }
   function start3d() {
@@ -248,16 +276,16 @@
       try {
         V.car = await window.Car3D.mount(stage, {
           src: 'assets/3d/auto.bin', calm: calm.matches, paint: 'weiss', view: s.p,
-          onDrag: () => { hint.hidden = true; },
-          onLost: () => { V.car = null; V.p = ''; stage.classList.remove('is-3d'); tool.querySelectorAll('[data-ctl]').forEach((el) => { el.hidden = true; }); tool.querySelectorAll('button.pf-pt').forEach((b) => { b.disabled = true; }); hint.hidden = true; show3d(); },
+          onDrag: () => { },
+          onLost: () => { V.car = null; V.p = ''; stage.classList.remove('is-3d'); tool.querySelectorAll('[data-ctl]').forEach((el) => { el.hidden = true; }); tool.querySelectorAll('button.pf-pt').forEach((b) => { b.disabled = true; }); show3d(); },
         });
       } catch (e) { V.car = null; stage.classList.add('is-still'); return; }
       show3d(true);
       requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-3d')));
       tool.querySelectorAll('[data-ctl]').forEach((el) => { el.hidden = false; });
       tool.querySelectorAll('button.pf-pt').forEach((b) => { b.disabled = false; });
-      hint.hidden = false;
       place(strips.film, true);
+      thumbs();
     };
     document.head.append(s3);
   }
@@ -266,23 +294,33 @@
     try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
   };
   /* his points: a tap drives the camera to the part and lights the film up there */
-  tool.querySelectorAll('button.pf-pt').forEach((b) => b.addEventListener('click', () => {
+  function go(b) {
     if (!V.car || V.riding) return;
-    hint.hidden = true;
-    if (stage.getBoundingClientRect().top < 0 || stage.getBoundingClientRect().bottom > innerHeight) stage.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+    show();
     V.car.view(b.dataset.view);
     setDoors(V.car.opens(b.dataset.view));
     V.car.pulse(b.dataset.z.split(' '));
+    mark3('');
     tell(b.textContent);
+  }
+  const show = () => { const q = stage.getBoundingClientRect(); if (q.top < 0 || q.bottom > innerHeight) stage.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' }); };
+  tool.querySelectorAll('button.pf-pt').forEach((b) => b.addEventListener('click', () => go(b)));
+  views.forEach((b) => b.addEventListener('click', () => {
+    if (!V.car || V.riding) return;
+    V.car.view(b.dataset.v3); setDoors(V.car.opens(b.dataset.v3)); mark3(b.dataset.v3); sayFilm();
   }));
-  doorB.addEventListener('click', () => { if (!V.car || V.riding) return; hint.hidden = true; setDoors(!V.open); if (V.open) V.car.view('alltag'); });
+  if (fullB && wrap.requestFullscreen && document.fullscreenEnabled) {
+    fullB.hidden = false;
+    fullB.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(() => {}); });
+    document.addEventListener('fullscreenchange', () => fullB.setAttribute('aria-label', document.fullscreenElement ? 'Vollbild schließen' : 'Vollbild'));
+  }
+  doorB.addEventListener('click', () => { if (!V.car || V.riding) return; setDoors(!V.open); if (V.open) V.car.view('alltag'); });
   rideB.addEventListener('click', async () => {
     if (!V.car || V.riding) return;
-    hint.hidden = true;
     V.riding = true; rideB.disabled = doorB.disabled = true;
     setDoors(false);
     tell('Vereinfachte Darstellung');
-    stage.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+    show(); mark3('');
     const hits = await V.car.ride();
     V.riding = false; rideB.disabled = doorB.disabled = false;
     // most stones on bare paint (Nur Alltagspaket): his line about the two parts that take the most of them, not „die Folie"
@@ -290,7 +328,7 @@
   });
   rideB.hidden = calm.matches;                     // reduced motion: no driving scene
   const sws = [...tool.querySelectorAll('.pf-sw')];
-  const pickSw = (b) => { sws.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); if (V.car) V.car.paint(b.dataset.c); };
+  const pickSw = (b) => { sws.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); put('lack', b.getAttribute('aria-label')); if (V.car) { V.car.paint(b.dataset.c); thumbs(); } };
   sws.forEach((b, i) => {
     b.addEventListener('click', () => pickSw(b));
     b.addEventListener('keydown', (e) => {
@@ -306,29 +344,15 @@
   started = true;
   if (fromUrl === true) history.replaceState(null, '', hashOf());
   Object.values(strips).forEach((st) => place(st, true));
-  centre();
   if (can3d()) {
     const idle = () => (window.requestIdleCallback ? requestIdleCallback(start3d, { timeout: 1500 }) : setTimeout(start3d, 300));
     const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); }, { rootMargin: '300px' });
     near.observe(stage);
   }
-  /* the phone bar (review 2026-12-18): it repeats the card's total and button, so it shows only while the card's total
-     and button (.pf-card-b) are still BELOW the screen — i.e. while the visitor looks at the photos. Once they are on
-     screen, or passed, the bar goes, so it never doubles the open card or parks as a loose strip after the section.
-     One observer, no scroll handler, no animation: the bar simply appears or goes. Same rule for pflege.js. */
-  const bar = tool.querySelector('[data-bar]');
-  const card = tool.querySelector('.pf-card-b');
-  if (bar && card && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => {
-      const below = !e.isIntersecting && e.boundingClientRect.top > 0;
-      bar.classList.toggle('is-on', below);
-    }).observe(card);
-  }
-
   let rz = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(() => Object.values(strips).forEach((st) => place(st, true)));
+    rz = requestAnimationFrame(() => { Object.values(strips).forEach((st) => place(st, true)); thumbs(); });
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Object.values(strips).forEach((st) => place(st, true)));
 })();

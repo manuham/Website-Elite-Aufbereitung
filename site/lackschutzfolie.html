@@ -193,28 +193,22 @@
   </div>
 
   <main class="pf">
-    <!-- S1 · the tool, first thing under the nav (BUILD-SPEC-TOOL.md §2 S1, re-cut to NO-AI-LOOK §3.1 on 2026-12-18):
-         the heading alone and centred, one short line of his PDF (the rest behind „Mehr anzeigen"), the size control,
-         three real photos you tap, and the white card that floats in front of the stone ground. No line above the
-         heading, no index numbers, no flags, no label lines in the card. -->
+    <!-- S1 · the configurator (re-cut 2026-12-22: Manuel „combination from all of them … do what they do better than us",
+         after Porsche, BMW, Tesla, Polestar, Audi, Mercedes): the car large in daylight on the left and always in sight,
+         the choices in one calm column on the right, one price bar that never leaves the screen. No giant heading. -->
     <section class="pf-tool" id="konfigurator" aria-labelledby="pf-h1">
-      <header class="pf-head">
-        <h1 id="pf-h1" class="pf-h1">Lackschutzfolie.</h1>
-        <p class="pf-lead">Eine unsichtbare Schutzfolie (PPF) auf dem Lack.</p>
-        <details class="pf-more pf-more--c"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Steinschläge, Kratzer und Insektenreste treffen die Folie – nicht Ihren Lack. Das Auto sieht aus wie vorher, nur besser geschützt.</p></div></details>
-      </header>
       <div class="pf-grid">
         <!-- the stage: a picture first, then the same car in 3D on top of it (ppf.js loads vendor/car3d.js once the page is
              idle). Without WebGL the picture stays and follows the chosen package. -->
-        <div class="pf-stagew">
+        <div class="pf-stagew" data-stagew>
           <div class="pf-stage" data-stage tabindex="0" role="group" aria-label="Beispielauto mit Lackschutzfolie. Mit den Pfeiltasten drehen.">
-            <img class="pf-still" data-still src="assets/3d/auto-frontpaket.webp" srcset="assets/3d/auto-frontpaket-800.webp 800w, assets/3d/auto-frontpaket.webp 1440w" sizes="(min-width: 1100px) 62vw, 100vw" width="1440" height="900" alt="Weißes Beispielauto im Studio, die Folie des Pakets in Türkis" fetchpriority="high" decoding="async" />
-            <div class="pf-sws" role="radiogroup" aria-label="Lackfarbe" data-ctl hidden><button class="pf-sw pf-sw--weiss" type="button" role="radio" aria-checked="true" tabindex="0" data-c="weiss" aria-label="Weiß" title="Weiß"></button><button class="pf-sw pf-sw--silber" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="silber" aria-label="Silber" title="Silber"></button><button class="pf-sw pf-sw--grau" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="grau" aria-label="Grau" title="Grau"></button><button class="pf-sw pf-sw--schwarz" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="schwarz" aria-label="Schwarz" title="Schwarz"></button><button class="pf-sw pf-sw--rot" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="rot" aria-label="Rot" title="Rot"></button><button class="pf-sw pf-sw--blau" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="blau" aria-label="Blau" title="Blau"></button></div>
-            <p class="pf-hint" data-hint hidden>Ziehen zum Drehen</p>
+            <img class="pf-still" data-still src="assets/3d/auto-frontpaket.webp" srcset="assets/3d/auto-frontpaket-800.webp 800w, assets/3d/auto-frontpaket.webp 1440w" sizes="(min-width: 1100px) 70vw, 100vw" width="1440" height="1060" alt="Weißes Beispielauto in einem hellen Hof, die Folie des Pakets in Türkis" fetchpriority="high" decoding="async" />
+            <div class="pf-spots" data-spots aria-hidden="true"></div>
           </div>
-          <div class="pf-ctl">
-            <p class="pf-say" data-say aria-live="polite">Türkis = hier kommt Folie drauf.</p>
-            <div class="pf-ctl-b" data-ctl hidden>
+          <p class="pf-say" data-say aria-live="polite">Türkis = hier kommt Folie drauf.</p>
+          <button class="pf-full" type="button" data-full hidden aria-label="Vollbild"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" /></svg></button>
+          <div class="pf-dock" data-ctl hidden>
+            <div class="pf-tools">
             <div class="hk-tabs pf-tabs pf-tabs--film" role="radiogroup" aria-label="Folie anzeigen" data-tabs="film">
               <span class="hk-ind" aria-hidden="true"></span>
               <button class="hk-tab is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-v="tuerkis">Türkis</button>
@@ -223,113 +217,143 @@
               <button class="pf-cb" type="button" data-open aria-pressed="false">Türen öffnen</button>
               <button class="pf-cb" type="button" data-ride>Steinschlag testen</button>
             </div>
+            <div class="pf-views" role="group" aria-label="Ansicht"><button class="pf-view" type="button" data-v3="schraeg" aria-pressed="true" aria-label="Schräg von vorne" title="Schräg von vorne"><canvas width="224" height="132"></canvas></button><button class="pf-view" type="button" data-v3="vorne" aria-pressed="false" aria-label="Von vorne" title="Von vorne"><canvas width="224" height="132"></canvas></button><button class="pf-view" type="button" data-v3="seite" aria-pressed="false" aria-label="Von der Seite" title="Von der Seite"><canvas width="224" height="132"></canvas></button><button class="pf-view" type="button" data-v3="hinten" aria-pressed="false" aria-label="Von hinten" title="Von hinten"><canvas width="224" height="132"></canvas></button><button class="pf-view" type="button" data-v3="oben" aria-pressed="false" aria-label="Von oben" title="Von oben"><canvas width="224" height="132"></canvas></button><button class="pf-view" type="button" data-v3="offen" aria-pressed="false" aria-label="Mit offenen Türen" title="Mit offenen Türen"><canvas width="224" height="132"></canvas></button></div>
           </div>
         </div>
-        <div class="pf-sizes">
+        <div class="pf-panel">
+          <header class="pf-head">
+            <h1 id="pf-h1" class="pf-h1">Lackschutzfolie.</h1>
+            <p class="pf-lead">Eine unsichtbare Schutzfolie (PPF) auf dem Lack.</p>
+            <details class="pf-more"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Steinschläge, Kratzer und Insektenreste treffen die Folie – nicht Ihren Lack. Das Auto sieht aus wie vorher, nur besser geschützt.</p></div></details>
+          </header>
+          <div class="pf-block">
+            <p class="pf-lab">Fahrzeuggröße <span data-out="g-ex">z. B. 3er, Tiguan, Model 3</span></p>
             <div class="hk-tabs pf-tabs" role="radiogroup" aria-label="Fahrzeuggröße" data-tabs="g">
               <span class="hk-ind" aria-hidden="true"></span>
               <button class="hk-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-v="klein">Klein</button>
               <button class="hk-tab is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-v="mittel">Mittel</button>
               <button class="hk-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-v="gross">Groß</button>
             </div>
-          <p class="pf-tabs-ex" data-out="g-ex">z. B. 3er, Tiguan, Model 3</p>
-        </div>
-        <fieldset class="pf-picker">
-          <legend class="sr-only">Paket</legend>
-          <div class="pf-picks">
-              <label class="pf-pick" data-p="front-basic">
-                <input class="sr-only" type="radio" name="pf-p" value="front-basic" />
-                <span class="pf-pick-img"><img src="assets/3d/oben-front-basic.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Ganze Motorhaube, Ganze Frontstoßstange" loading="eager" decoding="async" /></span>
-                <span class="pf-cap"><span class="pf-cap-n">Front Basic</span><b class="pf-cap-p" data-price="front-basic">1.090 €</b></span>
-              </label>
-              <label class="pf-pick" data-p="frontpaket">
-                <input class="sr-only" type="radio" name="pf-p" value="frontpaket" checked />
-                <span class="pf-pick-img"><img src="assets/3d/oben-frontpaket.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Ganze Motorhaube und Stoßstange, Ganze Kotflügel vorne, Außenspiegel und Scheinwerfer, A-Säulen bis aufs Dach, ca. 15 cm, Dachkante vorne, ca. 15 cm" loading="eager" decoding="async" /></span>
-                <span class="pf-cap"><span class="pf-cap-r">Unsere Empfehlung</span><span class="pf-cap-n">Frontpaket</span><b class="pf-cap-p" data-price="frontpaket">1.990 €</b></span>
-              </label>
-              <label class="pf-pick" data-p="alltag">
-                <input class="sr-only" type="radio" name="pf-p" value="alltag" />
-                <span class="pf-pick-img"><img src="assets/3d/oben-alltag.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Alle Türeinstiege, Ladekante an der Heckklappe, Vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten, ca. 1 cm breit" loading="eager" decoding="async" /></span>
-                <span class="pf-cap"><span class="pf-cap-n">Alltagspaket</span><b class="pf-cap-p">ab 440 €</b></span>
-              </label>
-              <label class="pf-pick" data-p="full-body">
-                <input class="sr-only" type="radio" name="pf-p" value="full-body" />
-                <span class="pf-pick-img"><img src="assets/3d/oben-full-body.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Alle lackierten Außenteile, Alltagspaket inklusive" loading="eager" decoding="async" /></span>
-                <span class="pf-cap"><span class="pf-cap-n">Full Body</span><b class="pf-cap-p" data-price="full-body">4.990 €</b></span>
-              </label>
           </div>
-        </fieldset>
-        <aside class="pf-card" aria-labelledby="pf-card-n">
-          <div class="pf-card-a">
-            <p class="pf-card-name" id="pf-card-n" data-out="name">Frontpaket · Mittel</p>
-            <p class="pf-card-d" data-out="what">Die ganze Front – alles, was Steine abbekommt.</p>
-            <ul class="pf-pts" data-pts="front-basic" hidden>
-              <li><button class="pf-pt" type="button" disabled data-view="hood" data-z="hood">Ganze Motorhaube</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="bumper" data-z="bumper">Ganze Frontstoßstange</button></li>
-            </ul>
-            <ul class="pf-pts" data-pts="frontpaket">
-              <li><button class="pf-pt" type="button" disabled data-view="front-basic" data-z="hood bumper">Ganze Motorhaube und Stoßstange</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="fender" data-z="fender">Ganze Kotflügel vorne</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="mirror" data-z="mirror lamp">Außenspiegel und Scheinwerfer</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="pillar" data-z="pillar">A-Säulen bis aufs Dach, ca. 15 cm</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="roofEdge" data-z="roofEdge">Dachkante vorne, ca. 15 cm</button></li>
-            </ul>
-            <ul class="pf-pts" data-pts="full-body" hidden>
-              <li><button class="pf-pt" type="button" disabled data-view="full-body" data-z="hood bumper fender mirror lamp pillar roofEdge body">Alle lackierten Außenteile</button></li>
-              <li><span class="pf-pt">Kanten umgelegt, wo möglich</span></li>
-              <li><button class="pf-pt" type="button" disabled data-view="alltag" data-z="sill ladekante frunk griff kante">Alltagspaket inklusive</button></li>
-              <li><span class="pf-pt">Der beste Schutz für den Wiederverkauf</span></li>
-            </ul>
-            <dl class="pf-rows">
-              <div class="pf-row" data-row="du"><dt>Dauer</dt><dd><span data-out="dauer">1,5 – 2 Tage</span></dd></div>
-              <div class="pf-row" data-row="pk" data-pkrow hidden><dt>Paket</dt><dd><span data-out="pk">1.990 €</span></dd></div>
-            </dl>
-            <div class="pf-addw" data-addw>
-              <button class="pf-add" type="button" aria-pressed="false" aria-expanded="false" aria-controls="pf-doors" data-add>
-                <span class="pf-add-n">Alltagspaket<span class="sr-only"> hinzufügen, danach Türen wählen</span></span>
-                <span class="pf-add-p">+ <span data-out="a-price">540 €</span></span>
-              </button>
-              <div data-atmore><details class="pf-more pf-more--s"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm)</p></div></details></div>
+          <div class="pf-block" data-ctl hidden>
+            <p class="pf-lab">Lackfarbe <span data-out="lack">Weiß</span></p>
+            <div class="pf-sws" role="radiogroup" aria-label="Lackfarbe"><button class="pf-sw pf-sw--weiss" type="button" role="radio" aria-checked="true" tabindex="0" data-c="weiss" aria-label="Weiß" title="Weiß"></button><button class="pf-sw pf-sw--silber" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="silber" aria-label="Silber" title="Silber"></button><button class="pf-sw pf-sw--grau" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="grau" aria-label="Grau" title="Grau"></button><button class="pf-sw pf-sw--schwarz" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="schwarz" aria-label="Schwarz" title="Schwarz"></button><button class="pf-sw pf-sw--rot" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="rot" aria-label="Rot" title="Rot"></button><button class="pf-sw pf-sw--blau" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="blau" aria-label="Blau" title="Blau"></button></div>
+          </div>
+          <fieldset class="pf-block pf-picker">
+            <legend class="pf-lab">Paket</legend>
+            <div class="pf-picks">
+              <div class="pf-pick" data-p="front-basic">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pf-p" value="front-basic" />
+                  <img src="assets/3d/oben-front-basic.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Ganze Motorhaube, Ganze Frontstoßstange" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-n">Front Basic</span></span>
+                  <b class="pf-cap-p" data-price="front-basic">1.090 €</b>
+                </label>
+                <div class="pf-open" data-pts="front-basic" hidden>
+                  <p class="pf-open-t">Die zwei Teile, die die meisten Steinschläge abbekommen.</p>
+                  <ul class="pf-pts">
+                    <li><button class="pf-pt" type="button" disabled data-view="hood" data-z="hood">Ganze Motorhaube</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="bumper" data-z="bumper">Ganze Frontstoßstange</button></li>
+                  </ul>
+                  <p class="pf-open-d">Dauer: ca. 1 Tag</p>
+                </div>
+              </div>
+              <div class="pf-pick" data-p="frontpaket">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pf-p" value="frontpaket" checked />
+                  <img src="assets/3d/oben-frontpaket.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Ganze Motorhaube und Stoßstange, Ganze Kotflügel vorne, Außenspiegel und Scheinwerfer, A-Säulen bis aufs Dach, ca. 15 cm, Dachkante vorne, ca. 15 cm" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-r">Unsere Empfehlung</span><span class="pf-cap-n">Frontpaket</span></span>
+                  <b class="pf-cap-p" data-price="frontpaket">1.990 €</b>
+                </label>
+                <div class="pf-open" data-pts="frontpaket">
+                  <p class="pf-open-t">Die ganze Front – alles, was Steine abbekommt.</p>
+                  <ul class="pf-pts">
+                    <li><button class="pf-pt" type="button" disabled data-view="front-basic" data-z="hood bumper">Ganze Motorhaube und Stoßstange</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="fender" data-z="fender">Ganze Kotflügel vorne</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="mirror" data-z="mirror lamp">Außenspiegel und Scheinwerfer</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="pillar" data-z="pillar">A-Säulen bis aufs Dach, ca. 15 cm</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="roofEdge" data-z="roofEdge">Dachkante vorne, ca. 15 cm</button></li>
+                  </ul>
+                  <p class="pf-open-d">Dauer: 1,5 – 2 Tage</p>
+                </div>
+              </div>
+              <div class="pf-pick" data-p="alltag">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pf-p" value="alltag" />
+                  <img src="assets/3d/oben-alltag.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Alle Türeinstiege, Ladekante an der Heckklappe, Vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten, ca. 1 cm breit" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-n">Alltagspaket</span></span>
+                  <b class="pf-cap-p" data-alltag-p>ab 440 €</b>
+                </label>
+                <div class="pf-open" data-pts="alltag" hidden>
+                  <p class="pf-open-t">Wo man ein- und auslädt und die Tür aufgeht.</p>
+                  <ul class="pf-pts">
+                    <li><button class="pf-pt" type="button" disabled data-view="sill" data-z="sill">Alle Türeinstiege</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="ladekante" data-z="ladekante">Ladekante an der Heckklappe</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="frunk" data-z="frunk">Vorderer Kofferraum (z. B. Porsche)</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="griff" data-z="griff">Türgriffmulden</button></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="kante" data-z="kante">Türkanten, ca. 1 cm breit</button></li>
+                  </ul>
+                  <p class="pf-open-d">Dauer: ca. ½ Tag</p>
+                  <div data-doors-in></div>
+                </div>
+              </div>
+              <div class="pf-pick" data-p="full-body">
+                <label class="pf-pick-l">
+                  <input class="sr-only" type="radio" name="pf-p" value="full-body" />
+                  <img src="assets/3d/oben-full-body.webp" width="800" height="420" alt="Auto von oben, Folie in Türkis: Alle lackierten Außenteile, Alltagspaket inklusive" loading="eager" decoding="async" />
+                  <span class="pf-cap"><span class="pf-cap-n">Full Body</span></span>
+                  <b class="pf-cap-p" data-price="full-body">4.990 €</b>
+                </label>
+                <div class="pf-open" data-pts="full-body" hidden>
+                  <p class="pf-open-t">Das ganze Auto – jedes lackierte Außenteil.</p>
+                  <ul class="pf-pts">
+                    <li><button class="pf-pt" type="button" disabled data-view="full-body" data-z="hood bumper fender mirror lamp pillar roofEdge body">Alle lackierten Außenteile</button></li>
+                    <li><span class="pf-pt">Kanten umgelegt, wo möglich</span></li>
+                    <li><button class="pf-pt" type="button" disabled data-view="alltag" data-z="sill ladekante frunk griff kante">Alltagspaket inklusive</button></li>
+                    <li><span class="pf-pt">Der beste Schutz für den Wiederverkauf</span></li>
+                  </ul>
+                  <p class="pf-open-d">Dauer: 4 – 5 Tage</p>
+                </div>
+              </div>
             </div>
-            <ul class="pf-pts" data-pts="alltag" hidden>
-              <li><button class="pf-pt" type="button" disabled data-view="sill" data-z="sill">Alle Türeinstiege</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="ladekante" data-z="ladekante">Ladekante an der Heckklappe</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="frunk" data-z="frunk">Vorderer Kofferraum (z. B. Porsche)</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="griff" data-z="griff">Türgriffmulden</button></li>
-              <li><button class="pf-pt" type="button" disabled data-view="kante" data-z="kante">Türkanten, ca. 1 cm breit</button></li>
-            </ul>
-            <dl class="pf-rows pf-incl" data-incl hidden>
-              <div class="pf-row" data-row="incl"><dt>Alltagspaket</dt><dd>inklusive</dd></div>
-            </dl>
-            <div class="pf-doors" id="pf-doors" data-doors hidden>
+          </fieldset>
+          <div class="pf-block pf-addw" data-addw>
+            <button class="pf-add" type="button" aria-pressed="false" aria-expanded="false" aria-controls="pf-doors" data-add>
+              <span class="pf-add-n">Alltagspaket dazu<span class="sr-only">, danach Türen wählen</span></span>
+              <span class="pf-add-p">+ <span data-out="a-price">540 €</span></span>
+            </button>
+            <div data-doors-out>
+              <div class="pf-doors" id="pf-doors" data-doors hidden>
             <div class="hk-tabs pf-tabs" role="radiogroup" aria-label="Türen" data-tabs="t">
               <span class="hk-ind" aria-hidden="true"></span>
               <button class="hk-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-v="2">2-Türer</button>
               <button class="hk-tab is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-v="4">4-Türer</button>
             </div>
-              <p class="pf-tabs-ex" data-out="t-ex">Limousine, Kombi, SUV</p>
+                <p class="pf-tabs-ex" data-out="t-ex">Limousine, Kombi, SUV</p>
+              </div>
             </div>
-            <dl class="pf-rows" data-kombi hidden>
-              <div class="pf-row" data-row="kombi" title="Front Basic oder Frontpaket + Alltagspaket"><dt>Kombi-Rabatt<sup class="pf-fnr"><a href="#pf-fn-2" aria-label="Fußnote 2">2</a></sup></dt><dd>– 100 €</dd></div>
+            <details class="pf-more pf-more--s"><summary><span class="pf-more-o">Mehr anzeigen</span><span class="pf-more-c">Weniger anzeigen</span><span class="pf-more-i" aria-hidden="true"></span></summary><div class="pf-more-b"><p>Alle Türeinstiege, Ladekante Heckklappe, vorderer Kofferraum (z. B. Porsche), Türgriffmulden, Türkanten (ca. 1 cm)</p></div></details>
+          </div>
+          <div class="pf-block pf-sum">
+            <p class="pf-lab">Ihre Auswahl</p>
+            <dl class="pf-rows">
+              <div class="pf-row" data-row="pk"><dt><span data-out="name">Frontpaket · Mittel</span></dt><dd><span data-out="pk">1.990 €</span></dd></div>
+              <div class="pf-row" data-row="al" data-kombi hidden><dt>Alltagspaket, <span data-out="t-n">4-Türer</span></dt><dd><span data-out="a-price">540 €</span></dd></div>
+              <div class="pf-row" data-row="kombi" data-kombi hidden title="Front Basic oder Frontpaket + Alltagspaket"><dt>Kombi-Rabatt<sup class="pf-fnr"><a href="#pf-fn-2" aria-label="Fußnote 2">2</a></sup></dt><dd>– 100 €</dd></div>
+              <div class="pf-row" data-row="incl" data-incl hidden><dt>Alltagspaket</dt><dd>inklusive</dd></div>
+              <div class="pf-row" data-row="du"><dt>Dauer</dt><dd><span data-out="dauer">1,5 – 2 Tage</span></dd></div>
             </dl>
+            <p class="pf-card-s pf-card-s--o" data-intro>Die ersten 10 Autos 2027 folieren wir 15 % günstiger.<sup class="pf-fnr"><a href="#pf-fn-3" id="pf-fnr-3" aria-label="Fußnote 3">3</a></sup></p>
+            <a class="pf-tl" href="/buchen" data-visit>Besichtigung vereinbaren<span class="pf-chev" aria-hidden="true">›</span></a>
           </div>
-          <div class="pf-card-b">
-            <p class="pf-total" aria-live="polite"><span class="sr-only">Gesamtpreis: </span><span data-out="total">1.990 €</span></p>
-            <p class="pf-card-s">Inkl. 20 % USt.<sup class="pf-fnr"><a href="#pf-fn-1" id="pf-fnr-1" aria-label="Fußnote 1">1</a></sup></p>
-            <div class="pf-intro" data-intro>
-              <p class="pf-card-s pf-card-s--o">Die ersten 10 Autos 2027 folieren wir 15 % günstiger.<sup class="pf-fnr"><a href="#pf-fn-3" id="pf-fnr-3" aria-label="Fußnote 3">3</a></sup></p>
-            </div>
-            <a class="hk-cta pf-go" data-wa href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Frontpaket%2C%20Mittel%20(z.%20B.%203er%2C%20Tiguan%2C%20Model%203)%2C%201.990%20%E2%82%AC." target="_blank" rel="noreferrer">Per WhatsApp anfragen</a>
-            <a class="pf-tl" href="/buchen">Besichtigung vereinbaren<span class="pf-chev" aria-hidden="true">›</span></a>
-          </div>
-        </aside>
+        </div>
       </div>
-      <!-- the phone bar (< 700 px): a copy of the card's summary, fixed to the bottom. ppf.js shows it only while the
-           photos are on screen and the card is not (the card already has the total and the button); without JS it
-           never shows. -->
-      <div class="pf-bar" aria-hidden="true" data-bar>
-        <div class="pf-bar-t"><p class="pf-bar-l" data-out="bar-name">Frontpaket · Mittel</p><p class="pf-bar-p" data-out="total">1.990 €</p></div>
-        <a class="hk-cta pf-go pf-bar-b" data-wa href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Frontpaket%2C%20Mittel%20(z.%20B.%203er%2C%20Tiguan%2C%20Model%203)%2C%201.990%20%E2%82%AC." target="_blank" rel="noreferrer" tabindex="-1">Anfragen</a>
+      <!-- the price bar: stays at the bottom of the screen as long as the configurator is in view (position: sticky, no JS) -->
+      <div class="pf-bar" data-bar>
+        <div class="pf-bar-n"><p class="pf-bar-l" data-out="bar-name">Frontpaket · Mittel</p><p class="pf-bar-s">Dauer: <span data-out="dauer">1,5 – 2 Tage</span></p></div>
+        <div class="pf-bar-t"><p class="pf-bar-p" aria-live="polite"><span class="sr-only">Gesamtpreis: </span><span data-out="total">1.990 €</span></p><p class="pf-bar-s">Inkl. 20 % USt.<sup class="pf-fnr"><a href="#pf-fn-1" id="pf-fnr-1" aria-label="Fußnote 1">1</a></sup></p></div>
+        <a class="pf-bar-v" href="/buchen">Besichtigung vereinbaren</a>
+        <a class="hk-cta pf-go pf-bar-b" data-wa href="https://wa.me/436642546078?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Lackschutzfolie%3A%20Frontpaket%2C%20Mittel%20(z.%20B.%203er%2C%20Tiguan%2C%20Model%203)%2C%201.990%20%E2%82%AC." target="_blank" rel="noreferrer"><span class="pf-w-l">Per WhatsApp anfragen</span><span class="pf-w-s" aria-hidden="true">Anfragen</span></a>
       </div>
     </section>
     <script type="application/json" id="pf-data">{"d":{"groessen":[["Klein","z. B. Polo, Golf, A3"],["Mittel","z. B. 3er, Tiguan, Model 3"],["Groß","z. B. X5, Q7, Cayenne"]],"tueren":[["2-Türer","z. B. Coupé, 911"],["4-Türer","Limousine, Kombi, SUV"]],"alltag":[440,540],"alltagText":"Wo man ein- und auslädt und die Tür aufgeht.","alltagDauer":"ca. ½ Tag","alltagSize":"Das Alltagspaket richtet sich nach der Zahl der Türen, nicht nach der Größe.","rabatt":100,"pakete":[{"name":"Front Basic","preise":[990,1090,1190],"text":"Die zwei Teile, die die meisten Steinschläge abbekommen.","dauer":"ca. 1 Tag"},{"name":"Frontpaket","preise":[1790,1990,2190],"text":"Die ganze Front – alles, was Steine abbekommt.","dauer":"1,5 – 2 Tage"},{"name":"Full Body","preise":[4490,4990,5490],"text":"Das ganze Auto – jedes lackierte Außenteil.","dauer":"4 – 5 Tage"}]},"film":{"front-basic":["hood","bumper"],"frontpaket":["hood","bumper","fender","mirror","lamp","pillar","roofEdge"],"alltag":["sill","ladekante","frunk","griff","kante"],"full-body":["hood","bumper","fender","mirror","lamp","pillar","roofEdge","body","sill","ladekante","frunk","griff","kante"]},"say":{"film":"Türkis = hier kommt Folie drauf.","echt":"Unsichtbar – glasklar und glänzend.","stein":"Steinschläge, Kratzer und Insektenreste treffen die Folie – nicht Ihren Lack.","front":"Front Basic: Die zwei Teile, die die meisten Steinschläge abbekommen."},"slug":{"Front Basic":"front-basic","Frontpaket":"frontpaket","Full Body":"full-body"},"g":["klein","mittel","gross"],"full":"Full Body","wa":"Hallo, ich interessiere mich für Lackschutzfolie","tel":"436642546078"}</script>
