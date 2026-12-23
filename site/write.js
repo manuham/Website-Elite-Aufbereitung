@@ -70,6 +70,12 @@
     return el.hxLetters;
   }
 
+  /* 2026-12-23, round 1 (Manuel: "Start round 1", AUDIT-2026-12-23.md): the letter effect belongs to ONE headline per page, its <h1>. It ran on nearly
+     every heading and so meant nothing. Every other heading fades in as one block, no blur, no movement; the callers
+     and their timelines stay as they were. The legal pages have no effect at all. */
+  const FADE = 0.3;
+  const written = (el) => !!el.closest('h1') && !document.body.classList.contains('rc-page');
+
   const from = () => ({ opacity: 0, top: `${RISE}em`, filter: `blur(${BLUR}px)` });
 
   /** The old reveal hid each line inside a mask (`.xx-line`, overflow hidden) and parked it 160 %
@@ -80,7 +86,8 @@
     els.forEach((el) => {
       gsap.set(el, { y: 0, yPercent: 0 });
       if (reduced) return;
-      gsap.set(letters(el), from());
+      if (written(el)) gsap.set(letters(el), from());
+      else { el.setAttribute('data-hx-plain', ''); gsap.set(el, { opacity: 0 }); }
       // a mask is a clipping wrapper around this line alone (.hx-line, .hb-line, .hx-word …)
       const mask = el.parentElement;
       if (mask && mask.children.length === 1 && /hidden|clip/.test(getComputedStyle(mask).overflow)) mask.style.overflow = 'visible';
@@ -94,6 +101,7 @@
     if (reduced) return tl;
     let at = 0;
     els.forEach((el) => {
+      if (!written(el)) { tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: FADE, ease: 'none' }, 0); return; }
       const ls = letters(el);
       const step = Math.min(STEP, MAX / Math.max(1, ls.length));
       tl.fromTo(ls, from(), {
@@ -112,5 +120,6 @@
   setTimeout(() => {
     if (!window.gsap || gsap.ticker.frame > 0) return;
     document.querySelectorAll('.hx-ch').forEach((s) => { s.style.opacity = '1'; s.style.top = '0'; s.style.filter = 'none'; });
+    document.querySelectorAll('[data-hx-plain]').forEach((s) => { s.style.opacity = '1'; });
   }, 2500);
 })();

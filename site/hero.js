@@ -482,6 +482,7 @@
     if (e && e.type === 'scroll') img.fetchPriority = 'high';
     if (vanPrimed) return;
     vanPrimed = true;
+    $$('source[data-srcset]', vanImg).forEach((s) => { s.srcset = s.dataset.srcset; delete s.dataset.srcset; });
     if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
     if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
   }

@@ -181,12 +181,14 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z" /></svg>
       </a>
       <!-- 2026-09-25, Manuel: „Buchen" slides out of the calendar on hover, the same way the number does -->
-      <a href="/buchen" aria-label="Termin buchen" class="group flex items-center gap-2 text-champagne hover:text-emerald-300 transition-colors">
-        <span class="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-500 group-hover:max-w-[150px] group-hover:opacity-100 font-sans text-[14px] font-medium">Buchen</span>
+      <!-- 2026-12-23, round 1 (Manuel: "Start round 1", AUDIT-2026-12-23.md): the words are always there, a touch screen has no hover -->
+      <a href="/buchen" class="el-nav-book flex items-center gap-2 transition-colors">
+        <span class="whitespace-nowrap">Termin buchen</span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
       </a>
     </div>
 
+    <a href="/buchen" aria-label="Termin buchen" class="el-nav-buch lg:hidden">Buchen</a>
     <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -201,7 +203,7 @@
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Termin buchen</a>
   </div>
 
   <!-- ===================================================================================
@@ -266,7 +268,7 @@
           <p class="hx-van-head">Mobiler Service.</p>
           <div class="hx-van-frame">
           <div class="hx-van-img">
-            <img alt="Der weiße Elité-Van" decoding="async" data-srcset="assets/img/van-1024.webp 1024w, assets/img/van-1672.webp 1672w" sizes="100vw" data-src="assets/img/van-1672.webp" />
+            <picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/img/van-echt-hoch-800.webp 800w, assets/img/van-echt-hoch-1200.webp 1200w" sizes="100vw" /><img alt="Der Elité-Van bei einem Kunden, davor ein frisch gewaschenes blaues Auto" decoding="async" data-srcset="assets/img/van-echt-960.webp 960w, assets/img/van-echt-1536.webp 1536w" sizes="100vw" data-src="assets/img/van-echt-1536.webp" /></picture>
           </div>
           <div class="hx-van-scrim" aria-hidden="true"></div>
           <div class="hx-van-floor" aria-hidden="true"></div>
@@ -300,25 +302,6 @@
              „Präzision." Inter 700 (hero.css). Buttons side by side, his word. -->
 
         <!-- Manuel's chosen copy and Polestar-inspired local study, 2026-10-09. -->
-        <!-- 2026-11-01, Manuel: „Yes, add a link". The words are Matthias' (Care-Factory/care/matthias-kaufmann/inbox/01-winterschutz-seite.md).
-             Under the bar, the van covers it as it lands, and hero.js takes it away after his last date. -->
-        <!-- ⛔ 2026-11-04: the ribbon is superseded by the card below (Matthias via Manuel: „wants the winterpaket to be more
-             pushed on his hero page"). Its markup, word for word, is in README.md („2026-11-04 — the Winterpaket pushed") —
-             not here, because this comment ships to the live page and the 21.12. reminder looks for the ribbon's id there. -->
-        <!-- 2026-11-04 — the Winterpaket's card: Manuel picked idea 2 of 2, „a big frosted card beside the normal hero".
-             Every word is Matthias' (Care-Factory/care/matthias-kaufmann/inbox/01-winterschutz-seite.md). It lies under the
-             van like the ribbon did, leaves with the small print as the van rises, and hero.js removes it after data-until. -->
-        <div class="hx-winter-wrap" data-until="2026-12-20">
-          <a class="hx-winter hx-reveal" href="/winterschutz">
-            <!-- 2026-12-19, NO-AI-LOOK § 3.1: nothing above the heading. The product's name IS the card's title now, and
-                 Matthias' line under it reads as the buchen.html two-tone line: the first word in ink, the rest grey. -->
-            <span class="hx-winter-t">Élite Winterschutz</span>
-            <span class="hx-winter-s"><b>Winterpaket</b> für Lack, Scheibe und Türgummis</span>
-            <span class="hx-winter-p">Ab 340 €.</span>
-            <span class="hx-winter-d">Termine bis 20. Dezember 2026.</span>
-            <span class="hx-winter-b">Zum Winterpaket</span>
-          </a>
-        </div>
         <!-- 2026-12-19, Manuel: „ich muss erstmal längere Zeit scrollen, bis ich die Lackschutzfolie und den Pflegeplan finde".
              The same slot as the Winterpaket's card, for after its date: hidden while that card is still in the page
              (design.css, .hx-neu-wrap), shown once hero.js has removed it after 20.12. It carries .hx-winter-wrap
@@ -719,13 +702,13 @@
 
         <div class="hm-start">
           <span class="hm-pin" aria-hidden="true"></span>
-          <span class="hm-start-t">Studio Feldkirch</span>
-          <span class="hm-start-a">Ketschelenstraße 1, 6800 Feldkirch</span>
+          <span class="hm-start-t">Unsere Studios</span>
+          <span class="hm-start-a">Feldkirch und Nüziders</span>
         </div>
 
         <ol class="hm-steps">
           <li class="hm-row hm-row--a">
-            <figure class="hm-media hm-media--screen"><img alt="Die Buchung: „Wo soll es stattfinden?&quot; — Im Studio oder Mobiler Service" loading="lazy" decoding="async" width="1600" height="875" srcset="assets/img/route-screen-v1016-960.webp 960w, assets/img/route-screen-v1016-1600.webp 1600w" sizes="(min-width: 700px) 45vw, 90vw" src="assets/img/route-screen-v1016-1600.webp" /></figure>
+            <figure class="hm-media hm-media--screen"><img alt="Die Buchung: der Kalender mit freien Tagen und Uhrzeiten" loading="lazy" decoding="async" width="1600" height="875" srcset="assets/img/route-screen-v1223-960.webp 960w, assets/img/route-screen-v1223-1600.webp 1600w" sizes="(min-width: 700px) 45vw, 90vw" src="assets/img/route-screen-v1223-1600.webp" /></figure>
             <span class="hm-stop" aria-hidden="true"></span>
             <div class="hm-text">
               <h3 class="hm-step">Termin auswählen.</h3>
@@ -753,7 +736,7 @@
         <div class="hm-fork">
           <a class="hm-dest" href="/buchen">
             <span class="hm-dest-k">Im Studio</span>
-            <span class="hm-dest-t">Ketschelenstraße 1, 6800 Feldkirch</span>
+            <span class="hm-dest-t">Feldkirch und Nüziders</span>
             <span class="hm-dest-b">Termin buchen</span>
           </a>
           <a class="hm-dest hm-dest--mobil" href="/buchen?service=mobil">
@@ -811,7 +794,7 @@
 
       <div class="hs-foot">
         <div class="hs-cta">
-          <a class="hs-btn" href="/buchen">Jetzt buchen</a>
+          <a class="hs-btn" href="/buchen">Termin buchen</a>
           <a class="hs-tel" href="tel:+436642546078">Oder rufen Sie uns an — +43 664 2546078</a>
         </div>
       </div>
@@ -1597,7 +1580,7 @@
           </button></h4>
           <div class="hq-a" id="hq-a-7" role="region" aria-labelledby="hq-q-7">
             <div class="hq-a-in">
-              <p>Wir haben zwei Standorte in Vorarlberg: Ketschelenstraße 1 in 6800 Feldkirch und Bundesstraße 2a in 6714 Nüziders (ab 2. November 2026 wieder geöffnet). Alternativ kommen wir mit dem mobilen Service direkt zu Ihnen.</p>
+              <p>Wir haben zwei Standorte in Vorarlberg: Ketschelenstraße 1 in 6800 Feldkirch und Bundesstraße 2a in 6714 Nüziders. Alternativ kommen wir mit dem mobilen Service direkt zu Ihnen.</p>
             </div>
           </div>
         </div>
@@ -1637,7 +1620,7 @@
           <li><a href="tel:+436642546078">+43 664 2546078</a></li>
           <li><a href="mailto:info.eliteaufbereitung@gmail.com">info.eliteaufbereitung@gmail.com</a></li>
         </ul>
-        <a class="hq-book" href="/buchen">Jetzt Termin buchen</a>
+        <a class="hq-book" href="/buchen">Termin buchen</a>
       </div>
       </div>
       <!-- faq:end -->

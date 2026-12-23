@@ -17,9 +17,19 @@ const WIX_REDIRECTS = [
     ['/s-projects-side-by-side', '/projekte'],
 ];
 
+// 2026-12-23: the Winterpaket ended on 20 December 2026. 302, not 301: the page can come back next autumn.
+const PAUSED = [['/winterschutz', '/']];
+
 describe('vercel.json — legacy Wix redirects', () => {
-    it('declares exactly the seven redirects, no blanket rule', () => {
-        expect(config.redirects).toHaveLength(WIX_REDIRECTS.length);
+    it('declares exactly the seven redirects and the paused pages, no blanket rule', () => {
+        expect(config.redirects).toHaveLength(WIX_REDIRECTS.length + PAUSED.length);
+    });
+
+    it.each(PAUSED)('%s redirects 302 to %s and has no page of its own', (source, destination) => {
+        const rule = config.redirects.find((r) => r.source === source);
+        expect(rule?.destination).toBe(destination);
+        expect(rule?.statusCode).toBe(302);
+        expect(existsSync(new URL(`./site${source}.html`, import.meta.url))).toBe(false);
     });
 
     it.each(WIX_REDIRECTS)('%s redirects 301 to %s', (source, destination) => {
@@ -42,7 +52,7 @@ describe('vercel.json — legacy Wix redirects', () => {
 
     it('does not redirect anything else — unknown URLs must keep 404-ing honestly', () => {
         const declared = config.redirects.map((r) => r.source).sort();
-        expect(declared).toEqual(WIX_REDIRECTS.map(([s]) => s).sort());
+        expect(declared).toEqual([...WIX_REDIRECTS, ...PAUSED].map(([s]) => s).sort());
     });
 });
 
@@ -62,7 +72,7 @@ describe('vercel.json — clean URLs (the static relaunch, 2026-09-26)', () => {
 
     it('has a real document for every page, named after its path', () => {
         for (const path of [
-            '/mobiler-service', '/elite-endstufe', '/projekte', '/buchen', '/kontakt', '/winterschutz', '/lackschutzfolie', '/pflegeplan',
+            '/mobiler-service', '/elite-endstufe', '/projekte', '/buchen', '/kontakt', '/lackschutzfolie', '/pflegeplan',
             '/impressum', '/datenschutz', '/agb', '/widerruf',
         ]) {
             const file = new URL(`./site${path}.html`, import.meta.url);

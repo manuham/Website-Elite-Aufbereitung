@@ -4,6 +4,11 @@
   "framework": null,
   "redirects": [
     {
+      "source": "/winterschutz",
+      "destination": "/",
+      "statusCode": 302
+    },
+    {
       "source": "/kopie-von-polieren",
       "destination": "/elite-endstufe",
       "statusCode": 301

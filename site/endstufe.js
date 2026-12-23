@@ -128,17 +128,21 @@
     const snd = $('.es-reel-snd', wordsSec);
     const bar = $('.es-reel-bar i', wordsSec);
     if (video && 'IntersectionObserver' in window) {
+      // 2026-12-23: the 12 MB film is fetched only when somebody presses play; until then the still stands there
+      const reel = video.closest('.es-reel');
       const load = () => {
-        if (video.src) return;
+        if (video.src || reel.classList.contains('is-wait')) return;
         video.src = video.dataset.src;
         video.load();
       };
       new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) load(); }), { rootMargin: '600px 0px' }).observe(video);
       new IntersectionObserver((seen) => seen.forEach((e) => {
-        if (e.isIntersecting) { load(); video.play().catch(() => {}); } else video.pause();
+        if (!video.src) return;
+        if (e.isIntersecting) video.play().catch(() => {}); else video.pause();
       }), { threshold: 0.35 }).observe(video);
       if (snd) {
         snd.addEventListener('click', () => {
+          reel.classList.remove('is-wait');
           load();
           video.muted = !video.muted;
           snd.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
@@ -147,7 +151,7 @@
         });
       }
       // a click on the picture itself pauses and resumes it
-      video.addEventListener('click', () => { if (video.paused) video.play().catch(() => {}); else video.pause(); });
+      video.addEventListener('click', () => { if (!video.src) snd.click(); else if (video.paused) video.play().catch(() => {}); else video.pause(); });
       if (bar) video.addEventListener('timeupdate', () => { bar.style.transform = `scaleX(${video.duration ? video.currentTime / video.duration : 0})`; });
     }
   }
@@ -229,18 +233,18 @@
       });
       tl.addLabel('ask', 0);
       for (let k = 0; k < n; k++) tl.addLabel(`i${k}`, k + 1);
-      tl.fromTo(ask, { scale: 1, autoAlpha: 1, filter: 'blur(0px)' }, { scale: 1.45, autoAlpha: 0, filter: 'blur(12px)', duration: 0.45, ease: 'power2.in' }, 0.3)
+      tl.fromTo(ask, { scale: 1, autoAlpha: 1 }, { scale: 1.08, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, 0.3)
         .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'none' }, 0.32)
         .fromTo(chrome, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none' }, 0.6)
-        .fromTo(items[0], { autoAlpha: 0, y: 70, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out' }, 0.55);
+        .fromTo(items[0], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power3.out' }, 0.55);
       imgs.forEach((im, k) => tl.fromTo(im, { scale: 1.14 }, { scale: 1, duration: 1.6, ease: 'none' }, Math.max(0, k + 0.4)));
       for (let k = 0; k < n - 1; k++) {
         const at = k + 1;
-        tl.to(items[k], { autoAlpha: 0, y: -46, filter: 'blur(8px)', duration: 0.28, ease: 'power2.in' }, at + 0.3)
+        tl.to(items[k], { autoAlpha: 0, y: -16, duration: 0.28, ease: 'power2.in' }, at + 0.3)
           .to(bgs[k], { opacity: 0, duration: 0.5, ease: 'none' }, at + 0.3)
           .fromTo(bgs[k + 1], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none', immediateRender: false }, at + 0.3)
-          .fromTo(items[k + 1], { autoAlpha: 0, y: 70, filter: 'blur(10px)' },
-            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out', immediateRender: false }, at + 0.52);
+          .fromTo(items[k + 1], { autoAlpha: 0, y: 24 },
+            { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power3.out', immediateRender: false }, at + 0.52);
       }
       tl.to({}, { duration: 0.001 }, n);
     });
@@ -268,8 +272,8 @@
     const unbox = (scrollTrigger, slow = 1) => gsap.timeline({ scrollTrigger })
       .fromTo($('.es-box-lid', gift), { y: 0 }, { y: () => -box.clientHeight, duration: 1 * slow, ease: 'power2.inOut' }, 0)
       .fromTo($('.es-box-glow', gift), { opacity: 0, scaleY: 0.25 }, { opacity: 1, scaleY: 1, duration: 1 * slow, ease: 'power2.out' }, 0.1 * slow)
-      .fromTo($$('.es-gift-l span', gift), { yPercent: 130, opacity: 0.2, filter: 'blur(8px)' },
-        { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6 * slow, ease: 'power3.out', stagger: 0.32 * slow }, 0.45 * slow)
+      .fromTo($$('.es-gift-l span', gift), { yPercent: 40, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.6 * slow, ease: 'power3.out', stagger: 0.32 * slow }, 0.45 * slow)
       .fromTo($('.es-gift-d', gift), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 * slow, ease: 'power1.out' }, 1.75 * slow)
       .to({}, { duration: 0.35 * slow });
     mm.add(BIG, () => {

@@ -171,12 +171,14 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z" /></svg>
       </a>
       <!-- 2026-09-25, Manuel: „Buchen" slides out of the calendar on hover, the same way the number does -->
-      <a href="/buchen" aria-label="Termin buchen" class="group flex items-center gap-2 text-champagne hover:text-emerald-300 transition-colors">
-        <span class="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-500 group-hover:max-w-[150px] group-hover:opacity-100 font-sans text-[14px] font-medium">Buchen</span>
+      <!-- 2026-12-23, round 1 (Manuel: "Start round 1", AUDIT-2026-12-23.md): the words are always there, a touch screen has no hover -->
+      <a href="/buchen" class="el-nav-book flex items-center gap-2 transition-colors">
+        <span class="whitespace-nowrap">Termin buchen</span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
       </a>
     </div>
 
+    <a href="/buchen" aria-label="Termin buchen" class="el-nav-buch lg:hidden">Buchen</a>
     <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -191,7 +193,7 @@
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Termin buchen</a>
   </div>
 
   <main class="ko">
@@ -204,7 +206,7 @@
         <h1 class="ko-title ko-reveal"><span>So erreichen</span><span class="ko-title-acc">Sie uns.</span></h1>
         <p class="ko-lead ko-reveal">Professionelle Fahrzeugaufbereitung in Vorarlberg. Perfektion bis ins Detail.</p>
         <div class="ko-btns ko-reveal">
-          <a class="ko-btn" href="tel:+436642546078">+43 664 2546078</a>
+          <a class="ko-btn ko-btn--ghost" href="tel:+436642546078">+43 664 2546078</a>
           <a class="ko-btn ko-btn--ghost" href="mailto:info.eliteaufbereitung@gmail.com">info.eliteaufbereitung@gmail.com</a>
         </div>
       </div>
@@ -218,7 +220,7 @@
           <address class="ko-street">Ketschelenstraße 1<br>6800 Feldkirch<br>Österreich</address>
           
           <div class="ko-adr-btns">
-            <a class="ko-mini" href="https://www.google.com/maps/search/?api=1&amp;query=Ketschelenstra%C3%9Fe%201%2C%206800%20Feldkirch%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
+            <a class="ko-mini ko-mini--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Ketschelenstra%C3%9Fe%201%2C%206800%20Feldkirch%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
             <a class="ko-mini ko-mini--ghost" href="tel:+436642546078">Anrufen</a>
           </div>
         </article>
@@ -227,7 +229,7 @@
           <address class="ko-street">Bundesstraße 2a<br>6714 Nüziders<br>Österreich</address>
           
           <div class="ko-adr-btns">
-            <a class="ko-mini" href="https://www.google.com/maps/search/?api=1&amp;query=Bundesstra%C3%9Fe%202a%2C%206714%20N%C3%BCziders%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
+            <a class="ko-mini ko-mini--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Bundesstra%C3%9Fe%202a%2C%206714%20N%C3%BCziders%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
             <a class="ko-mini ko-mini--ghost" href="tel:+436642546078">Anrufen</a>
           </div>
         </article>
@@ -247,7 +249,7 @@
         <p class="ko-hall-p ko-reveal">In unserer neugebauten Aufbereitungshalle in Nüziders haben wir den Epoxidharzboden komplett selbst umgesetzt.</p>
         <p class="ko-wrap-s ko-reveal">2026 bei Elité: <b>Über 500 Fahrzeuge aufbereitet</b>, <b>zwei Hallen</b>, und <b>ein Stammkunde war 27-mal da</b>.</p>
         <div class="ko-btns ko-reveal">
-          <a class="ko-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Bundesstra%C3%9Fe%202a%2C%206714%20N%C3%BCziders%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
+          <a class="ko-btn ko-btn--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Bundesstra%C3%9Fe%202a%2C%206714%20N%C3%BCziders%2C%20%C3%96sterreich" target="_blank" rel="noreferrer">Route planen</a>
           <a class="ko-btn ko-btn--ghost" href="/buchen">Termin buchen</a>
         </div>
       </div>
@@ -310,8 +312,8 @@
           <h2 class="ko-area-h ko-reveal">Mobiler Service. <span class="ko-area-q">Oder wir kommen zu Ihnen.</span></h2>
           <p class="ko-area-t ko-reveal">Mit dem mobilen Service sind wir in ganz Vorarlberg unterwegs<span class="ko-rest" id="ko-area-rest"> – von Bludenz über Feldkirch, Rankweil, Götzis, Hohenems und Dornbirn bis Bregenz. Es gilt eine Anfahrtspauschale von €70,-.</span><span class="ko-ell" aria-hidden="true">.</span> <button class="ko-mb" type="button" aria-expanded="false" aria-controls="ko-area-rest">Mehr anzeigen</button></p>
           <div class="ko-area-btns ko-reveal">
-            <a class="ko-btn" href="/mobiler-service">Mobiler Service ansehen</a>
-            <a class="ko-btn ko-btn--ghost" href="/buchen?service=mobil">Mobil buchen</a>
+            <a class="ko-btn ko-btn--ghost" href="/mobiler-service">Mobiler Service ansehen</a>
+            <a class="ko-btn ko-btn--ghost" href="/buchen?service=mobil">Mobilen Termin buchen</a>
           </div>
         </div>
         <div class="ko-area-fig ko-reveal">
@@ -338,7 +340,7 @@
   <!-- nx:start — generated by _build/nextsteps.mjs, do not edit -->
   <section class="nx" aria-labelledby="nx-h">
     <h2 class="nx-h" id="nx-h">Ihr nächster Schritt.</h2>
-    <ul class="nx-list"><li><a class="nx-card" href="/buchen"><img class="nx-img" src="assets/img/arbeit/n-eimer-800.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /><span class="nx-t"><span class="nx-name">Termin buchen</span><span class="nx-line">Freien Termin wählen</span></span><span class="nx-go" aria-hidden="true">›</span></a></li><li><a class="nx-card" href="/mobiler-service"><img class="nx-img" src="assets/img/van-1024.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /><span class="nx-t"><span class="nx-name">Mobiler Service</span><span class="nx-line">Wir kommen zu Ihnen, + €70,- Anfahrt</span></span><span class="nx-go" aria-hidden="true">›</span></a></li><li><a class="nx-card" href="/#preise"><img class="nx-img" src="assets/img/arbeit/i-politur-schwarz-800.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /><span class="nx-t"><span class="nx-name">Pakete und Preise</span><span class="nx-line">Alle Leistungen, ab €100,-</span></span><span class="nx-go" aria-hidden="true">›</span></a></li></ul>
+    <ul class="nx-list"><li><a class="nx-card" href="/buchen"><img class="nx-img" src="assets/img/arbeit/n-eimer-800.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /><span class="nx-t"><span class="nx-name">Termin buchen</span><span class="nx-line">Freien Termin wählen</span></span><span class="nx-go" aria-hidden="true">›</span></a></li><li><a class="nx-card" href="/mobiler-service"><img class="nx-img" src="assets/img/van-echt-960.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /><span class="nx-t"><span class="nx-name">Mobiler Service</span><span class="nx-line">Wir kommen zu Ihnen, + €70,- Anfahrt</span></span><span class="nx-go" aria-hidden="true">›</span></a></li><li><a class="nx-card" href="/#preise"><img class="nx-img" src="assets/img/arbeit/i-politur-schwarz-800.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /><span class="nx-t"><span class="nx-name">Pakete und Preise</span><span class="nx-line">Alle Leistungen, ab €100,-</span></span><span class="nx-go" aria-hidden="true">›</span></a></li></ul>
   </section>
   <!-- nx:end -->
 

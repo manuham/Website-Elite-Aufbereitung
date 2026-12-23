@@ -117,7 +117,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="assets/logo/favicon-48.png" />
   <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon-180.png" />
   <link rel="preload" href="assets/fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/img/van-cut-v1016-900.webp" as="image" imagesrcset="assets/img/van-cut-v1016-600.webp 600w, assets/img/van-cut-v1016-900.webp 900w" imagesizes="(max-aspect-ratio: 4/5) 138vw, 62vw" />
+  <link rel="preload" href="assets/img/van-echt-1536.webp" as="image" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
   <script src="hx-boot.js"></script>
   <link rel="stylesheet" href="nav.css" />
   <!-- hero.css is linked for the shared tokens (the Inter faces, --hx-ink/--hx-paper/--hx-gutter) and
@@ -173,12 +173,14 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z" /></svg>
       </a>
       <!-- 2026-09-25, Manuel: „Buchen" slides out of the calendar on hover, the same way the number does -->
-      <a href="/buchen" aria-label="Termin buchen" class="group flex items-center gap-2 text-champagne hover:text-emerald-300 transition-colors">
-        <span class="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-500 group-hover:max-w-[150px] group-hover:opacity-100 font-sans text-[14px] font-medium">Buchen</span>
+      <!-- 2026-12-23, round 1 (Manuel: "Start round 1", AUDIT-2026-12-23.md): the words are always there, a touch screen has no hover -->
+      <a href="/buchen" class="el-nav-book flex items-center gap-2 transition-colors">
+        <span class="whitespace-nowrap">Termin buchen</span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
       </a>
     </div>
 
+    <a href="/buchen" aria-label="Termin buchen" class="el-nav-buch lg:hidden">Buchen</a>
     <button type="button" data-nav-toggle aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden ml-auto flex items-center justify-center w-10 h-10 rounded-full border border-slate/50 text-ivory/80 hover:text-champagne hover:border-champagne/50 transition-colors relative z-[60]">
       <svg data-icon="menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
       <svg data-icon="x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" hidden><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -193,23 +195,19 @@
     <a href="/mobiler-service" class="menu-item font-drama italic text-4xl text-champagne hover:text-emerald-300 transition-colors duration-300">Mobiler Service</a>
     <a href="/projekte" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Unsere Arbeit</a>
     <a href="/kontakt" class="menu-item font-drama italic text-4xl text-ivory hover:text-champagne transition-colors duration-300">Kontakt</a>
-    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Jetzt buchen</a>
+    <a href="/buchen" class="menu-item mt-4 bg-champagne text-obsidian px-10 py-4 rounded-full font-sans font-bold text-lg">Termin buchen</a>
   </div>
   <!-- navbar:end -->
 
   <main class="mo">
 
-    <!-- 1 ─ drive-in: the van rolls in on the scroll, the headline is written above it -->
+    <!-- 1 ─ the real van at a customer's: the photo opens from the right, the headline is written over it (2026-12-23; the van that drove in was cut out of an AI picture) -->
     <section class="mo-open" aria-labelledby="mo-title">
-      <div class="mo-stage">
-        <span class="mo-pool" aria-hidden="true"></span>
-        <div class="mo-van">
-          <span class="mo-van-shadow" aria-hidden="true"></span>
-          <img class="mo-van-img" src="assets/img/van-cut-v1016-900.webp"
-            srcset="assets/img/van-cut-v1016-600.webp 600w, assets/img/van-cut-v1016-900.webp 900w" sizes="(max-aspect-ratio: 4/5) 138vw, 62vw"
-            width="900" height="586" alt="Der weiße Elité-Van" fetchpriority="high" decoding="async" />
-        </div>
-      </div>
+      <picture class="mo-photo">
+        <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/van-echt-hoch-800.webp 800w, assets/img/van-echt-hoch-1200.webp 1200w" sizes="100vw" />
+        <img class="mo-photo-img" src="assets/img/van-echt-1536.webp" srcset="assets/img/van-echt-960.webp 960w, assets/img/van-echt-1536.webp 1536w" sizes="100vw"
+          width="1536" height="940" alt="Der Elité-Van bei einem Kunden, davor ein frisch gewaschenes blaues Auto" fetchpriority="high" decoding="async" />
+      </picture>
       <div class="mo-open-in">
         <h1 class="mo-title" id="mo-title"><span class="mo-l">Wir kommen</span> <span class="mo-l mo-acc">zu Ihnen.</span></h1>
       </div>
@@ -238,10 +236,10 @@
         </div>
         <figure class="mo-phone">
           <div class="mo-phone-screen">
-            <video class="mo-phone-v" muted loop playsinline preload="none" poster="assets/video/mobil-reel-poster.webp"
-              data-src="assets/video/mobil-reel-v1016-720.mp4"
+            <video class="mo-phone-v" muted loop playsinline preload="none" poster="assets/video/mobil-loop-v1223-poster.webp"
+              data-src="assets/video/mobil-loop-v1223-720.mp4" data-full="assets/video/mobil-reel-v1223-720.mp4"
               aria-label="Video: der mobile Service von Elité bei einem Kunden, vom Waschen bis zum Ergebnis"></video>
-            <button class="mo-snd" type="button" aria-pressed="false" aria-label="Ton einschalten">
+            <button class="mo-snd" type="button" aria-pressed="false" aria-label="Ganzen Film mit Ton abspielen">
               <svg class="mo-snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
               <svg class="mo-snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8" /></svg>
             </button>
@@ -276,9 +274,9 @@
         <li class="mo-where-item">
           <p class="mo-where-w"><span class="mo-l">Vor die</span> <span class="mo-l mo-acc">Haustür.</span></p>
           <div class="mo-where-pic">
-            <img class="mo-where-img" src="assets/img/arbeit/van-vorort-800.webp"
-            srcset="assets/img/arbeit/van-vorort-800.webp 800w, assets/img/arbeit/van-vorort-1400.webp 1400w" sizes="(max-width: 899px) 100vw, (max-aspect-ratio: 16/10) 60vw, 50vw"
-            width="1536" height="2730" alt="Der Elité-Van vor einem Wohnhaus" loading="lazy" decoding="async" style="object-position: 50% 62%" />
+            <img class="mo-where-img" src="assets/img/arbeit/felge-vorort-800.webp"
+            srcset="assets/img/arbeit/felge-vorort-800.webp 800w, assets/img/arbeit/felge-vorort.webp 1106w" sizes="(max-width: 899px) 100vw, (max-aspect-ratio: 16/10) 60vw, 50vw"
+            width="1106" height="983" alt="Eine Felge wird beim Kunden gereinigt" loading="lazy" decoding="async" style="object-position: 50% 50%" />
           </div>
         </li>
       </ul>

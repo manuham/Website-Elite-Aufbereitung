@@ -33,7 +33,6 @@ export const PAGES = [
     ['/mobiler-service', 'mobiler-service.html', '0.8'],
     ['/buchen', 'buchen.html', '0.8'],
     ['/kontakt', 'kontakt.html', '0.7'],
-    ['/winterschutz', 'winterschutz.html', '0.7'],
     ['/lackschutzfolie', 'lackschutzfolie.html', '0.8'],
     ['/pflegeplan', 'pflegeplan.html', '0.8'],
     ['/impressum', 'impressum.html', '0.5'],

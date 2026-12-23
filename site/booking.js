@@ -385,7 +385,7 @@ function placeList() {
     return `<button class="bk-opt bk-place${on ? ' is-on' : ''}" type="button" data-act="place" data-v="${key}">
       <span class="bk-mark">${on ? '✓' : ''}</span>
       <span><span class="bk-place-n">${esc(first ? 'Feldkirch' : FACTS.opensName)}</span>
-        <span class="bk-place-a">${esc(addr)}${first ? '' : ` · ${esc(FACTS.opensNote)}`}</span></span>
+        <span class="bk-place-a">${esc(addr)}${first || startOfDay(new Date()) >= OPENS.nueziders ? '' : ` · ${esc(FACTS.opensNote)}`}</span></span>
     </button>`;
   }).join('');
 }

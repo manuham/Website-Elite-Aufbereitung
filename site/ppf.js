@@ -162,6 +162,8 @@
     put('total', fmt(total()));
     const href = waHref();
     document.querySelectorAll('[data-wa]').forEach((a) => { a.href = href; });
+    const visit = href.replace(/text=[^&]*?%3A/, `text=${encodeURIComponent('Hallo, ich möchte eine Besichtigung für Lackschutzfolie vereinbaren:')}`);
+    document.querySelectorAll('[data-visit]').forEach((a) => { a.href = visit; });
     show3d();
     if (started) history.replaceState(null, '', hashOf());
   }
