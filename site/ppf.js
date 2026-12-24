@@ -201,7 +201,7 @@
   if (/^#pf-fn-/.test(location.hash)) openFn(location.hash.slice(1));
 
   /* ── the car. A picture stands there first; once the page is idle and the stage is near the screen, the same car in 3D
-     (vendor/car3d.js + assets/3d/auto.bin + hof-*.webp, together about 1 MB) fades in over it. No WebGL, data saving on, or an error:
+     (vendor/car3d.js + assets/3d/auto.bin + raum-*.webp + raum-form.json, together about 1 MB) fades in over it. No WebGL, data saving on, or an error:
      the picture stays and follows the chosen package. The 3D car draws only when something moves. */
   const stage = tool.querySelector('[data-stage]');
   const still = tool.querySelector('[data-still]');
@@ -256,7 +256,7 @@
   function show3d(now) {
     const film = filmNow().join();
     if (!V.car) {
-      if (V.p !== s.p) { still.srcset = `assets/3d/auto-${s.p}-800.webp 800w, assets/3d/auto-${s.p}.webp 1440w`; still.src = `assets/3d/auto-${s.p}.webp`; V.p = s.p; }
+      if (V.p !== s.p) { still.srcset = `assets/3d/raum-auto-${s.p}-800.webp 800w, assets/3d/raum-auto-${s.p}.webp 1440w`; still.src = `assets/3d/raum-auto-${s.p}.webp`; V.p = s.p; }
       return;
     }
     if (film === V.film && !now) return;
