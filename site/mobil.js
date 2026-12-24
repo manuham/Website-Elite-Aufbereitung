@@ -46,10 +46,55 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   /* ---------------------------------------------------------------- 1. drive-in */
-  // 2026-12-23: the real photo opens once from the right edge, like the van pulling up. Not tied to the scroll, no pin.
-  gsap.fromTo($('.mo-photo', open), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power3.inOut', clearProps: 'clipPath' });
-  gsap.fromTo($('.mo-photo-img', open), { xPercent: 12, scale: 1.12 }, { xPercent: 0, scale: 1, duration: 1.7, ease: 'power3.out', clearProps: 'transform' });
-  gsap.timeline({ delay: 0.7 }).add(hxWrite($$('.mo-title .mo-l', open)));
+  const van = $('.mo-van', open);
+  gsap.timeline({ delay: 0.35 }).add(hxWrite($$('.mo-title .mo-l', open)));
+
+  /* Three places for the van: OFF (beyond the right edge), WAIT (pulled up to the edge, only its
+     front in the picture, a little further away) and PARK (where the CSS puts it, centred). x is in
+     px from PARK, measured on every draw, so a resized window keeps the same picture. Two numbers
+     drive it, one per pass, exactly like the lamp on endstufe.js: the scrubbed timeline renders its
+     own start the moment it is made, and with one shared number the arrival would run from its end
+     to its end. */
+  const mmOpen = gsap.matchMedia();
+  mmOpen.add({ wide: 'not all and (max-aspect-ratio: 4/5)', narrow: '(max-aspect-ratio: 4/5)' }, (ctx) => {
+    // „wide" = the van waits at the edge and the scroll parks it: a scene, so only with a mouse
+    const wide = ctx.conditions.wide && scenes;
+    const w = () => van.offsetWidth;
+    const toEdge = () => innerWidth - (van.offsetLeft + w());      // PARK's right side → the screen's edge
+    const OFF = () => ({ x: toEdge() + w() + 40, y: -3, s: 0.8 });
+    // on a phone or any touch screen there is no pin: the arrival parks it
+    // about two thirds of it already in: the first film showed half a van and a screen of empty dark
+    const WAIT = () => (wide ? { x: toEdge() + w() * 0.34, y: -1.5, s: 0.92 } : { x: 0, y: 0, s: 1 });
+    const PARK = () => ({ x: 0, y: 0, s: 1 });
+    const arrival = { p: 0 };
+    const scrolled = { p: 0 };
+    let byScroll = false;
+    const draw = () => {
+      const [a, b, t] = byScroll ? [WAIT(), PARK(), scrolled.p] : [OFF(), WAIT(), arrival.p];
+      // the nose dips a hair as it brakes into the parking spot, and comes back up
+      const dip = byScroll ? Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.82) / 0.18))) : 0;
+      gsap.set(van, {
+        x: lerp(a.x, b.x, t),
+        yPercent: lerp(a.y, b.y, t),
+        scale: lerp(a.s, b.s, t),
+        rotation: -0.45 * dip,
+      });
+    };
+    addEventListener('resize', draw, { passive: true });
+    draw();
+    const intro = gsap.to(arrival, { p: 1, duration: wide ? 1.9 : 1.7, ease: 'power3.out', delay: 0.15, onUpdate: draw });
+    if (!wide) return () => { intro.kill(); removeEventListener('resize', draw); };
+    const tl = gsap.timeline({ scrollTrigger: { trigger: open, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 } })
+      .fromTo(scrolled, { p: 0 }, {
+        p: 1, ease: 'power2.inOut',
+        onUpdate() {
+          byScroll = this.progress() > 0.01;   // not 0: at the very top the scrub settles a hair off zero
+          if (byScroll && intro.isActive()) intro.progress(1).kill();
+          draw();
+        },
+      }, 0);
+    return () => { intro.kill(); tl.kill(); removeEventListener('resize', draw); };
+  });
 
   /* ---------------------------------------------------------------- 2. the phone rises */
   const reelSec = $('.mo-reel');
