@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><base href="/buchungsseiten/"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#000000">
+<title>Welche Buchungsseite gefällt dir? | Elité</title><meta name="description" content="Sechs Buchungsseiten zum Ausprobieren, für Matthias."><link rel="icon" href="assets/logo/favicon-48.png"><link rel="stylesheet" href="base.css">
+<style>
+/* Only for choosing: all six versions next to each other. Online only on the preview branch, never on the real site. */
+.pick{position:relative;z-index:1;height:100dvh;box-sizing:border-box;padding:clamp(16px,3.6vh,40px) clamp(20px,4vw,64px) clamp(14px,2.8vh,30px);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.6vh,28px);text-align:center}
+.pick h1{margin:0;font-size:clamp(30px,min(4vw,6.2vh),58px);font-weight:680;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
+.pick p{margin:clamp(6px,1.2vh,12px) auto 0;max-width:56ch;font-size:clamp(16px,1.2vw,18px);line-height:1.4;color:rgba(255,255,255,.76);text-wrap:balance}
+.six{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:repeat(2,minmax(0,1fr));justify-content:center;gap:clamp(10px,2.2vh,26px) clamp(18px,2.6vw,44px);text-align:left}
+.six a{min-height:0;color:#fff;text-decoration:none;display:flex;flex-direction:column;gap:clamp(6px,1.3vh,12px);width:min(27vw,calc((100dvh - 412px)*.8))}
+.six a::before{content:"";flex:none;aspect-ratio:16/10;border-radius:20px;background:var(--shot) 50% 0/cover;box-shadow:inset 0 1.2px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.6),0 30px 50px -18px #000;transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
+.six a>span{display:flex;align-items:baseline;gap:4px 12px;padding:0 6px;flex-wrap:wrap}.six b{font-size:clamp(20px,1.8vw,28px);font-weight:660;letter-spacing:-.04em;line-height:1.1}.six i{font-style:normal;font-size:clamp(14px,1.05vw,16px);color:rgba(255,255,255,.72)}
+.six a:hover::before{transform:translateY(-6px) scale(1.012);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.2),0 2px 8px rgba(0,0,0,.6),0 46px 70px -20px #000}.six a:active::before{transform:scale(.985)}.six a:focus-visible{outline:3px solid #fff;outline-offset:8px;border-radius:20px}
+.pick .btn{flex:none}
+@media (max-width:900px){html,body{height:auto}body{overflow:auto}.pick{height:auto;padding:36px 20px calc(34px + env(safe-area-inset-bottom));gap:28px}.pick h1{font-size:38px}.pick p{font-size:17px}.six{grid-template-columns:1fr;grid-template-rows:none;gap:32px;width:100%}.six a{width:auto}.pick .btn{width:100%}}
+</style></head>
+<body><div class="sky" aria-hidden="true"></div>
+<main class="pick"><header><h1>Welche gefällt dir am besten?</h1><p>Tippe eine an und probier sie aus. Es wird nichts gesendet. Ein Tipp aufs Logo bringt dich hierher zurück.</p></header><div class="six">
+<a href="v1" style="--shot:url(assets/shots/v1.jpg)"><span><b>Glas</b><i>Milchglas über den Wolken</i></span></a>
+<a href="v2" style="--shot:url(assets/shots/v2.jpg)"><span><b>Weiß</b><i>Helle Karten, ganz klar</i></span></a>
+<a href="v3" style="--shot:url(assets/shots/v3.jpg)"><span><b>Foto</b><i>Echte Bilder von Elité</i></span></a>
+<a href="v4" style="--shot:url(assets/shots/v4.jpg)"><span><b>Karussell</b><i>Eins nach dem anderen</i></span></a>
+<a href="v5" style="--shot:url(assets/shots/v5.jpg)"><span><b>Stapel</b><i>Karten wie im Wallet</i></span></a>
+<a href="v6" style="--shot:url(assets/shots/v6.jpg)"><span><b>Ein Blick</b><i>Alles auf einer Seite</i></span></a>
+</div><a class="btn btn--main" href="https://wa.me/436702033991?text=Hallo%20Manuel%2C%20bei%20der%20Buchungsseite%20gef%C3%A4llt%20mir%20am%20besten%3A%20">Per WhatsApp antworten</a></main>
+<script type="module" src="wahl.js"></script></body></html>

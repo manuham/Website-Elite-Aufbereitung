@@ -1,0 +1,10 @@
+/* 1 Glas */
+.card,.sheet,.day.is-free,.time{background:linear-gradient(165deg,rgba(255,255,255,.20),rgba(255,255,255,.055) 42%,rgba(255,255,255,.035) 70%,rgba(255,255,255,.10));-webkit-backdrop-filter:blur(16px) saturate(140%) brightness(.8);backdrop-filter:blur(16px) saturate(140%) brightness(.8);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07),var(--fall)}
+.card:not(.card--small,.card--car){padding:30px}
+.sheet{-webkit-backdrop-filter:blur(26px) saturate(140%) brightness(.42);backdrop-filter:blur(26px) saturate(140%) brightness(.42)}
+.card:hover{--up:-6px}
+.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.20),transparent 62%);opacity:0;transition:opacity .4s}.card:hover .glare{opacity:1}
+.card.is-on{background:linear-gradient(165deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 50%,rgba(255,255,255,.24));--up:-10px;--sc:1.015}
+.has-on .card:not(.is-on){opacity:.8}.has-on .card:not(.is-on):hover{opacity:1}
+.day.is-free:hover,.time:hover{transform:translateY(-3px)}.day.is-on,.time.is-on{background:#fff;color:#0a0b0c;box-shadow:0 14px 34px rgba(0,0,0,.5)}.day.is-on :is(.day-d,.day-s),.time.is-on span{color:rgba(10,11,12,.62)}.in-span:not(.is-on){background:rgba(255,255,255,.34)}
+@media (max-width:900px){.card:not(.card--small,.card--car){padding:0 60px 0 20px}.card--one:not(.card--small,.card--car){padding-right:20px}}

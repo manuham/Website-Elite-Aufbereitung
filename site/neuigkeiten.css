@@ -66,9 +66,14 @@ ol { margin: 34px 0 8px; padding-left: 1.35em; display: grid; gap: 20px; max-wid
 ol strong { color: #fff; font-weight: 620; }
 .ask .btn { background: #fff; color: var(--green); }
 .ask .btn:hover { background: #e4f1ec; }
+.fixed dl { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 0; } .fixed dd a { color: var(--green); font-weight: 600; }
+.ask-book { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.ask-book p { margin-top: 18px; color: #d3e5df; }
+.six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); } .six img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; border-radius: 10px; box-shadow: 0 12px 24px -12px rgba(0,0,0,.7); }
 .foot { padding-block: 64px 96px; color: var(--soft); } .foot p { max-width: 34em; } .sign { margin-top: 14px; color: var(--ink); font-weight: 600; }
 
 @media (max-width: 760px) {
+  .ask-book { grid-template-columns: minmax(0, 1fr); } .six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body { font-size: 17px; }
   .page, .prices { grid-template-columns: minmax(0, 1fr); }
   .btn { width: 100%; }
