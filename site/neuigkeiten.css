@@ -69,6 +69,8 @@ ol strong { color: #fff; font-weight: 620; }
 .fixed dl { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 0; } .fixed dd a { color: var(--green); font-weight: 600; }
 .ask-book { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .ask-book p { margin-top: 18px; color: #d3e5df; }
+.ask-in + .ask-in { margin-top: clamp(16px, 2vw, 28px); }
+.one img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 18px 36px -16px rgba(0,0,0,.75); }
 .six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); } .six img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; border-radius: 10px; box-shadow: 0 12px 24px -12px rgba(0,0,0,.7); }
 .foot { padding-block: 64px 96px; color: var(--soft); } .foot p { max-width: 34em; } .sign { margin-top: 14px; color: var(--ink); font-weight: 600; }
 
