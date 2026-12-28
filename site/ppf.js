@@ -164,6 +164,7 @@
     document.querySelectorAll('[data-wa]').forEach((a) => { a.href = href; });
     const visit = href.replace(/text=[^&]*?%3A/, `text=${encodeURIComponent('Hallo, ich möchte eine Besichtigung für Lackschutzfolie vereinbaren:')}`);
     document.querySelectorAll('[data-visit]').forEach((a) => { a.href = visit; });
+    rideB.textContent = o ? 'Türkante testen' : 'Steinschlag testen';
     show3d();
     if (started) history.replaceState(null, '', hashOf());
   }
@@ -319,16 +320,19 @@
   doorB.addEventListener('click', () => { if (!V.car || V.riding) return; setDoors(!V.open); if (V.open) V.car.view('alltag'); });
   rideB.addEventListener('click', async () => {
     if (!V.car || V.riding) return;
+    const door = only();                             // Nur Alltagspaket: no film on the front, so the door edge is tested instead of the stones
     V.riding = true; rideB.disabled = doorB.disabled = true;
     setDoors(false);
     tell('Vereinfachte Darstellung');
     show(); mark3('');
-    const hits = await V.car.ride();
+    const hits = door ? await V.car.knock() : await V.car.ride();
     V.riding = false; rideB.disabled = doorB.disabled = false;
+    if (!hits) { sayFilm(); return; }                // another package was chosen meanwhile: that view already stands
+    if (door) { setDoors(true); V.car.view('alltag'); tell(X.say.kante); thumbs(); return; }
     // most stones on bare paint (Nur Alltagspaket): his line about the two parts that take the most of them, not „die Folie"
-    tell(hits && hits.lack > hits.film ? X.say.front : X.say.stein);
+    tell(hits.lack > hits.film ? X.say.front : X.say.stein);
   });
-  rideB.hidden = calm.matches;                     // reduced motion: no driving scene
+  rideB.hidden = calm.matches;                     // reduced motion: no driving scene, no door test
   const sws = [...tool.querySelectorAll('.pf-sw')];
   const pickSw = (b) => { sws.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); put('lack', b.getAttribute('aria-label')); if (V.car) { V.car.paint(b.dataset.c); thumbs(); } };
   sws.forEach((b, i) => {

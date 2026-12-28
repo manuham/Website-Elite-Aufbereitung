@@ -1,6 +1,6 @@
 /* COPIED, DO NOT EDIT — run `node _build/booking-data.mjs`.
-   Source: src/data/services.js (live site, 2026-12-23).
-   NEW DESIGN ONLY (_build/deviations.mjs): Wash & Clean 350 → 380 · Basic Handwäsche 95 → 100 · Basic Innenreinigung 95 → 100 · Deep Clean 620 → 650 · Deep Polish 980 → 1050 · Premium Handwäsche 155 → 160 · Leichte Politur 420 → 450 · Schwere Politur 680 → 750 · Neuwagen Beschichtung 860 → 920 · Beschichtungspaket 1250 → 1290 · Matt Beschichtung 900 → 960 · Türverkleidung & Armaturen 40 → 45 · Cabrio-Verdeck imprägnieren 150 → 165 · Premium + Basic Interieur: retired: true, · PPF Einstiege: retired: true, · PPF Türgriffmulden: retired: true, · Spot-Politur: no size factor · Lenkrad: no size factor · Spot-Politur: fixedPrice: true, · Scheinwerfer-Aufbereitung mit UV-Schutz: fixedPrice: true, · Textilimprägnierung (pro Sitz): fixedPrice: true, · Türverkleidung & Armaturen: fixedPrice: true, · Dachhimmel Intensivreinigung: fixedPrice: true, · Lenkradfärbung & Keramikversiegelung: fixedPrice: true, · no per-service Mobil-Aufpreis any more */
+   Source: src/data/services.js (live site, 2026-12-28).
+   NEW DESIGN ONLY (_build/deviations.mjs): Wash & Clean 350 → 380 · Basic Handwäsche 95 → 100 · Basic Innenreinigung 95 → 100 · Deep Clean 620 → 650 · Deep Polish 980 → 1050 · Premium Handwäsche 155 → 160 · Leichte Politur 420 → 450 · Schwere Politur 680 → 750 · Neuwagen Beschichtung 860 → 920 · Beschichtungspaket 1250 → 1290 · Matt Beschichtung 900 → 960 · Türverkleidung & Armaturen 40 → 45 · Cabrio-Verdeck imprägnieren 150 → 165 · Premium + Basic Interieur: retired: true, · PPF Einstiege: retired: true, · PPF Türgriffmulden: retired: true, · Spot-Politur: no size factor · Lenkrad: no size factor · Spot-Politur: fixedPrice: true, · Scheinwerfer-Aufbereitung mit UV-Schutz: fixedPrice: true, · Textilimprägnierung (pro Sitz): fixedPrice: true, · Türverkleidung & Armaturen: fixedPrice: true, · Dachhimmel Intensivreinigung: fixedPrice: true, · Lenkradfärbung & Keramikversiegelung: fixedPrice: true, · Beschichtungspaket: 2 days in the calendar · no per-service Mobil-Aufpreis any more */
 /* ─── Services & prices · Stand August 2026 ──────────────────────────────────
    `price` is a plain NUMBER (euros). Never format it here — `src/lib/pricing.js`
    owns every euro string and the vehicle-size factor. Optional `priceSuffix`
@@ -332,7 +332,7 @@ export const serviceCategories = [
                 popular: true,
                 sizeSurcharge: true,
                 phoneOnly: true,
-                durationDays: 3,
+                durationDays: 2,
                 features: [
                     "Lebensdauer 2 bis 3 Jahre",
                     "Dauer: 1-2 Werktage",

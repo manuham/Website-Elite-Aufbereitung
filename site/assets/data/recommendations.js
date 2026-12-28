@@ -1,5 +1,5 @@
 /* COPIED, DO NOT EDIT — run `node _build/booking-data.mjs`.
-   Source: src/data/recommendations.js (live site, 2026-12-23). */
+   Source: src/data/recommendations.js (live site, 2026-12-28). */
 // ─── Smart Upselling: Recommendation Maps, Exclusion Rules & Package Detection ──
 
 /**
