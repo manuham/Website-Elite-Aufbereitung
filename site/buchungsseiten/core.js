@@ -340,7 +340,7 @@ export const base = {
   date: () => `${title()}<div class="cal" id="cal">${calendar()}</div>`,
   contact: () => `${title()}<div class="talk"><div class="sheet sheet--form">${contactForm()}</div>${receipt()}</div>`,
   done: () => `<div class="done"><h1 class="ask" tabindex="-1">Danke.</h1><p class="line">${esc(REPLY)}</p>${S.photoWarning ? `<p class="note is-warn">${esc(S.photoWarning)}</p>` : ''}
-      ${receipt()}<div class="done-acts"><a class="btn btn--main" href="${ics()}" download="elite-termin.ics">In den Kalender</a><a class="btn" href="${HOME}">${TRY ? 'Alle sechs ansehen' : 'Zur Startseite'}</a></div></div>`,
+      ${receipt()}<div class="done-acts"><a class="btn btn--main" href="${ics()}" download="elite-termin.ics">In den Kalender</a><a class="btn" href="${HOME}">${TRY ? 'Alle sechs' : 'Zur Startseite'}</a></div></div>`,
 };
 export const carPrice = (c) => { const t = totals(c); return !t.anySized ? '' : c.factor == null ? 'Aufpreis auf\u00a0Anfrage' : ab(t.total); };
 let carArt = () => '';
