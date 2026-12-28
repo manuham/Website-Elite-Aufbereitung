@@ -1,5 +1,20 @@
 # Booking architecture
 
+> **Since 2026-12-28 („Ein Blick“, branch `variant/2027-tool`):** `/buchen` is one full screen: Service, Auto, Termin and Ort
+> are four cards beside each other, then the contact form, then „Danke.“. It has its own small header (no site menu, no
+> footer). Source: `design-reviews/elite-2027-tool/_booking/` (`core.js` rules and sending, `shell.js` frame, `page.js` the
+> page, `sky.js` clouds, `cars.js` car shapes, `base.css` + `v6.css`), bundled by `_build/booking-page.mjs` into
+> `site/booking.js`, `site/booking.css`, `site/buchen.html`. Never edit those three here.
+> - Same rules, same API, same payload as below (`site/assets/data/`, `GET /api/availability`, `POST /api/book`, Cloudinary
+>   preset; `409 slot_taken` → back to the calendar with a line that says so).
+> - **Preview sends nothing:** on `*.vercel.app` and localhost (`PREVIEW` in `core.js`) the real calendar is read, but no
+>   photo is uploaded and no booking is sent; „Danke.“ says so. Only the real domain books.
+> - Links into the page: `/buchen?leistung=<id>[,<id>]` and `/buchen?service=mobil`. An id that is phone-only opens the phone window.
+> - Service, place, car, day and time survive a reload (`history.state.keep`). Name, phone, e-mail, address, notes and photos
+>   are never stored anywhere in the browser.
+> - Test it: `node _booking/test-server.mjs <site folder> 4645` serves the site with the real CSP and a pretend calendar, and
+>   checks each request with the validator of `api/book.js`. Nothing leaves the computer.
+
 > **Since the relaunch (2026-09-26):** the booking page is `site/buchen.html` + `site/booking.js` (the new
 > design, exported — see build-and-seo.md). It uses the SAME rules (`site/assets/data/` holds verbatim copies of
 > `src/lib/pricing.js`, `scheduling.js`, `src/data/services.js` — with the new design's price deviations of
