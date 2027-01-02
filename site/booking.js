@@ -88,7 +88,6 @@ var TABS = [
   { id: "extras", label: "Extras" }
 ];
 var EXTRA_CATS = ["verkauf", "lenkrad", "zusatz"];
-var STEPS = ["Service", "Standort", "Fahrzeug", "Termin", "Kontakt"];
 var ASK = ["Was braucht Ihr Auto?", "Wo?", "Welches Auto?", "Wann?", "Fast fertig.", "Danke."];
 var PLACES = [
   { v: "feldkirch", word: "Feldkirch", line: "Ketschelen­straße 1", img: "ort-feldkirch" },
@@ -260,13 +259,13 @@ function advice() {
   const ids = new Set(S.items.map((i) => i.id));
   const out = /* @__PURE__ */ new Set();
   for (const it of S.items) for (const r of exclusionRules) if (r.if === it.id) r.exclude.forEach((x) => out.add(x));
-  const seen = /* @__PURE__ */ new Set();
+  const seen2 = /* @__PURE__ */ new Set();
   const recs = [];
   for (const it of S.items) for (const r of serviceRecommendations[it.id] || []) {
-    if (ids.has(r.recommend) || out.has(r.recommend) || seen.has(r.recommend)) continue;
+    if (ids.has(r.recommend) || out.has(r.recommend) || seen2.has(r.recommend)) continue;
     const src = sourceOf(r.recommend);
     if (!src || src.pkg.phoneOnly) continue;
-    seen.add(r.recommend);
+    seen2.add(r.recommend);
     recs.push({ ...r, id: r.recommend });
   }
   recs.sort((a, b) => a.priority - b.priority);
@@ -698,13 +697,13 @@ function sync() {
   if (started) keep();
 }
 function moveTab(root) {
-  $$(".tabs", root).forEach((row2) => {
-    const on = $(".tab.is-on", row2);
-    const i = $(".tabs-on", row2);
+  $$(".tabs", root).forEach((row3) => {
+    const on = $(".tab.is-on", row3);
+    const i = $(".tabs-on", row3);
     if (!on || !i) return;
     i.style.width = `${on.offsetWidth}px`;
     i.style.transform = `translateX(${on.offsetLeft}px)`;
-    if (row2.scrollWidth > row2.clientWidth) row2.scrollTo({ left: on.offsetLeft - (row2.clientWidth - on.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+    if (row3.scrollWidth > row3.clientWidth) row3.scrollTo({ left: on.offsetLeft - (row3.clientWidth - on.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
   });
 }
 var V = base;
@@ -1207,158 +1206,6 @@ function start(version = {}) {
   document.fonts?.ready.then(() => moveTab(document));
 }
 
-// _booking/shell.js
-function shell({ sum: sum2 = "what" } = {}) {
-  const page = document.createElement("div");
-  page.id = "page";
-  page.innerHTML = `<header class="top"><a class="logo" href="${HOME}" aria-label="Elité, zur Startseite"></a>
-      <nav aria-label="Schritte"><ol class="steps">${STEPS.map((s, i) => `<li><button type="button" data-act="goto" data-v="${i}">${s}</button></li>`).join("")}</ol></nav>
-      <a class="call" href="tel:${FACTS.tel}" aria-label="Anrufen: +43 664 2546078">${icon.phone}</a></header>
-    <main class="stage" id="stage"></main>
-    <footer class="dock"><div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a><a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a></div>
-      <div class="bar"><div id="hint" role="status"></div><button class="round back" type="button" data-act="back" aria-label="Zurück" hidden>${icon.left}</button><button class="sum" type="button" data-act="sum"><span data-out="${sum2}"></span><b data-out="total"></b></button><button class="btn btn--main go" type="button" data-act="next"><span data-out="next">Weiter</span></button></div></footer>`;
-  const m = document.createElement("div");
-  m.id = "modal";
-  document.body.append(page, m);
-}
-
-// _booking/sky.js
-var FADE = ["a", "b", "c", "d", "e", "f"];
-function makeSky({ mode = "fade", set = FADE, dust = 0, mist = false, parallax = 14, el = document.querySelector(".sky") } = {}) {
-  const url = (n) => `url(assets/sky/${n}.webp)`;
-  const layers = [];
-  if (mode === "pano") {
-    const l = add("sky-pano");
-    l.style.backgroundImage = url("pano");
-    layers.push(l);
-  } else set.forEach((n, i) => {
-    const l = add("sky-l");
-    l.dataset.n = n;
-    if (i === 0) l.style.backgroundImage = url(n);
-    layers.push(l);
-  });
-  add("sky-tint");
-  add("sky-vig");
-  if (mist) {
-    const m = document.createElement("div");
-    m.className = "mist";
-    m.setAttribute("aria-hidden", "true");
-    m.style.backgroundImage = url("mist");
-    el.after(m);
-  }
-  function add(c, tag = "div") {
-    const d = document.createElement(tag);
-    d.className = c;
-    el.append(d);
-    return d;
-  }
-  addEventListener("load", () => setTimeout(() => {
-    if (mode === "fade") layers.forEach((l) => {
-      var _a;
-      (_a = l.style).backgroundImage || (_a.backgroundImage = url(l.dataset.n));
-    });
-  }, 400), { once: true });
-  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
-  const dustOn = dust && !reduced ? makeDust(add("sky-dust", "canvas"), dust) : null;
-  add("sky-grain");
-  let px = 0;
-  let py = 0;
-  let x = 0;
-  let y = 0;
-  let last = 0;
-  let t = 0;
-  let pace = 1;
-  let touched = performance.now();
-  let run = false;
-  const tick = (now2) => {
-    if (document.hidden) {
-      run = false;
-      return;
-    }
-    if (now2 - last < 32) {
-      requestAnimationFrame(tick);
-      return;
-    }
-    const dt = Math.min(80, now2 - last) / 1e3;
-    last = now2;
-    const rest = now2 - touched > 2e4;
-    pace += ((rest ? 0 : 1) - pace) * 0.04;
-    if (rest && pace < 4e-3) {
-      run = false;
-      return;
-    }
-    t += dt * pace;
-    x += (px - x) * 0.07;
-    y += (py - y) * 0.07;
-    if (!reduced) el.style.transform = `translate3d(${(x + Math.sin(t * 0.11) * 20).toFixed(2)}px,${(y + Math.sin(t * 0.083 + 1) * 11).toFixed(2)}px,0) scale(${(1.035 + Math.sin(t * 0.061) * 0.016).toFixed(4)})`;
-    dustOn?.(dt * pace);
-    requestAnimationFrame(tick);
-  };
-  const wake = () => {
-    touched = performance.now();
-    if (!run && !reduced && !document.hidden) {
-      run = true;
-      last = performance.now();
-      requestAnimationFrame((n) => {
-        last = n - 33;
-        tick(n);
-      });
-    }
-  };
-  ["pointermove", "pointerdown", "keydown", "visibilitychange"].forEach((e) => document.addEventListener(e, wake, { passive: true }));
-  wake();
-  if (parallax && fine) addEventListener("pointermove", (e) => {
-    px = (e.clientX / innerWidth - 0.5) * -parallax * 2;
-    py = (e.clientY / innerHeight - 0.5) * -parallax * 1.4;
-  }, { passive: true });
-  return (step, dir = "none") => {
-    wake();
-    if (mode === "pano") {
-      layers[0].style.setProperty("--at", Math.min(step, 5) / 5);
-      return;
-    }
-    const i = Math.min(step, layers.length - 1);
-    layers.forEach((l, k) => {
-      var _a;
-      if (k === i) (_a = l.style).backgroundImage || (_a.backgroundImage = url(l.dataset.n));
-      const was = l.classList.contains("is-on");
-      l.classList.toggle("is-on", k === i);
-      l.classList.toggle("is-left", k !== i && (was ? dir !== "back" : k < i));
-      l.classList.toggle("is-right", k !== i && !(was ? dir !== "back" : k < i));
-    });
-  };
-}
-function makeDust(cv, n) {
-  const c = cv.getContext("2d");
-  let W2;
-  let H;
-  const P = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), z: 0.25 + Math.random() * 0.75, a: Math.random() * 6.3, s: 0.4 + Math.random() }));
-  const size = () => {
-    const r = Math.min(devicePixelRatio || 1, 1.5);
-    W2 = cv.width = innerWidth * r;
-    H = cv.height = innerHeight * r;
-  };
-  size();
-  addEventListener("resize", size);
-  return (dt) => {
-    c.clearRect(0, 0, W2, H);
-    for (const p of P) {
-      p.a += dt * 0.5 * p.s;
-      p.x += (Math.sin(p.a) * 25e-4 + 35e-4 * p.z) * dt;
-      p.y += (Math.cos(p.a * 0.8) * 3e-3 - 45e-4 * p.z) * dt;
-      if (p.x > 1.02) p.x = -0.02;
-      if (p.y < -0.02) p.y = 1.02;
-      const r = (0.5 + p.z * p.z * 1.7) * (W2 / 1500);
-      const lit = 0.25 + 0.75 * Math.exp(-(((p.x - 0.5) / 0.42) ** 2 + ((p.y - 0.42) / 0.36) ** 2));
-      c.globalAlpha = lit * (0.18 + 0.5 * p.z) * (0.7 + 0.3 * Math.sin(p.a * 2));
-      c.beginPath();
-      c.arc(p.x * W2, p.y * H, r, 0, 6.3);
-      c.fillStyle = "#fff";
-      c.fill();
-    }
-  };
-}
-
 // _booking/cars.js
 var M = 66;
 var C = {
@@ -1415,37 +1262,7 @@ function carArt2(id) {
     ${wheel(c.a)}${wheel(c.b)}</svg>`;
 }
 
-// _booking/page.js
-setCarArt(carArt2);
-sayPlain();
-var sky = makeSky({ mode: "fade", set: ["b", "b", "b", "b", "e", "f"], dust: 40, parallax: 14 });
-var phone = matchMedia("(max-width:900px)");
-var open = 0;
-var shape = "";
-var NAMES2 = ["Service", "Ort", "Auto", "Termin"];
-var tile = (i, inner, extra = "") => `<section class="card tile tile--${i}" data-tile="${i}"><header class="tile-h"><h2><button type="button" data-act="fold" data-v="${i}"><span>${NAMES2[i]}</span><span data-ans="${i}"></span></button></h2>${extra}</header><div class="tile-b">${inner}</div></section>`;
-var cell = (s) => `<div class="cell${s.img ? " has-pic" : ""}" ${pick(s.id)}>${pic(s)}${hit(s)}${markOf(s)}<span class="word">${esc(s.word)}</span><span class="line">${esc(s.line)}</span><span class="cell-f"><span class="price">${esc(s.price)}</span>${more(s)}</span></div>`;
-var services = () => {
-  const l = servicesOf(S.tab);
-  return `<div class="cells ${l.length > 5 ? "cells--many" : ""}" data-n="${l.length}">${l.map(cell).join("")}</div>`;
-};
-var idle = () => {
-  const d0 = /* @__PURE__ */ new Date();
-  return `<div class="days is-idle" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i);
-    return `<span class="day"><span class="day-d">${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]}</span><span class="day-n">${d.getDate()}</span></span>`;
-  }).join("")}</div><p class="note">Wählen Sie zuerst einen Service.</p>`;
-};
-var fresh = (dir = 1) => {
-  const c = $(".tile--3 .cal");
-  if (!c) return;
-  c.style.setProperty("--from", `${dir * 46}px`);
-  c.classList.remove("is-fresh");
-  void c.offsetWidth;
-  c.classList.add("is-fresh");
-  clearTimeout(fresh.h);
-  fresh.h = setTimeout(() => c.classList.remove("is-fresh"), 1e3);
-};
+// _booking/count.js
 var sum = { now: 0, to: null, raf: 0 };
 function countTo(el, text) {
   const n = +(text.match(/\d[\d.]*/) || ["0"])[0].replace(/\./g, "");
@@ -1483,73 +1300,164 @@ function countTo(el, text) {
   at2(Math.round(from));
   sum.raf = requestAnimationFrame(step);
 }
-var ready = () => [0, 2, 1, 3].find((i) => !canLeave(i)) ?? -1;
+
+// _booking/page.js
+setCarArt(carArt2);
+sayPlain();
+var phone = matchMedia("(max-width:900px)");
+var NAMES2 = ["Service", "Ort", "Auto", "Termin"];
+var ORDER = [0, 2, 1, 3];
+var BIG = (n) => `assets/img/buchen-gross/${n}-01.webp`;
+var EXTRA = { "verkauf-0": "x-verkauf", "lenkrad-0": "x-lenkrad", "zusatz-0": "keramik", "zusatz-1": "keramik", "zusatz-2": "keramik", "zusatz-3": "x-felge", "zusatz-4": "x-felge-plus", "zusatz-5": "x-stoff", "zusatz-6": "x-armaturen", "zusatz-7": "x-himmel", "zusatz-8": "innen-leder", "zusatz-9": "x-hund", "zusatz-10": "x-motor", "zusatz-11": "x-cabrio", "zusatz-12": "x-auspuff", "zusatz-13": "x-kunststoff", "zusatz-16": "x-ozon" };
+var imgOf = (id) => WORDS[id]?.img || EXTRA[id] || "keramik";
+var open = 0;
+var shape = "";
+var last = null;
+var seen = { img: "", text: "" };
+function show([img, word, line]) {
+  const box = $(".view-p");
+  if (!box) return;
+  if (seen.img !== img) {
+    seen.img = img;
+    const im = new Image();
+    im.alt = "";
+    im.decoding = "async";
+    im.dataset.n = img;
+    im.src = BIG(img);
+    const on = () => {
+      if (seen.img !== img) return im.remove();
+      box.append(im);
+      void im.offsetWidth;
+      im.classList.add("is-in");
+      const old = $$("img", box).filter((o) => o !== im);
+      setTimeout(() => old.forEach((o) => o.remove()), 1e3);
+    };
+    im.onload = () => im.decode ? im.decode().then(on, on) : on();
+  }
+  const text = `${word}|${line}`;
+  if (seen.text === text) return;
+  seen.text = text;
+  const c = $(".view-c");
+  const n = document.createElement("figcaption");
+  n.className = "view-c";
+  n.innerHTML = `<b>${esc(word)}</b><span>${esc(line)}</span>`;
+  c.replaceWith(n);
+}
+var sayService = (id) => {
+  const s = svc(id);
+  return [imgOf(id), wordFull(id), s.parts.length ? s.parts.join(", ") : s.line];
+};
+var sayPlace = (v) => {
+  const p = PLACES.find((x) => x.v === v);
+  return [p.img, p.word, v === "mobil" ? `Anfahrt + ${eur(MOBILE_SURCHARGE)}` : p.line.replace(/\u00ad/g, "")];
+};
+var where = () => S.mode === "mobil" ? "mobil" : S.place;
+function face() {
+  const id = last && (has(last) || S.step === 0 && open === 0 && svc(last)?.phoneOnly) ? last : S.items.length ? S.items[S.items.length - 1].id : null;
+  const a = id ? imgOf(id) : "keramik";
+  const b = where() ? sayPlace(where())[0] : a;
+  if (S.step === 5) return [b, "", ""];
+  const [day, time] = whenText().split(" · ");
+  const due = [time && `${time} Uhr`, placeText()].filter(Boolean).join(", ");
+  if (S.step === 4) return [b, phone.matches ? ASK[4] : day, due];
+  if (open === 0) return id ? sayService(id) : [a, ASK[0], ""];
+  if (open === 2) return [a, S.size ? CARS[S.size.id].word : ASK[2], S.size ? CARS[S.size.id].line : ""];
+  if (open === 1) return where() ? sayPlace(where()) : [a, ASK[1], ""];
+  return [b, day || ASK[3], day ? due : ""];
+}
+var hov = 0;
+if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  document.addEventListener("pointerover", (e) => {
+    const r = e.target.closest?.('.row[data-act="pick"],.row[data-act="place"]');
+    clearTimeout(hov);
+    hov = setTimeout(() => {
+      if (!S.modal) show(r?.isConnected ? r.dataset.act === "pick" ? sayService(r.dataset.id) : sayPlace(r.dataset.v) : face());
+    }, r ? 90 : 220);
+  });
+}
+var fetched = /* @__PURE__ */ new Set();
+var fetchAll = (l) => l.forEach((n) => {
+  if (!fetched.has(n)) {
+    fetched.add(n);
+    new Image().src = BIG(n);
+  }
+});
+var ask = (i, inner) => `<section class="q" data-tile="${i}"><h2><button type="button" data-act="fold" data-v="${i}"><span>${NAMES2[i]}</span><span class="q-a" data-ans="${i}"></span></button></h2><div class="q-b">${inner}</div></section>`;
+var row2 = (s) => `<div class="row" ${pick(s.id)}>${hit(s)}<span class="row-t"><span class="word">${esc(s.word)}</span><span class="line">${esc(WORDS[s.id].line)}</span></span>${more(s)}<span class="price">${esc(s.price)}</span>${markOf(s)}</div>`;
+var services = () => {
+  const l = servicesOf(S.tab);
+  return `<div class="rows${l.length > 5 ? " rows--many" : ""}" style="--n:${l.length > 5 ? Math.ceil(l.length / 2) : l.length}">${l.map(row2).join("")}</div>`;
+};
+var ready = () => ORDER.find((i) => !canLeave(i)) ?? -1;
 var answers = () => [itemsText(), placeText(), S.size ? CARS[S.size.id].word : "", whenText()];
 function fold(i) {
   open = i;
-  $$(".tile").forEach((t) => {
-    const on = +t.dataset.tile === open;
+  $("#page").dataset.open = i;
+  $$(".q").forEach((t) => {
+    const on = +t.dataset.tile === i;
     t.classList.toggle("is-open", on);
-    const b = $(".tile-h h2 button", t);
-    if (!b) return;
-    b.disabled = !phone.matches;
-    if (phone.matches) b.setAttribute("aria-expanded", String(on));
-    else b.removeAttribute("aria-expanded");
+    $("h2 button", t).setAttribute("aria-expanded", String(on));
   });
 }
-phone.addEventListener("change", () => {
-  if (S.step === 0) {
-    fold(open);
-    sync();
-  }
-});
+var next = (i) => {
+  fold(i);
+  sync();
+  $(`.q[data-tile="${i}"] h2 button`)?.focus({ preventScroll: true });
+};
 start({
   noAuto: true,
   shell() {
-    shell();
-    $(".bar").remove();
-    $(".steps").parentElement.innerHTML = '<p class="page-t">Termin buchen</p>';
+    const page = document.createElement("div");
+    page.id = "page";
+    page.dataset.open = 0;
+    page.innerHTML = `<a class="logo" href="${HOME}" aria-label="Elité, zur Startseite"></a><a class="call" href="tel:${FACTS.tel}" aria-label="Anrufen: +43 664 2546078">${icon.phone}</a>
+      <figure class="view" aria-hidden="true"><div class="view-p"></div><figcaption class="view-c"></figcaption></figure>
+      <main class="stage" id="stage"></main><div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a><a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a></div>`;
+    const m = document.createElement("div");
+    m.id = "modal";
+    document.body.append(page, m);
   },
-  sky,
-  service: () => `<h1 class="sr" tabindex="-1">Termin buchen</h1><div class="bento">
-      ${tile(0, services(), tabs())}
-      ${tile(2, `<div class="cells cells--car" data-n="5">${VEHICLE_SIZES.map((c) => `<button class="cell" type="button" data-act="size" data-v="${c.id}"><span class="car">${carArt2(c.id)}</span><span class="word">${CARS[c.id].word}</span><span class="line">${CARS[c.id].line}</span>${mark}</button>`).join("")}</div>`)}
-      ${tile(1, `<div class="cells cells--place" data-n="3">${PLACES.map((p) => `<button class="cell has-pic" type="button" data-act="place" data-v="${p.v}">${pic(p)}${mark}<span class="word">${p.word}</span><span class="line">${p.v === "mobil" ? `Anfahrt + ${eur(MOBILE_SURCHARGE)}` : p.line}</span></button>`).join("")}</div>`)}
-      ${tile(3, '<div class="cal" id="cal"></div>')}
-      <section class="card tile tile--sum"><div class="sumline"><button type="button" data-act="sum" class="big"><span>Gesamt</span><b data-out="total"></b></button></div><button class="btn btn--main go" type="button" data-act="next">Weiter</button><div id="hint" role="status"></div></section></div>`,
-  calendar: () => S.items.length ? calendar() : idle(),
-  contact: () => `<h1 class="ask" tabindex="-1">Fast fertig.</h1><div class="talk"><div class="sheet sheet--form">${contactForm()}</div><div class="side">${receipt()}<button class="side-sum" type="button" data-act="sum"><span data-out="what"></span><b data-out="total"></b></button><div class="side-b"><button class="btn" type="button" data-act="back">Zurück</button><button class="btn btn--main go" type="button" data-act="next"><span data-out="next"></span></button><div id="hint" role="status"></div></div></div></div>`,
+  service: () => `<h1 class="t" tabindex="-1">Termin buchen</h1><div class="qs">
+      ${ask(0, `${tabs()}${services()}`)}
+      ${ask(2, `<div class="rows rows--car" style="--n:5">${VEHICLE_SIZES.map((c) => `<button class="row" type="button" data-act="size" data-v="${c.id}"><span class="car">${carArt2(c.id)}</span><span class="row-t"><span class="word">${CARS[c.id].word}</span><span class="line">${CARS[c.id].line}</span></span>${mark}</button>`).join("")}</div>`)}
+      ${ask(1, `<div class="rows rows--place" style="--n:3">${PLACES.map((p) => `<button class="row" type="button" data-act="place" data-v="${p.v}"><span class="row-t"><span class="word">${p.word}</span><span class="line">${p.v === "mobil" ? "Wir kommen vorbei" : p.line}</span></span><span class="price">${p.v === "mobil" ? `+ ${eur(MOBILE_SURCHARGE)}` : ""}</span>${mark}</button>`).join("")}</div>`)}
+      ${ask(3, '<div class="cal" id="cal"></div>')}</div>
+      <div class="end"><button type="button" data-act="sum" class="big"><span>Gesamt</span><b data-out="total"></b></button><button class="btn btn--main go" type="button" data-act="next">Weiter</button><div id="hint" role="status"></div></div>`,
+  calendar: () => S.items.length ? calendar() : '<p class="note">Wählen Sie zuerst einen Service.</p>',
+  contact: () => `<h1 class="t" tabindex="-1">${ASK[4]}</h1><div class="sheet sheet--form">${contactForm()}</div>
+      <div class="end"><button type="button" data-act="sum" class="big"><span data-out="what"></span><b data-out="total"></b></button><button class="btn back2" type="button" data-act="back" aria-label="Zurück">${icon.left}<span>Zurück</span></button><button class="btn btn--main go" type="button" data-act="next"><span data-out="next"></span></button><div id="hint" role="status"></div></div>`,
   tab() {
-    const old = $(".tile--0 .cells");
+    const old = $('.q[data-tile="0"] .rows');
     const d = document.createElement("div");
     d.innerHTML = services();
     old.replaceWith(d.firstElementChild);
-    $(".tile--0 .cells").classList.add("is-in");
+    $('.q[data-tile="0"] .rows').classList.add("is-in");
+    fetchAll(servicesOf(S.tab).map((s) => imgOf(s.id)));
     return true;
   },
   after(el, step) {
+    document.body.dataset.step = step;
     if (step === 0) {
       shape = "";
       sum.to = null;
-      fold(Math.max(0, ready()));
+      const i = ready();
+      fold(i < 0 ? 3 : i);
     }
   },
   act(name, d) {
+    if (name === "pick" || name === "pickclose" || name === "add") last = d.id;
+    if (S.step !== 0) return false;
     if (name === "fold") {
       fold(+d.v);
       sync();
       return true;
     }
-    if (name === "next" && S.step === 0) {
+    if (name === "next") {
       const i = ready();
       if (i < 0) go(4);
+      else if (canLeave(open)) next(i);
       else {
-        S.hint = MISSING[i];
-        fold(i);
-        const t = $(`.tile--${i}`);
-        t.classList.remove("is-call");
-        void t.offsetWidth;
-        t.classList.add("is-call");
+        S.hint = MISSING[open];
         sync();
         clearTimeout(act.h);
         act.h = setTimeout(() => {
@@ -1559,40 +1467,34 @@ start({
       }
       return true;
     }
-    if (name === "week" && S.step === 0) setTimeout(() => fresh(d.v === "prev" ? -1 : 1));
-    if (phone.matches && S.step === 0 && !S.modal && ["place", "size", "slot", "day"].includes(name)) setTimeout(() => {
+    if (!S.modal && ["place", "size"].includes(name)) setTimeout(() => {
       const i = ready();
-      if (i < 0) return;
-      fold(i);
-      sync();
-      $(`.tile--${i} h2 button`)?.focus({ preventScroll: true });
-    }, 520);
+      if (i >= 0 && S.step === 0) next(i);
+    }, 620);
     return false;
   },
   sync(root) {
+    show(face());
     if (S.step !== 0) return;
     const d = duration();
     const sig = `${S.items.length > 0}|${d.multiDay}|${d.spanDays}|${d.durationMin}|${S.mode}|${S.place}`;
     if (sig !== shape) {
-      const opens = S.items.length > 0 && shape.startsWith("false");
       shape = sig;
       paintDate();
-      if (opens) fresh();
       return;
     }
+    root = $(".step:not(.is-out)", root) || root;
     answers().forEach((a, i) => {
       const el = $(`[data-ans="${i}"]`, root);
       if (el && el.textContent !== a) el.textContent = a;
-      $(`.tile--${i}`, root)?.classList.toggle("is-done", canLeave(i));
     });
-    $$(".cells", root).forEach((el) => el.classList.toggle("has-on", !!$(".is-on", el)));
-    const go0 = $(".tile--sum .go", root);
-    if (go0) {
-      const ok = ready() < 0;
-      go0.classList.toggle("is-ready", ok);
-      go0.setAttribute("aria-disabled", String(!ok));
+    const g = $(".end .go", root);
+    if (g) {
+      const ok = canLeave(open);
+      g.classList.toggle("is-ready", ok);
+      g.setAttribute("aria-disabled", String(!ok));
     }
-    const o = $(".big b", root);
+    const o = $(".end .big b", root);
     if (o) {
       countTo(o, S.items.length ? totalText() : "0 €");
       const t = totals();
@@ -1600,8 +1502,10 @@ start({
     }
   }
 });
-var early = () => Object.values(WORDS).forEach((w) => {
-  if (w.img) new Image().src = PHOTO(w.img);
+var early = () => fetchAll([...servicesOf(S.tab).map((s) => imgOf(s.id)), ...PLACES.map((p) => p.img)]);
+if (document.readyState === "complete") setTimeout(early, 700);
+else addEventListener("load", () => setTimeout(early, 700));
+document.addEventListener("pointerover", (e) => {
+  const t = e.target.closest?.(".tab");
+  if (t) fetchAll(servicesOf(t.dataset.v).map((s) => imgOf(s.id)));
 });
-addEventListener("load", () => setTimeout(early, 900));
-if (document.readyState === "complete") setTimeout(early, 900);
