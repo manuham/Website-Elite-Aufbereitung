@@ -171,7 +171,7 @@ function svc(id) {
     cat: src.cat?.id || "aio"
   };
 }
-var PHOTO = (name) => `assets/img/buchen/${name}-2702.webp`;
+var PHOTO = (name) => `assets/img/buchen/${name}-2703.webp`;
 var pic = (s) => s.img ? `<span class="pic" aria-hidden="true"><img src="${PHOTO(s.img)}" alt="" decoding="async"></span>` : "";
 document.addEventListener("load", (e) => {
   const b = e.target.closest?.(".pic");
