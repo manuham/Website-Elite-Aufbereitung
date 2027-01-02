@@ -1,3 +1,3 @@
 Exported by 10-websites/design-reviews/elite-hero-2026-09-16/_build/export-live.mjs
-from the HMMR workspace at a5cd1b78 (2026-12-28T22:12:11.201Z).
+from the HMMR workspace at fbf6613a (2027-01-02T01:33:54.350Z).
 Do not edit these files here — change the design folder and export again.

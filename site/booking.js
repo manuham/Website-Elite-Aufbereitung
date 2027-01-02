@@ -45,22 +45,22 @@ var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 var PREVIEW = LOCAL || /\.vercel\.app$/.test(location.hostname);
 var HOME = "/";
 var WORDS = {
-  "tier-bronze": { word: "Essential", plain: "Sauber", line: "Innen und außen gereinigt", parts: ["Handwäsche", "Innenreinigung"], img: "spruehflasche" },
-  "tier-silber": { word: "Restore", plain: "Poliert", line: "Dazu feine Kratzer weg", parts: ["Handwäsche", "Innenreinigung", "Politur"], img: "polierpads" },
-  "tier-gold": { word: "Perfect", plain: "Hochglanz", line: "Dazu Kratzer weg", parts: ["Handwäsche", "Innenreinigung", "Politur in 2 Stufen", "Fenster beschichtet"], img: "politur-kotfluegel" },
-  "tier-elite": { word: "Endstufe", plain: "Keramik", line: "Alles, mit Keramik", parts: ["Handwäsche", "Innenreinigung", "Politur in 3 Gängen", "Keramik"], img: "scheinwerfer" },
-  "handwaesche-0": { word: "Basic", line: "Waschen, Felgen, trocknen", img: "n-schaum-auto" },
-  "handwaesche-1": { word: "Premium", line: "Dazu Teer und Flugrost weg", img: "n-handwaesche" },
-  "innenreinigung-0": { word: "Basic", line: "Saugen, abstauben, Fenster", img: "schalter" },
-  "innenreinigung-1": { word: "Premium", line: "Dazu Sitze, Leder, Teppiche", img: "sitz-spray" },
-  "innenreinigung-2": { word: "Leder", line: "Sitze beschichten", img: "naht-perforiert" },
-  "politur-0": { word: "Leicht", line: "Sehr feine Kratzer", img: "politur-dach" },
-  "politur-1": { word: "Schwer", line: "Mittlere bis tiefe Kratzer", img: "polierpads" },
-  "politur-2": { word: "Spot", line: "Kleine Stelle, nur als Zusatz", img: "n-politur-tuer" },
-  "politur-3": { word: "Scheinwerfer", line: "Wieder klar, mit UV-Schutz", img: "n-scheinwerfer" },
-  "keramik-0": { word: "Neuwagen", line: "Bis 4.000 km", img: "politur-dach" },
-  "keramik-1": { word: "Keramik", line: "Hält 2 bis 3 Jahre", img: "politur-kotfluegel" },
-  "keramik-2": { word: "Matt", line: "Für matte Lacke", img: "scheinwerfer" },
+  "tier-bronze": { word: "Essential", plain: "Sauber", line: "Innen und außen gereinigt", parts: ["Handwäsche", "Innenreinigung"], img: "sauber" },
+  "tier-silber": { word: "Restore", plain: "Poliert", line: "Dazu feine Kratzer weg", parts: ["Handwäsche", "Innenreinigung", "Politur"], img: "poliert" },
+  "tier-gold": { word: "Perfect", plain: "Hochglanz", line: "Dazu Kratzer weg", parts: ["Handwäsche", "Innenreinigung", "Politur in 2 Stufen", "Fenster beschichtet"], img: "hochglanz" },
+  "tier-elite": { word: "Endstufe", plain: "Keramik", line: "Alles, mit Keramik", parts: ["Handwäsche", "Innenreinigung", "Politur in 3 Gängen", "Keramik"], img: "keramik" },
+  "handwaesche-0": { word: "Basic", line: "Waschen, Felgen, trocknen", img: "wasch-basic" },
+  "handwaesche-1": { word: "Premium", line: "Dazu Teer und Flugrost weg", img: "wasch-premium" },
+  "innenreinigung-0": { word: "Basic", line: "Saugen, abstauben, Fenster", img: "innen-basic" },
+  "innenreinigung-1": { word: "Premium", line: "Dazu Sitze, Leder, Teppiche", img: "innen-premium" },
+  "innenreinigung-2": { word: "Leder", line: "Sitze beschichten", img: "innen-leder" },
+  "politur-0": { word: "Leicht", line: "Sehr feine Kratzer", img: "politur-leicht" },
+  "politur-1": { word: "Schwer", line: "Mittlere bis tiefe Kratzer", img: "politur-schwer" },
+  "politur-2": { word: "Spot", line: "Kleine Stelle, nur als Zusatz", img: "politur-spot" },
+  "politur-3": { word: "Scheinwerfer", line: "Wieder klar, mit UV-Schutz", img: "politur-licht" },
+  "keramik-0": { word: "Neuwagen", line: "Bis 4.000 km", img: "keramik-neu" },
+  "keramik-1": { word: "Keramik", line: "Hält 2 bis 3 Jahre", img: "keramik-3j" },
+  "keramik-2": { word: "Matt", line: "Für matte Lacke", img: "keramik-matt" },
   "verkauf-0": { word: "Verkaufsfertig", line: "Oder Leasingrückgabe" },
   "lenkrad-0": { word: "Lenkrad", line: "Neu gefärbt" },
   "zusatz-0": { word: "Seitenscheiben", line: "Beschichten" },
@@ -91,9 +91,9 @@ var EXTRA_CATS = ["verkauf", "lenkrad", "zusatz"];
 var STEPS = ["Service", "Standort", "Fahrzeug", "Termin", "Kontakt"];
 var ASK = ["Was braucht Ihr Auto?", "Wo?", "Welches Auto?", "Wann?", "Fast fertig.", "Danke."];
 var PLACES = [
-  { v: "feldkirch", word: "Feldkirch", line: "Ketschelen­straße 1", img: "n-studio-weiss" },
-  { v: "nueziders", word: "Nüziders", line: "Bundes­straße 2a", img: "halle-nueziders" },
-  { v: "mobil", word: "Bei Ihnen", line: "Wir kommen vorbei", img: "hero-van-long-poster" }
+  { v: "feldkirch", word: "Feldkirch", line: "Ketschelen­straße 1", img: "ort-feldkirch" },
+  { v: "nueziders", word: "Nüziders", line: "Bundes­straße 2a", img: "ort-nueziders" },
+  { v: "mobil", word: "Bei Ihnen", line: "Wir kommen vorbei", img: "ort-mobil" }
 ];
 var CARS = {
   kleinwagen: { word: "Kleinwagen", line: "VW Polo, Opel Corsa" },
@@ -171,6 +171,12 @@ function svc(id) {
     cat: src.cat?.id || "aio"
   };
 }
+var PHOTO = (name) => `assets/img/buchen/${name}-2702.webp`;
+var pic = (s) => s.img ? `<span class="pic" aria-hidden="true"><img src="${PHOTO(s.img)}" alt="" decoding="async"></span>` : "";
+document.addEventListener("load", (e) => {
+  const b = e.target.closest?.(".pic");
+  if (b) b.classList.add("is-in");
+}, true);
 function servicesOf(tab) {
   if (tab === "aio") return tierPackages.filter(inSeason).map((p) => svc(p.id));
   const cats = tab === "extras" ? EXTRA_CATS : [tab];
@@ -582,7 +588,7 @@ function modalHtml() {
   const s = svc(id);
   const call = `<a class="btn btn--main" href="tel:${FACTS.tel}">+43 664 2546078</a>`;
   if (kind === "phone") return `${x}<h2 class="modal-h" id="modal-h">${esc(s.word)}</h2>${sub(s)}<p class="modal-say" id="modal-p">Das besprechen wir kurz am Telefon. Dann wissen wir, was Ihr Auto braucht.</p><div class="modal-acts">${call}</div>`;
-  return `${x}<h2 class="modal-h" id="modal-h">${esc(s.word)}</h2>${sub(s)}<ul class="feats">${s.feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+  return `${x}${s.img ? `<div class="modal-p">${pic(s)}</div>` : ""}<h2 class="modal-h" id="modal-h">${esc(s.word)}</h2>${sub(s)}<ul class="feats">${s.feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
     <div class="modal-acts"><span class="price">${esc(s.price)}<small>${esc(s.dur)}</small></span>${s.phoneOnly ? call : `<button class="btn btn--main" type="button" data-act="pickclose" data-id="${s.id}">${has(id) ? "Entfernen" : "Wählen"}</button>`}</div>`;
 }
 var backTo = null;
@@ -1202,7 +1208,7 @@ function start(version = {}) {
 }
 
 // _booking/shell.js
-function shell({ sum = "what" } = {}) {
+function shell({ sum: sum2 = "what" } = {}) {
   const page = document.createElement("div");
   page.id = "page";
   page.innerHTML = `<header class="top"><a class="logo" href="${HOME}" aria-label="Elité, zur Startseite"></a>
@@ -1210,7 +1216,7 @@ function shell({ sum = "what" } = {}) {
       <a class="call" href="tel:${FACTS.tel}" aria-label="Anrufen: +43 664 2546078">${icon.phone}</a></header>
     <main class="stage" id="stage"></main>
     <footer class="dock"><div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a><a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a></div>
-      <div class="bar"><div id="hint" role="status"></div><button class="round back" type="button" data-act="back" aria-label="Zurück" hidden>${icon.left}</button><button class="sum" type="button" data-act="sum"><span data-out="${sum}"></span><b data-out="total"></b></button><button class="btn btn--main go" type="button" data-act="next"><span data-out="next">Weiter</span></button></div></footer>`;
+      <div class="bar"><div id="hint" role="status"></div><button class="round back" type="button" data-act="back" aria-label="Zurück" hidden>${icon.left}</button><button class="sum" type="button" data-act="sum"><span data-out="${sum2}"></span><b data-out="total"></b></button><button class="btn btn--main go" type="button" data-act="next"><span data-out="next">Weiter</span></button></div></footer>`;
   const m = document.createElement("div");
   m.id = "modal";
   document.body.append(page, m);
@@ -1325,17 +1331,17 @@ function makeSky({ mode = "fade", set = FADE, dust = 0, mist = false, parallax =
 function makeDust(cv, n) {
   const c = cv.getContext("2d");
   let W2;
-  let H2;
+  let H;
   const P = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), z: 0.25 + Math.random() * 0.75, a: Math.random() * 6.3, s: 0.4 + Math.random() }));
   const size = () => {
     const r = Math.min(devicePixelRatio || 1, 1.5);
     W2 = cv.width = innerWidth * r;
-    H2 = cv.height = innerHeight * r;
+    H = cv.height = innerHeight * r;
   };
   size();
   addEventListener("resize", size);
   return (dt) => {
-    c.clearRect(0, 0, W2, H2);
+    c.clearRect(0, 0, W2, H);
     for (const p of P) {
       p.a += dt * 0.5 * p.s;
       p.x += (Math.sin(p.a) * 25e-4 + 35e-4 * p.z) * dt;
@@ -1346,7 +1352,7 @@ function makeDust(cv, n) {
       const lit = 0.25 + 0.75 * Math.exp(-(((p.x - 0.5) / 0.42) ** 2 + ((p.y - 0.42) / 0.36) ** 2));
       c.globalAlpha = lit * (0.18 + 0.5 * p.z) * (0.7 + 0.3 * Math.sin(p.a * 2));
       c.beginPath();
-      c.arc(p.x * W2, p.y * H2, r, 0, 6.3);
+      c.arc(p.x * W2, p.y * H, r, 0, 6.3);
       c.fillStyle = "#fff";
       c.fill();
     }
@@ -1363,9 +1369,9 @@ var C = {
   gross: { l: 5.1, w: 0.36, a: 0.96, b: 4.06, top: [[0.02, 0.44], [0.05, 0.78], [0.18, 1.02], [0.56, 1.14], [0.86, 1.4], [1.2, 1.78], [1.58, 1.95], [2.4, 1.985], [3.6, 1.985], [4.6, 1.95], [4.94, 1.84], [5.03, 1.4], [5.07, 0.9], [5.07, 0.48]], glass: [[0.98, 1.2], [1.18, 1.5], [1.42, 1.76], [1.74, 1.82], [3.2, 1.83], [4.66, 1.79], [4.8, 1.62], [4.78, 1.26], [2.6, 1.22]] }
 };
 var W = 5.1 * M + 20;
-var H = 2.12 * M + 14;
 function carArt2(id) {
   const c = C[id];
+  const H = (Math.max(...c.top.map((p) => p[1])) + 0.07) * M + 12;
   const ox = (W - c.l * M) / 2;
   const X = (x) => (ox + x * M).toFixed(1);
   const Y = (y) => (H - 8 - y * M).toFixed(1);
@@ -1394,7 +1400,7 @@ function carArt2(id) {
   const pillar = (c.glass[1][0] + c.glass[5][0]) / 2 + 0.1;
   const gb = c.glass[7][1];
   return `<svg class="car-svg" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" aria-hidden="true"><defs>
-    <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e55"/><stop offset=".26" stop-color="#1f2226"/><stop offset=".5" stop-color="#121417"/><stop offset=".56" stop-color="#1b1d21"/><stop offset=".74" stop-color="#0c0d0f"/><stop offset="1" stop-color="#030304"/></linearGradient>
+    <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f6"/><stop offset=".36" stop-color="#b9bcc0"/><stop offset=".47" stop-color="#8b8f94"/><stop offset=".5" stop-color="#d9dbde"/><stop offset=".6" stop-color="#7d8186"/><stop offset=".8" stop-color="#2e3134"/><stop offset="1" stop-color="#0b0c0d"/></linearGradient>
     <linearGradient id="s-${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".28" stop-color="#fff"/><stop offset=".66" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>
     <linearGradient id="h-${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="q-${id}" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#b9c0c8" stop-opacity=".55"/><stop offset=".42" stop-color="#3b4046"/><stop offset=".43" stop-color="#1b1d20"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient>
@@ -1418,20 +1424,65 @@ var open = 0;
 var shape = "";
 var NAMES2 = ["Service", "Ort", "Auto", "Termin"];
 var tile = (i, inner, extra = "") => `<section class="card tile tile--${i}" data-tile="${i}"><header class="tile-h"><h2><button type="button" data-act="fold" data-v="${i}"><span>${NAMES2[i]}</span><span data-ans="${i}"></span></button></h2>${extra}</header><div class="tile-b">${inner}</div></section>`;
-var cell = (s) => `<div class="cell" ${pick(s.id)}>${hit(s)}${markOf(s)}<span class="word">${esc(s.word)}</span><span class="line">${esc(s.line)}</span><span class="cell-f"><span class="price">${esc(s.price)}</span>${more(s)}</span></div>`;
+var cell = (s) => `<div class="cell${s.img ? " has-pic" : ""}" ${pick(s.id)}>${pic(s)}${hit(s)}${markOf(s)}<span class="word">${esc(s.word)}</span><span class="line">${esc(s.line)}</span><span class="cell-f"><span class="price">${esc(s.price)}</span>${more(s)}</span></div>`;
 var services = () => {
   const l = servicesOf(S.tab);
   return `<div class="cells ${l.length > 5 ? "cells--many" : ""}" data-n="${l.length}">${l.map(cell).join("")}</div>`;
 };
 var idle = () => {
   const d0 = /* @__PURE__ */ new Date();
-  d0.setDate(d0.getDate() - (d0.getDay() + 6) % 7);
-  return `<div class="days is-idle" aria-hidden="true">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((n, i) => {
-    const d = new Date(d0);
-    d.setDate(d0.getDate() + i);
-    return `<span class="day"><span class="day-d">${n}</span><span class="day-n">${d.getDate()}</span></span>`;
+  return `<div class="days is-idle" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i);
+    return `<span class="day"><span class="day-d">${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]}</span><span class="day-n">${d.getDate()}</span></span>`;
   }).join("")}</div><p class="note">Wählen Sie zuerst einen Service.</p>`;
 };
+var fresh = (dir = 1) => {
+  const c = $(".tile--3 .cal");
+  if (!c) return;
+  c.style.setProperty("--from", `${dir * 46}px`);
+  c.classList.remove("is-fresh");
+  void c.offsetWidth;
+  c.classList.add("is-fresh");
+  clearTimeout(fresh.h);
+  fresh.h = setTimeout(() => c.classList.remove("is-fresh"), 1e3);
+};
+var sum = { now: 0, to: null, raf: 0 };
+function countTo(el, text) {
+  const n = +(text.match(/\d[\d.]*/) || ["0"])[0].replace(/\./g, "");
+  const at2 = (v) => {
+    el.textContent = text.replace(/\d[\d.]*/, () => eur(v).replace(/[^\d.]/g, ""));
+  };
+  if (sum.to === text) {
+    if (sum.raf) at2(Math.round(sum.now));
+    else if (el.textContent !== text) el.textContent = text;
+    return;
+  }
+  cancelAnimationFrame(sum.raf);
+  sum.raf = 0;
+  const first = sum.to === null;
+  sum.to = text;
+  const from = sum.now;
+  if (first || reduced || from === n || document.hidden) {
+    sum.now = n;
+    el.textContent = text;
+    return;
+  }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / 620));
+    if (k === 1 || !el.isConnected) {
+      sum.raf = 0;
+      sum.now = n;
+      el.textContent = text;
+      return;
+    }
+    sum.now = from + (n - from) * (1 - (1 - k) ** 4);
+    at2(Math.round(sum.now));
+    sum.raf = requestAnimationFrame(step);
+  };
+  at2(Math.round(from));
+  sum.raf = requestAnimationFrame(step);
+}
 var ready = () => [0, 2, 1, 3].find((i) => !canLeave(i)) ?? -1;
 var answers = () => [itemsText(), placeText(), S.size ? CARS[S.size.id].word : "", whenText()];
 function fold(i) {
@@ -1463,7 +1514,7 @@ start({
   service: () => `<h1 class="sr" tabindex="-1">Termin buchen</h1><div class="bento">
       ${tile(0, services(), tabs())}
       ${tile(2, `<div class="cells cells--car" data-n="5">${VEHICLE_SIZES.map((c) => `<button class="cell" type="button" data-act="size" data-v="${c.id}"><span class="car">${carArt2(c.id)}</span><span class="word">${CARS[c.id].word}</span><span class="line">${CARS[c.id].line}</span>${mark}</button>`).join("")}</div>`)}
-      ${tile(1, `<div class="cells cells--place" data-n="3">${PLACES.map((p) => `<button class="cell" type="button" data-act="place" data-v="${p.v}">${mark}<span class="word">${p.word}</span><span class="line">${p.v === "mobil" ? `Anfahrt + ${eur(MOBILE_SURCHARGE)}` : p.line}</span></button>`).join("")}</div>`)}
+      ${tile(1, `<div class="cells cells--place" data-n="3">${PLACES.map((p) => `<button class="cell has-pic" type="button" data-act="place" data-v="${p.v}">${pic(p)}${mark}<span class="word">${p.word}</span><span class="line">${p.v === "mobil" ? `Anfahrt + ${eur(MOBILE_SURCHARGE)}` : p.line}</span></button>`).join("")}</div>`)}
       ${tile(3, '<div class="cal" id="cal"></div>')}
       <section class="card tile tile--sum"><div class="sumline"><button type="button" data-act="sum" class="big"><span>Gesamt</span><b data-out="total"></b></button></div><button class="btn btn--main go" type="button" data-act="next">Weiter</button><div id="hint" role="status"></div></section></div>`,
   calendar: () => S.items.length ? calendar() : idle(),
@@ -1479,6 +1530,7 @@ start({
   after(el, step) {
     if (step === 0) {
       shape = "";
+      sum.to = null;
       fold(Math.max(0, ready()));
     }
   },
@@ -1507,6 +1559,7 @@ start({
       }
       return true;
     }
+    if (name === "week" && S.step === 0) setTimeout(() => fresh(d.v === "prev" ? -1 : 1));
     if (phone.matches && S.step === 0 && !S.modal && ["place", "size", "slot", "day"].includes(name)) setTimeout(() => {
       const i = ready();
       if (i < 0) return;
@@ -1521,8 +1574,10 @@ start({
     const d = duration();
     const sig = `${S.items.length > 0}|${d.multiDay}|${d.spanDays}|${d.durationMin}|${S.mode}|${S.place}`;
     if (sig !== shape) {
+      const opens = S.items.length > 0 && shape.startsWith("false");
       shape = sig;
       paintDate();
+      if (opens) fresh();
       return;
     }
     answers().forEach((a, i) => {
@@ -1539,9 +1594,14 @@ start({
     }
     const o = $(".big b", root);
     if (o) {
-      o.textContent = S.items.length ? totalText() : "0 €";
+      countTo(o, S.items.length ? totalText() : "0 €");
       const t = totals();
       $(".big span", root).textContent = t.onRequest ? "Gesamt, plus Aufpreis" : S.size && t.anySized ? `Gesamt für ${CARS[S.size.id].word}` : "Gesamt";
     }
   }
 });
+var early = () => Object.values(WORDS).forEach((w) => {
+  if (w.img) new Image().src = PHOTO(w.img);
+});
+addEventListener("load", () => setTimeout(early, 900));
+if (document.readyState === "complete") setTimeout(early, 900);
