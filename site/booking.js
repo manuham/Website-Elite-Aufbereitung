@@ -1222,6 +1222,45 @@ function shell({ sum: sum2 = "what" } = {}) {
   document.body.append(page, m);
 }
 
+// _booking/count.js
+var sum = { now: 0, to: null, raf: 0 };
+function countTo(el, text) {
+  const n = +(text.match(/\d[\d.]*/) || ["0"])[0].replace(/\./g, "");
+  const at2 = (v) => {
+    el.textContent = text.replace(/\d[\d.]*/, () => eur(v).replace(/[^\d.]/g, ""));
+  };
+  if (sum.to === text) {
+    if (sum.raf) at2(Math.round(sum.now));
+    else if (el.textContent !== text) el.textContent = text;
+    return;
+  }
+  cancelAnimationFrame(sum.raf);
+  sum.raf = 0;
+  const first = sum.to === null;
+  sum.to = text;
+  const from = sum.now;
+  if (first || reduced || from === n || document.hidden) {
+    sum.now = n;
+    el.textContent = text;
+    return;
+  }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / 620));
+    if (k === 1 || !el.isConnected) {
+      sum.raf = 0;
+      sum.now = n;
+      el.textContent = text;
+      return;
+    }
+    sum.now = from + (n - from) * (1 - (1 - k) ** 4);
+    at2(Math.round(sum.now));
+    sum.raf = requestAnimationFrame(step);
+  };
+  at2(Math.round(from));
+  sum.raf = requestAnimationFrame(step);
+}
+
 // _booking/sky.js
 var FADE = ["a", "b", "c", "d", "e", "f"];
 function makeSky({ mode = "fade", set = FADE, dust = 0, mist = false, parallax = 14, el = document.querySelector(".sky") } = {}) {
@@ -1446,43 +1485,6 @@ var fresh = (dir = 1) => {
   clearTimeout(fresh.h);
   fresh.h = setTimeout(() => c.classList.remove("is-fresh"), 1e3);
 };
-var sum = { now: 0, to: null, raf: 0 };
-function countTo(el, text) {
-  const n = +(text.match(/\d[\d.]*/) || ["0"])[0].replace(/\./g, "");
-  const at2 = (v) => {
-    el.textContent = text.replace(/\d[\d.]*/, () => eur(v).replace(/[^\d.]/g, ""));
-  };
-  if (sum.to === text) {
-    if (sum.raf) at2(Math.round(sum.now));
-    else if (el.textContent !== text) el.textContent = text;
-    return;
-  }
-  cancelAnimationFrame(sum.raf);
-  sum.raf = 0;
-  const first = sum.to === null;
-  sum.to = text;
-  const from = sum.now;
-  if (first || reduced || from === n || document.hidden) {
-    sum.now = n;
-    el.textContent = text;
-    return;
-  }
-  const t0 = performance.now();
-  const step = (t) => {
-    const k = Math.min(1, Math.max(0, (t - t0) / 620));
-    if (k === 1 || !el.isConnected) {
-      sum.raf = 0;
-      sum.now = n;
-      el.textContent = text;
-      return;
-    }
-    sum.now = from + (n - from) * (1 - (1 - k) ** 4);
-    at2(Math.round(sum.now));
-    sum.raf = requestAnimationFrame(step);
-  };
-  at2(Math.round(from));
-  sum.raf = requestAnimationFrame(step);
-}
 var ready = () => [0, 2, 1, 3].find((i) => !canLeave(i)) ?? -1;
 var answers = () => [itemsText(), placeText(), S.size ? CARS[S.size.id].word : "", whenText()];
 function fold(i) {
